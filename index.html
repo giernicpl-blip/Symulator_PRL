@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Symulator PRL 3D – osiedle 1976–1989</title>
+<meta name="claude:search" content="Gra przeglądarkowa 3D z widokiem z pierwszej osoby: chodzisz po osiedlu z wielkiej płyty w PRL lat 1976–1989, stoisz w kolejkach, kupujesz na kartki, w Peweksie i na bazarze, chodzisz do pracy i urzędów. Symulator życia z historią (Sierpień '80, stan wojenny, rok 1989), sterowaniem dotykowym i klawiaturą. Retro styl papieru i szyldów z epoki.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Projekt: papier PRL (#f6efdc), czerwień szyldów (#a31f1f), atrament (#3b2f2a); nagłówki Oswald, tekst PT Serif. */
+:root{--papier:#f6efdc;--tlo:#e9dfc6;--czer:#a31f1f;--atr:#3b2f2a;--szary:#8a8170;--ziel:#2e6b30;--nieb:#264d73;--zolty:#c9a227;--przyc:#d8cba8;--beton:#b9b4a8;
+--sans:"Oswald","Arial Narrow",Arial,sans-serif;--serif:"PT Serif",Georgia,serif;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;color:var(--atr);font-family:var(--serif);touch-action:none;user-select:none;-webkit-user-select:none}
+button{font-family:var(--sans);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#scena{position:fixed;inset:0}
+#scena canvas{display:block;width:100%;height:100%}
+#ladowanie{position:fixed;inset:0;z-index:60;background:var(--papier) repeating-linear-gradient(0deg,transparent 0 27px,rgba(59,47,42,.06) 27px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#ladowanie h1{font-family:var(--sans);font-size:clamp(28px,7vw,54px);color:var(--czer);margin:0 0 4px;letter-spacing:1px}
+#ladowanie .pod{font-style:italic;color:var(--szary);margin-bottom:26px}
+#ladowanie .pasek{width:min(320px,80vw);height:14px;border:2px solid var(--atr);background:#fff;overflow:hidden}
+#ladowanie .pasek i{display:block;height:100%;width:5%;background:var(--czer);transition:width .4s}
+#ladowanie .krok{margin-top:12px;font-size:14px;min-height:20px}
+#ladowanie .blad{color:var(--czer);font-weight:700;max-width:520px}
+</style>
+<div id="scena"></div>
+<div id="ladowanie">
+  <h1>SYMULATOR PRL 3D</h1>
+  <div class="pod">osiedle z wielkiej płyty • 1976–1989</div>
+  <div class="pasek"><i id="ld-pasek"></i></div>
+  <div class="krok" id="ld-krok">Wojewódzki Urząd Statystyczny drukuje kartki…</div>
+</div>
+
+<style>
+#hud{position:fixed;left:0;right:0;top:0;z-index:10;pointer-events:none;padding:calc(6px + var(--safe-t)) 8px 0;display:none}
+.hud-rz{display:flex;gap:6px;align-items:flex-start}
+.karta{pointer-events:auto;background:rgba(246,239,220,.93);border:2px solid var(--atr);box-shadow:3px 3px 0 rgba(0,0,0,.35);padding:5px 9px}
+#h-czas{min-width:0;flex:1 1 auto}
+#h-czas .d{font-family:var(--sans);font-weight:700;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#h-czas .g{font-family:var(--sans);font-size:22px;font-weight:700;color:var(--czer);line-height:1}
+#h-czas .e{font-size:11px;color:var(--szary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{display:flex;gap:6px;margin-top:3px}
+.mini span{flex:1;height:6px;background:#d9d0b8;border:1px solid var(--atr);position:relative;overflow:hidden}
+.mini span i{position:absolute;left:0;top:0;bottom:0;background:var(--ziel)}
+#h-kasa{font-family:var(--sans);font-size:13px;line-height:1.25;text-align:right;white-space:nowrap}
+#h-kasa b{color:var(--ziel);font-size:15px}
+#h-kasa .zle{color:var(--czer);font-weight:700}
+#h-przyc{display:flex;gap:5px;margin-top:6px;justify-content:flex-end}
+@media (max-width:520px){#h-czas .d{white-space:normal;font-size:14px}#h-przyc{justify-content:space-between}.ikona{flex:1;max-width:72px}}
+.ikona{pointer-events:auto;position:relative;width:46px;height:42px;border:2px solid var(--atr);background:var(--papier);box-shadow:2px 2px 0 rgba(0,0,0,.35);font-size:12px;line-height:1;font-family:var(--sans);font-weight:600;color:var(--atr);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.ikona svg{width:20px;height:20px}
+.ikona:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.ikona .bad{position:absolute;top:-7px;right:-7px;background:var(--czer);color:#fff;border-radius:9px;font-size:10px;padding:2px 5px;display:none}
+#ticker{pointer-events:auto;margin-top:6px;background:var(--czer);color:#fff;font-family:var(--sans);font-size:13px;white-space:nowrap;overflow:hidden;border:2px solid var(--atr);height:24px;position:relative}
+#ticker span{position:absolute;left:100%;top:2px;animation:tick 28s linear infinite}
+#ticker b{background:#fff;color:var(--czer);padding:0 6px;margin-right:8px}
+@keyframes tick{to{transform:translateX(calc(-100% - 100vw))}}
+#toasty{position:fixed;left:8px;right:8px;top:calc(178px + var(--safe-t));z-index:9;display:flex;flex-direction:column;gap:4px;pointer-events:none;align-items:flex-start}
+.toast{max-width:min(560px,92vw);background:rgba(246,239,220,.93);border-left:5px solid var(--szary);padding:4px 8px;font-size:12.5px;box-shadow:2px 2px 0 rgba(0,0,0,.3);animation:wjazd .25s ease-out}
+.toast.dobry{border-color:var(--ziel)}.toast.zly{border-color:var(--czer)}.toast.event{border-color:var(--zolty)}.toast.plotka{border-color:var(--nieb)}.toast.tv{border-color:#7a5a9a}
+@keyframes wjazd{from{opacity:0;transform:translateY(-8px)}}
+@media (min-width:760px){#toasty{top:calc(150px + var(--safe-t));right:auto;max-width:480px}#h-czas{flex:0 1 460px}.hud-rz{justify-content:space-between}}
+</style>
+<div id="hud">
+  <div class="hud-rz">
+    <div class="karta" id="h-czas">
+      <div class="d" id="h-data">—</div>
+      <div style="display:flex;gap:8px;align-items:baseline"><span class="g" id="h-godz">15:00</span><span class="e" id="h-praca"></span></div>
+      <div class="e" id="h-epoka"></div>
+      <div class="mini" title="Zdrowie / Nastrój / Zapasy jedzenia"><span><i id="m-zdr"></i></span><span><i id="m-nas"></i></span><span><i id="m-jedz"></i></span></div>
+    </div>
+    <div>
+      <div class="karta" id="h-kasa"></div>
+    </div>
+  </div>
+  <div id="h-przyc">
+        <button class="ikona" id="b-sprawy" aria-label="Sprawy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Sprawy</button>
+        <button class="ikona" id="b-rzeczy" aria-label="Rzeczy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Siatka</button>
+        <button class="ikona" id="b-dziennik" aria-label="Dziennik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h14v15H6a2 2 0 0 1-2-2z"/><path d="M18 8h2v10a2 2 0 0 1-2 2"/><path d="M7 9h8M7 12h8M7 15h5"/></svg>Gazeta<span class="bad" id="bad-dz">0</span></button>
+        <button class="ikona" id="b-mapa" aria-label="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+        <button class="ikona" id="b-menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  </div>
+  <div id="ticker"><span id="ticker-t"></span></div>
+</div>
+<div id="toasty"></div>
+<button id="b-czat" aria-label="Czat z kolegami"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M4 5h16v11H9l-5 4z"/></svg>Czat</button>
+<style>
+#b-czat{position:fixed;right:10px;top:46%;z-index:9;display:none;flex-direction:column;align-items:center;gap:2px;width:56px;height:52px;justify-content:center;border:2px solid var(--atr);background:var(--papier);box-shadow:2px 2px 0 rgba(0,0,0,.35);font-family:var(--sans);font-weight:600;font-size:12px;color:var(--atr)}
+.mp-in{width:100%;font:16px var(--serif);padding:8px 10px;border:2px solid var(--atr);background:#fffaf0;color:var(--atr);margin:4px 0;border-radius:0}
+.mp-kod{font-family:var(--sans);font-size:20px;text-align:center;padding:10px;border:2px dashed var(--czer);color:var(--czer);margin:4px 0 10px}
+.mp-kod b{letter-spacing:4px;font-size:28px}
+.mp-g{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--przyc)}
+.mp-g small{color:var(--szary);flex:1 1 60%}
+.mp-g .btn{margin-left:auto;padding:6px 10px;font-size:13px}
+.mp-czat{max-height:220px;overflow-y:auto;background:#fffaf0;border:1px solid var(--przyc);padding:6px 8px;font-size:15px}
+.mp-m{padding:2px 0}.mp-m.ja b{color:var(--czer)}
+</style>
+
+<style>
+#sterowanie{position:fixed;inset:0;z-index:5;display:none}
+#joy{position:absolute;left:0;bottom:0;width:45%;height:55%;}
+#joy-baza{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.18);display:none;pointer-events:none}
+#joy-galka{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(246,239,220,.85);border:2px solid var(--atr)}
+#joy-hint{position:absolute;left:18px;bottom:calc(22px + var(--safe-b));color:rgba(255,255,255,.85);font-family:var(--sans);font-size:12px;text-shadow:0 1px 2px #000;pointer-events:none}
+#wejdz{position:fixed;left:50%;bottom:calc(26px + var(--safe-b));transform:translateX(-50%);z-index:8;display:none;background:var(--czer);color:#fff;border:3px solid var(--atr);box-shadow:3px 3px 0 rgba(0,0,0,.4);padding:10px 22px;font-size:17px;font-weight:700;letter-spacing:.5px;max-width:86vw;text-align:center}
+#wejdz small{display:block;font-weight:400;font-size:12px;opacity:.9;font-family:var(--serif)}
+#celownik{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);z-index:4;display:none;pointer-events:none}
+</style>
+<div id="sterowanie"><div id="joy"></div><div id="joy-baza"><div id="joy-galka"></div></div><div id="joy-hint">◀ przeciągnij tu, by chodzić • w prawo – rozglądaj się ▶</div></div>
+<div id="celownik"></div>
+<button id="wejdz"></button>
+
+<style>
+#zaslona{position:fixed;inset:0;z-index:20;background:rgba(20,16,14,.45);display:none}
+#arkusz{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;display:none;flex-direction:column;background:var(--papier);border-top:4px solid var(--atr);box-shadow:0 -6px 24px rgba(0,0,0,.4);padding-bottom:var(--safe-b);animation:wysun .22s ease-out}
+@media (min-width:760px){#arkusz{left:50%;right:auto;width:720px;transform:translateX(-50%);bottom:16px;border:4px solid var(--atr);max-height:84vh}}
+@keyframes wysun{from{transform:translateY(30px);opacity:0}}
+@media (min-width:760px){@keyframes wysun{from{transform:translate(-50%,30px);opacity:0}}}
+#ark-gl{background:var(--czer);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px}
+#ark-gl h2{font-family:var(--sans);margin:0;font-size:19px;letter-spacing:.5px;flex:1;line-height:1.15}
+#ark-gl small{display:block;font-family:var(--serif);font-weight:400;font-size:12px;opacity:.9;letter-spacing:0}
+#ark-zamknij{background:transparent;border:2px solid #fff;color:#fff;width:34px;height:34px;font-size:18px;flex:none}
+#ark-tresc{overflow:auto;padding:10px 12px 14px;-webkit-overflow-scrolling:touch;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.zakl{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.zakl button{border:2px solid var(--atr);background:var(--przyc);padding:5px 9px;font-size:13px}
+.zakl button.on{background:var(--atr);color:var(--papier)}
+.akcja{display:flex;width:100%;text-align:left;gap:10px;align-items:center;background:var(--przyc);border:2px solid var(--atr);box-shadow:2px 2px 0 rgba(0,0,0,.25);padding:8px 10px;margin:0 0 7px;font-size:15px;color:var(--atr)}
+.akcja:active{transform:translate(1px,1px)}
+.akcja .n{flex:1;font-weight:600;line-height:1.2}
+.akcja .c{font-family:var(--serif);font-size:12px;color:#5b4f44;white-space:nowrap}
+.akcja .p{display:block;font-family:var(--serif);font-size:12px;font-weight:400;color:var(--czer)}
+.akcja.off{background:#cfcabd;border-style:dashed;box-shadow:none;color:#6d665b}
+.akcja.glowna{background:var(--zolty)}
+.akcja.wazna{outline:3px solid var(--czer);outline-offset:1px}
+.sekcja{font-family:var(--sans);font-size:13px;letter-spacing:1px;color:var(--szary);margin:12px 0 6px;text-transform:uppercase}
+.wynik{background:#fff;border:1px solid var(--szary);padding:6px 9px;font-size:13px;margin-bottom:9px}
+.wynik p{margin:2px 0}
+.klimat{margin:0 0 10px;font-size:13.5px;color:#5a4a3a;border-left:3px solid var(--czer);padding-left:8px}
+.wpis{margin:2px 0;font-size:14px;line-height:1.35}
+.wpis .t{font-family:var(--sans);color:var(--szary);font-size:12px;margin-right:4px}
+.wpis.dobry{color:var(--ziel)}.wpis.zly{color:var(--czer)}.wpis.event{color:#7a5a10;font-weight:700}.wpis.plotka{color:var(--nieb);font-style:italic}.wpis.tv{color:#6a4a8a}
+.wpis.data{font-family:var(--sans);color:var(--atr);font-weight:700;margin-top:10px;border-top:1px dashed var(--szary);padding-top:4px}
+table.tab{width:100%;border-collapse:collapse;font-size:14px}
+table.tab td{padding:4px 2px;border-bottom:1px dotted var(--szary)}
+table.tab td:last-child{text-align:right;font-family:var(--sans)}
+.pasek-st{margin:6px 0}
+.pasek-st div{font-family:var(--sans);font-size:13px;display:flex;justify-content:space-between}
+.pasek-st>span{display:block;height:10px;border:1px solid var(--atr);background:#e4dcc6;position:relative}
+.pasek-st>span i{position:absolute;left:0;top:0;bottom:0}
+pre.maj{font-family:var(--serif);white-space:pre-wrap;font-size:14px;margin:0}
+.towar{display:flex;gap:8px;align-items:center;border-bottom:1px dotted var(--szary);padding:6px 0}
+.towar .n{flex:1;font-size:14px;line-height:1.25}
+.towar .n small{display:block;color:var(--szary)}
+.towar .cena{font-family:var(--sans);font-size:14px;white-space:nowrap}
+.towar .kart{font-size:11px;color:#fff;background:var(--czer);padding:1px 4px;margin-left:4px;font-family:var(--sans)}
+.ilosc{display:flex;align-items:center;gap:3px}
+.ilosc button{width:30px;height:30px;border:2px solid var(--atr);background:var(--papier);font-size:16px;padding:0}
+.ilosc b{min-width:20px;text-align:center;font-family:var(--sans)}
+.kup{background:var(--ziel)!important;color:#fff;border:2px solid var(--atr);padding:6px 10px;font-weight:700}
+.komunikat{min-height:22px;font-size:14px;margin:6px 0;font-style:italic}
+.komunikat.ok{color:var(--ziel)}.komunikat.nie{color:var(--czer)}
+.rzad-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{border:2px solid var(--atr);background:var(--przyc);padding:8px 12px;font-size:15px;box-shadow:2px 2px 0 rgba(0,0,0,.25);color:var(--atr)}
+.btn.czer{background:var(--czer);color:#fff}
+#mapa-c{width:100%;height:auto;display:block;border:2px solid var(--atr);background:#7d8a5a;touch-action:none}
+textarea.zapis{width:100%;height:90px;font-family:monospace;font-size:11px}
+</style>
+<div id="zaslona"></div>
+<div id="arkusz" role="dialog" aria-modal="true">
+  <div id="ark-gl"><h2 id="ark-tytul">—</h2><button id="ark-zamknij" aria-label="Zamknij">✕</button></div>
+  <div id="ark-tresc"></div>
+</div>
+
+<style>
+#dialog{position:fixed;inset:0;z-index:40;background:rgba(20,16,14,.6);display:none;align-items:center;justify-content:center;padding:14px}
+#dialog .okno{width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;background:var(--papier);border:4px solid var(--atr);box-shadow:6px 6px 0 rgba(0,0,0,.45);animation:wjazd .2s}
+#dialog .gl{background:var(--czer);color:#fff;font-family:var(--sans);font-weight:700;font-size:19px;padding:8px 12px;text-transform:uppercase;letter-spacing:.5px}
+#dialog .tx{padding:12px 14px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#dialog .op{padding:4px 14px 14px;display:flex;flex-direction:column;gap:7px}
+#dialog .op button{border:2px solid var(--atr);background:var(--przyc);padding:9px 10px;font-size:15px;font-weight:600;box-shadow:2px 2px 0 rgba(0,0,0,.25);text-align:center;color:var(--atr)}
+#dialog .op button:first-child{background:var(--zolty)}
+#dialog input[type=number]{font-size:20px;width:100%;padding:6px;border:2px solid var(--atr);font-family:var(--sans)}
+#dialog input[type=range]{width:100%}
+#dzien-karta{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(15,12,10,.82);color:var(--papier);text-align:center;pointer-events:none;padding:20px}
+#dzien-karta .d{font-family:var(--sans);font-size:clamp(26px,6vw,46px);font-weight:700}
+#dzien-karta .h{font-style:italic;margin-top:10px;font-size:16px;max-width:620px;opacity:.9}
+</style>
+<div id="dialog"><div class="okno"><div class="gl" id="dl-tytul"></div><div class="tx" id="dl-tekst"></div><div class="op" id="dl-opcje"></div></div></div>
+<div id="dzien-karta"><div><div class="d" id="dk-data"></div><div class="h" id="dk-gazeta"></div></div></div>
+
+<style>
+#nowa{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(20,16,14,.35)}
+#nowa .okno{width:min(620px,100%);max-height:94vh;overflow:auto;background:var(--papier);border:4px solid var(--atr);box-shadow:8px 8px 0 rgba(0,0,0,.45);touch-action:pan-y}
+#nowa h1{margin:0;background:var(--czer);color:#fff;font-family:var(--sans);font-size:clamp(22px,5vw,32px);text-align:center;padding:10px}
+#nowa .motto{text-align:center;font-style:italic;color:var(--szary);margin:8px 12px}
+#nowa form{padding:6px 16px 16px}
+#nowa label.l{display:block;font-family:var(--sans);font-weight:600;margin:10px 0 4px}
+#nowa input[type=text]{width:100%;font-size:17px;padding:7px;border:2px solid var(--atr);background:#fff;font-family:var(--serif);user-select:text}
+.wybor-pl{display:flex;gap:8px}
+.wybor-pl label,.miasto{flex:1;border:2px solid var(--atr);background:var(--przyc);padding:7px 9px;cursor:pointer;display:block}
+.miasto{margin-bottom:6px;font-size:14px}
+.miasto b{font-family:var(--sans);font-size:16px}
+.miasto small{display:block;color:#5b4f44}
+.wybor-pl input,.miasto input{accent-color:var(--czer)}
+.miasto:has(input:checked),.wybor-pl label:has(input:checked){background:var(--zolty)}
+#nowa .start{width:100%;margin-top:14px;background:var(--czer);color:#fff;border:3px solid var(--atr);font-size:22px;font-weight:700;padding:10px;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+#nowa .wstep{font-size:14px;text-align:center;margin:12px 0 0}
+#kontynuuj{width:100%;margin-top:8px}
+</style>
+<div id="nowa"><div class="okno">
+  <h1>SYMULATOR PRL 1976–1989</h1>
+  <div class="motto">„Aby Polska rosła w siłę, a ludzie żyli dostatniej!”</div>
+  <form id="nowa-f">
+    <button type="button" class="btn" id="kontynuuj" style="display:none">Kontynuuj zapisaną grę</button>
+    <label class="l" for="n-imie">Imię i nazwisko</label>
+    <input type="text" id="n-imie" value="Jan Kowalski" maxlength="40" autocomplete="off">
+    <label class="l">Płeć</label>
+    <div class="wybor-pl"><label><input type="radio" name="plec" value="M" checked> mężczyzna</label><label><input type="radio" name="plec" value="K"> kobieta</label></div>
+    <label class="l">Miasto i zakład pracy</label>
+    <div id="n-miasta"></div>
+    <label style="display:block;margin-top:8px"><input type="checkbox" id="n-palacz" checked> Palę papierosy (jak 60% dorosłych mężczyzn w PRL)</label>
+    <p class="wstep">Styczeń 1976. Masz 24 lata, jesteś po wojsku i zaczynasz pracę. Mieszkasz z rodzicami.<br>Przed Tobą 14 lat Polski Ludowej – kolejki, kartki, Pewex, Sierpień, stan wojenny i rok 1989.</p>
+    <button type="submit" class="start">ZACZYNAMY!</button>
+  </form>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script src="tekstury.js"></script>
+<script src="swiat_a.js"></script>
+<script src="swiat_d.js"></script>
+<script src="swiat_b.js"></script>
+<script src="swiat_c.js"></script>
+<script src="swiat_e.js"></script>
+<script src="silnik_py.js"></script>
+<script src="gra.js"></script>
+</body>
+</html>

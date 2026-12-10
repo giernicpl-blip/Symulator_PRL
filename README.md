@@ -2,14 +2,7 @@
 
 Gra przeglądarkowa 3D z widokiem z pierwszej osoby. Chodzisz po osiedlu z wielkiej płyty, stoisz w kolejkach, kupujesz na kartki, pracujesz w zakładzie, jeździsz do innych miast i uważasz na milicję. Możesz też grać z kolegami (multiplayer).
 
-## Jak opublikować na GitHub Pages
 
-1. Na GitHubie kliknij **New repository** i nazwij je np. `symulator-prl`. Ustaw je jako **Public**, bo darmowe Pages działa tylko z publicznym repo.
-2. Kliknij **uploading an existing file** i przeciągnij **wszystkie pliki z tego folderu**: `index.html`, `*.js`, `.nojekyll` i folder `zrodla_python`. Potem kliknij **Commit changes**.
-3. Wejdź w **Settings → Pages**. W sekcji *Build and deployment* wybierz **Deploy from a branch**, gałąź `main`, folder `/ (root)`, i kliknij **Save**.
-4. Po 1–2 minutach gra będzie pod adresem `https://TWOJA-NAZWA.github.io/symulator-prl/`.
-
-Wskazówka: plik `.nojekyll` jest ukryty. Na Windowsie włącz pokazywanie ukrytych plików albo utwórz go na GitHubie (*Add file → Create new file*, nazwa `.nojekyll`, pusta zawartość).
 
 ## Multiplayer
 

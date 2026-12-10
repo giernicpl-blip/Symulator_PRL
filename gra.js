@@ -13,30 +13,96 @@ const ZAKLADKI = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy'
 const KLUCZ = 'prl3d_zapis';
 const NAZWY = {};
 // skąd biblioteki: w Claude z CDN, na GitHub Pages z własnego folderu (konfig.js)
-const CFG = Object.assign({ pyodide: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/', peerjs: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js' }, window.PRL_CFG || {});
+const CFG = Object.assign({ peerjs: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js' }, window.PRL_CFG || {});
 
-function ls(get, val) { try { if (get) return localStorage.getItem(KLUCZ); if (val === null) localStorage.removeItem(KLUCZ); else localStorage.setItem(KLUCZ, val); } catch (e) { return null; } }
+/* ------------------------------------------------------------------ silnik gry (Rust -> WebAssembly) */
+let WASM = null;
+const ENC = new TextEncoder(), DEC = new TextDecoder();
+async function zaladujSilnik() {
+  const b64 = window.SILNIK_WASM;
+  if (!b64) throw new Error('Brak pliku silnika gry (silnik_wasm.js).');
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const { instance } = await WebAssembly.instantiate(bin, {});
+  WASM = instance.exports;
+}
+function wywolaj(f, a) {
+  const b = ENC.encode(JSON.stringify({ f, a }));
+  let kod;
+  try {
+    const p = WASM.prl_alokuj(b.length);
+    new Uint8Array(WASM.memory.buffer, p, b.length).set(b);
+    kod = WASM.prl_wywolaj(p, b.length);
+    WASM.prl_zwolnij(p, b.length);
+  } catch (e) {
+    // błąd wewnątrz silnika (np. „unreachable”) – moduł trzeba uruchomić od nowa i wczytać ostatni zapis
+    console.error(e);
+    silnikPadl();
+    throw new Error('Błąd silnika gry – wczytuję ostatni zapis.');
+  }
+  const w = DEC.decode(new Uint8Array(WASM.memory.buffer, WASM.prl_wynik_ptr(), WASM.prl_wynik_dl()));
+  if (kod !== 0) throw new Error(w);
+  return w;
+}
+let restart = false;
+async function silnikPadl() {
+  if (restart) return; restart = true;
+  try {
+    await zaladujSilnik();
+    const z = ls(true);
+    if (z) { wywolaj('wczytaj', [z]); if (ST) odswiez(); }
+    toast('Silnik gry uruchomiony ponownie – wczytano ostatni zapis.', 'zly');
+  } catch (e) { console.error(e); }
+  restart = false;
+}
+const losowe = (n) => { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const x of a) s += String.fromCharCode(x); return btoa(s); };
+const ziarno = () => { const a = crypto.getRandomValues(new Uint32Array(2)); return (a[0] & 0x1fffff) * 4294967296 + a[1]; };
+F.nowa_gra = (imie, plec, miasto, palacz) => wywolaj('nowa_gra', [imie, plec, miasto, !!palacz, ziarno()]);
+for (const n of ['wczytaj', 'zapisz', 'start', 'odpowiedz', 'stan', 'sklep_kup', 'sklep_spod_lady', 'sklep_lista', 'sklep_wyjdz',
+  'podsumowanie', 'pomoc', 'miasta', 'majatek', 'konto_utworz', 'konto_zaloguj', 'konto_wyloguj', 'konto_zmien_haslo', 'szyfruj',
+  'odszyfruj', 'podpisz', 'kod']) F[n] = (...a) => wywolaj(n, a);
+F.sprawdz = (pub, tekst, sig) => { try { return wywolaj('sprawdz', [String(pub), String(tekst), String(sig)]) === 'true'; } catch (e) { return false; } };
+
+/* ------------------------------------------------------------------ konta i zapisy */
+let KONTO = null;                 // zalogowany: {login, imie, pub, kod}
+const KLUCZ_KONTA = 'prl_konta';
+function konta() { try { const k = JSON.parse(localStorage.getItem(KLUCZ_KONTA) || '{}'); return (k && typeof k === 'object' && !Array.isArray(k)) ? k : {}; } catch (e) { return {}; } }
+function zapiszKonta(k) { try { localStorage.setItem(KLUCZ_KONTA, JSON.stringify(k)); return true; } catch (e) { toast('Brak miejsca w pamięci przeglądarki.', 'zly'); return false; } }
+const kluczZapisu = () => KONTO ? 'prl_z_' + KONTO.login : KLUCZ;
+function ls(get, val) {
+  try {
+    if (get) {
+      const c = localStorage.getItem(kluczZapisu());
+      if (!c) return null;
+      return KONTO ? F.odszyfruj('zapis', c) : c;
+    }
+    if (val === null) { localStorage.removeItem(kluczZapisu()); return null; }
+    localStorage.setItem(kluczZapisu(), KONTO ? F.szyfruj('zapis', val, losowe(12)) : val);
+    if (KONTO) aktualizujStaty();
+  } catch (e) { console.error(e); return null; }
+}
+function aktualizujStaty() {
+  try {
+    const k = konta(), m = JSON.parse(F.majatek());
+    if (!k[KONTO.login] || !m) return;
+    k[KONTO.login].staty = Object.assign(m, { t: Date.now() });
+    zapiszKonta(k);
+  } catch (e) { /* trudno */ }
+}
 
 /* ------------------------------------------------------------------ ładowanie */
 function krok(t, p) { $('ld-krok').textContent = t; if (p != null) $('ld-pasek').style.width = p + '%'; }
 async function uruchom() {
   try {
     if (!window.THREE) throw new Error('Nie udało się wczytać biblioteki 3D (three.js).');
-    if (!window.loadPyodide) throw new Error('Nie udało się wczytać interpretera Pythona (Pyodide).');
+    if (!window.WebAssembly) throw new Error('Ta przeglądarka nie obsługuje WebAssembly.');
     krok('Budowa osiedla z wielkiej płyty…', 12);
     await Swiat.init($('scena'));
     Swiat.demo = true;
     for (const p of Swiat.PUNKTY) NAZWY[p.id] = p.nazwa;
-    krok('Przydział interpretera Pythona (ok. 8 MB – za pierwszym razem chwilę to trwa)…', 25);
-    const py = await loadPyodide({ indexURL: CFG.pyodide });
-    krok('Wczytywanie silnika gry – kartki, kolejki, historia…', 78);
-    const src = window.SILNIK_PY;
-    if (!src) throw new Error('Brak pliku silnika gry (silnik_py.js).');
-    py.runPython(src);
-    for (const n of ['nowa_gra', 'wczytaj', 'zapisz', 'start', 'odpowiedz', 'stan', 'sklep_kup', 'sklep_spod_lady',
-      'sklep_lista', 'sklep_wyjdz', 'podsumowanie', 'pomoc', 'miasta']) F[n] = py.globals.get(n);
+    krok('Uruchamianie silnika gry (Rust/WebAssembly) – kartki, kolejki, historia…', 70);
+    await zaladujSilnik();
     krok('Gotowe!', 100);
-    setTimeout(() => { $('ladowanie').style.display = 'none'; pokazNowa(); }, 250);
+    setTimeout(() => { $('ladowanie').style.display = 'none'; pokazKonto(); }, 150);
   } catch (e) {
     console.error(e);
     $('ld-krok').innerHTML = `<div class="blad">Nie udało się uruchomić gry: ${esc(e.message || e)}<br><br>Sprawdź połączenie z internetem i odśwież stronę. Gra potrzebuje przeglądarki z WebGL i WebAssembly.</div>`;
@@ -48,7 +114,11 @@ function pokazNowa() {
   const M = JSON.parse(F.miasta());
   $('n-miasta').innerHTML = Object.entries(M).map(([m, d], i) =>
     `<label class="miasto"><input type="radio" name="miasto" value="${esc(m)}" ${i === 0 ? 'checked' : ''}> <b>${esc(m)}</b> – ${esc(d.zaklad)}<small>${esc(d.stanowisko)}, ${esc(d.pensja)} • ${esc(d.opis)}</small></label>`).join('');
-  $('kontynuuj').style.display = ls(true) ? 'block' : 'none';
+  const zapis = ls(true), uszk = !zapis && (() => { try { return !!localStorage.getItem(kluczZapisu()); } catch (e) { return false; } })();
+  $('kontynuuj').style.display = zapis ? 'block' : 'none';
+  if (KONTO && $('n-imie').value === 'Jan Kowalski') $('n-imie').value = KONTO.imie;
+  $('n-konto').textContent = KONTO ? `Konto: ${KONTO.imie} (${KONTO.login}) • kod znajomego: ${KONTO.kod}` : 'Grasz jako gość – zapis tylko w tej przeglądarce.';
+  if (uszk) $('n-konto').textContent += ' • Zapis gry jest uszkodzony i nie da się go odczytać.';
   $('nowa').style.display = 'flex';
 }
 $('nowa-f').addEventListener('submit', async (e) => {
@@ -543,6 +613,11 @@ function menu() {
     render: () => `<div class="rzad-btn" style="margin-top:0">
         <button class="btn" data-cmd="zapisz">Zapisz grę</button><button class="btn" data-cmd="wczytaj">Wczytaj ostatni zapis</button>
         <button class="btn" data-cmd="kopiuj">Kopiuj zapis jako tekst</button><button class="btn czer" data-cmd="nowa">Nowa gra</button></div>
+      <div class="sekcja">Konto</div>${KONTO ? `<p class="maj">${esc(KONTO.imie)} (${esc(KONTO.login)}) • kod znajomego: <b>${esc(KONTO.kod)}</b></p>
+        <div class="rzad-btn"><button class="btn" data-cmd="znajomi">Znajomi</button><button class="btn" data-cmd="ranking">Ranking</button>
+        <button class="btn" data-cmd="przenies">Przenieś na inne urządzenie</button><button class="btn" data-cmd="kopia">Pobierz kopię konta</button>
+        <button class="btn" data-cmd="haslo">Zmień hasło</button><button class="btn czer" data-cmd="wyloguj">Wyloguj</button></div>`
+        : `<p class="maj">Grasz jako gość – zapis tylko w tej przeglądarce.</p><div class="rzad-btn"><button class="btn czer" data-cmd="zaloz">Załóż konto (gra przejdzie na nie)</button><button class="btn" data-cmd="zaloguj">Zaloguj się</button><button class="btn" data-cmd="ranking">Ranking</button></div>`}
       <div class="sekcja">Multiplayer</div><div class="rzad-btn"><button class="btn czer" data-cmd="mp">Gra z kolegami – hostuj / dołącz${MP.tryb ? ' (pokój ' + esc(MP.kod) + ')' : ''}</button></div>
       <div class="sekcja">Wklej zapis (tekst)</div><textarea class="zapis" id="t-zapis" placeholder="wklej tu skopiowany zapis…"></textarea>
       <div class="rzad-btn"><button class="btn" data-cmd="wklej">Wczytaj z tekstu</button></div>
@@ -562,10 +637,25 @@ MILICJA
 MULTIPLAYER
 • Menu → „Gra z kolegami”: załóż pokój i podaj kolegom 5-znakowy kod. Widzicie się w tym samym mieście, czat pojawia się w dymkach nad głową, można pożyczać sobie pieniądze.
 
-Tekstury fotograficzne: ambientCG.com (licencja CC0).</pre>`,
+KONTA I ZNAJOMI
+• Konto (login + hasło) trzyma zapis gry zaszyfrowany Twoim hasłem w tej przeglądarce. Hasła nie da się odzyskać.
+• W multiplayerze imię z konta ma znaczek ✓ – jest podpisane kluczem konta, więc nikt się pod Ciebie nie podszyje.
+• Menu → Konto → Znajomi: podaj kolegom swój kod znajomego, dodajcie się nawzajem i zapraszajcie do gry jednym kliknięciem.
+• Ranking porównuje majątek graczy z tego urządzenia, znajomych i ludzi z pokoju.
+• Na inny telefon/komputer: Menu → Konto → „Przenieś na inne urządzenie” albo „Pobierz kopię konta”.
+
+Silnik gry: Rust (WebAssembly). Tekstury fotograficzne: ambientCG.com (licencja CC0).</pre>`,
     po: (t) => { t.querySelector('#r-czul').oninput = (e) => { czulosc = e.target.value / 10000; }; },
     cmd: async (c) => {
       if (c === 'mp') { zamknijArkusz(); multiplayer(); return; }
+      if (c === 'znajomi') { zamknijArkusz(); znajomi(); return; }
+      if (c === 'ranking') { zamknijArkusz(); ranking(); return; }
+      if (c === 'przenies') { wyslijKonto(); return; }
+      if (c === 'kopia') { pobierzKopie(); return; }
+      if (c === 'haslo') { zmienHaslo(); return; }
+      if (c === 'wyloguj') { if (ST && !Swiat.demo) ls(false, F.zapisz()); zamknijArkusz(); if (MP.tryb) await mpWyjdz(true); wyloguj(); nowaGra(); $('nowa').style.display = 'none'; pokazKonto('log'); return; }
+      if (c === 'zaloz') { zamknijArkusz(); pokazKonto('nowe'); return; }
+      if (c === 'zaloguj') { zamknijArkusz(); if (ST && !Swiat.demo) ls(false, F.zapisz()); nowaGra(); $('nowa').style.display = 'none'; pokazKonto('log'); return; }
       if (c === 'zapisz') { ls(false, F.zapisz()); toast('Zapisano grę w tej przeglądarce.', 'dobry'); }
       else if (c === 'wczytaj') { const z = ls(true); if (!z) { toast('Brak zapisu w tej przeglądarce.', 'zly'); return; } try { F.wczytaj(z); } catch (e) { toast('Zapis w przeglądarce jest uszkodzony.', 'zly'); return; } zamknijArkusz(); wejdzDoGry(); }
       else if (c === 'kopiuj') { const z = F.zapisz(); try { await navigator.clipboard.writeText(z); toast('Zapis skopiowany do schowka.', 'dobry'); } catch (e) { $('t-zapis').value = z; $('t-zapis').select(); toast('Skopiuj tekst z pola poniżej.', 'info'); } }
@@ -584,7 +674,7 @@ $('b-menu').onclick = () => { if (!zajety) menu(); };
 // Dwa sposoby łączenia: (1) w Claude – wspólny pokój artefaktu (room); (2) poza Claude, np. na GitHub Pages –
 // WebRTC przez PeerJS (gospodarz jest węzłem, reszta łączy się do niego). Każdy gracz publikuje swój stan,
 // a czat i pożyczki są numerowanymi polami tego stanu – nic nie wymaga własnego serwera.
-const MP = { tryb: null, kod: '', host: false, mojeId: '', gracze: new Map(), znane: new Map(), czat: [], n: 0, dajN: 0,
+const MP = { tryb: null, kod: '', host: false, mojeId: '', gracze: new Map(), znane: new Map(), wer: new Map(), czat: [], n: 0, dajN: 0,
   msg: null, daj: null, room: null, pokoj: null, peer: null, conns: new Map(), hostConn: null, timer: null, kolejka: [],
   imie: '', kolor: ['#7a3b2e', '#35546e', '#4f6b3a', '#6b4f7a', '#8a6a2a', '#2f6b66'][Math.floor(Math.random() * 6)], stanowisko: '' };
 let roomApi;            // undefined – jeszcze nie wiadomo, null – brak
@@ -594,19 +684,33 @@ const nowyKod = () => Array.from({ length: 5 }, () => KOD_ZN[Math.floor(Math.ran
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, '').slice(0, n);
 const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
 
+// tożsamość z konta: podpis Ed25519 wiąże imię i klucz z tym pokojem i tym połączeniem (peer) – nie da się jej przenieść ani podrobić
+let idPodp = { klucz: '', v: null }, statyMp = { t: 0, v: null };
+function mojaTozsamosc() {
+  if (!KONTO || !MP.kod || !MP.mojeId) return null;
+  const klucz = MP.kod + '|' + MP.mojeId + '|' + KONTO.pub;
+  if (idPodp.klucz !== klucz) {
+    const t = Date.now();
+    idPodp = { klucz, v: { imie: KONTO.imie, pub: KONTO.pub, kod: KONTO.kod, t, sig: F.podpisz(`prl-id|${MP.kod}|${MP.mojeId}|${KONTO.imie}|${t}`) } };
+  }
+  return idPodp.v;
+}
 function mpMojStan() {
   const g = Swiat.gracz;
-  return { v: 1, imie: MP.imie || (ST && ST.imie) || 'Gracz', plec: ST ? ST.plec : 'M', kolor: MP.kolor,
+  if (performance.now() - statyMp.t > 10000) { statyMp.t = performance.now(); try { const m = JSON.parse(F.majatek()); statyMp.v = m ? { usd: m.usd, data: m.data, miasto: m.miasto } : null; } catch (e) { statyMp.v = null; } }
+  return { v: 1, imie: KONTO ? KONTO.imie : (MP.imie || (ST && ST.imie) || 'Gracz'), plec: ST ? ST.plec : 'M', kolor: MP.kolor,
     miasto: ST ? (ST.w_podrozy || ST.miasto) : '', data: ST ? ST.data : '',
     x: Math.round(g.x * 100) / 100, z: Math.round(g.z * 100) / 100, yaw: Math.round(Swiat.mpYaw() * 100) / 100,
-    msg: MP.msg, daj: MP.daj };
+    msg: MP.msg, daj: MP.daj, konto: mojaTozsamosc(), staty: statyMp.v };
 }
 function mpCzysc(s) {
   if (!s || typeof s !== 'object') return null;
   const o = { imie: str(s.imie, 24) || 'Gracz', plec: s.plec === 'K' ? 'K' : 'M', kolor: /^#[0-9a-f]{6}$/i.test(s.kolor || '') ? s.kolor : '#6a4a3a',
     miasto: str(s.miasto, 30), data: str(s.data, 40), x: num(s.x, -400, 400), z: num(s.z, -400, 400), yaw: num(s.yaw, -50, 50), msg: null, daj: null };
-  if (s.msg && typeof s.msg === 'object') o.msg = { n: num(s.msg.n, 0, 1e9), t: str(s.msg.t, 140), c: num(s.msg.c, 0, 1e15) };
-  if (s.daj && typeof s.daj === 'object') o.daj = { n: num(s.daj.n, 0, 1e9), do: str(s.daj.do, 80), kw: num(s.daj.kw, 0, 50000), c: num(s.daj.c, 0, 1e15) };
+  if (s.msg && typeof s.msg === 'object') o.msg = { n: num(s.msg.n, 0, 1e9), t: str(s.msg.t, 140), c: num(s.msg.c, 0, 1e15), sig: str(s.msg.sig, 120) };
+  if (s.daj && typeof s.daj === 'object') o.daj = { n: num(s.daj.n, 0, 1e9), do: str(s.daj.do, 80), kw: num(s.daj.kw, 0, 50000), c: num(s.daj.c, 0, 1e15), sig: str(s.daj.sig, 120) };
+  if (s.konto && typeof s.konto === 'object') o.konto = { imie: str(s.konto.imie, 24), pub: str(s.konto.pub, 60), kod: str(s.konto.kod, 19), t: num(s.konto.t, 0, 1e15), sig: str(s.konto.sig, 120) };
+  if (s.staty && typeof s.staty === 'object') o.staty = { usd: num(s.staty.usd, -1e9, 1e12), data: str(s.staty.data, 12), miasto: str(s.staty.miasto, 20) };
   return o;
 }
 const MAX_GRACZY = 15;            // poza Tobą
@@ -615,6 +719,21 @@ function mpPrzetworz(id, s) {
   s = mpCzysc(s); if (!s) return;
   const pierwszy = !MP.gracze.has(id);
   if (pierwszy && MP.gracze.size >= MAX_GRACZY) return;
+  // tożsamość z konta – sprawdzamy podpis raz na połączenie (wynik w pamięci podręcznej)
+  s.zweryf = false;
+  if (s.konto && s.konto.sig) {
+    const kl = id + '|' + s.konto.sig;
+    let w = MP.wer.get(kl);
+    if (w === undefined) {
+      let kod = '';
+      try { kod = F.kod(s.konto.pub); } catch (e) { /* zły klucz */ }
+      w = !!kod && F.sprawdz(s.konto.pub, `prl-id|${MP.kod}|${id}|${s.konto.imie}|${s.konto.t}`, s.konto.sig) ? kod : false;
+      if (MP.wer.size > 200) MP.wer.clear();
+      MP.wer.set(kl, w);
+    }
+    if (w) { s.zweryf = true; s.imie = '✓ ' + s.konto.imie; s.konto.kod = w; }
+  }
+  if (!s.zweryf) { s.konto = null; s.imie = s.imie + ' (gość)'; }
   MP.gracze.set(id, s);
   let zn = MP.znane.get(id);
   if (!zn) MP.znane.set(id, zn = { msg: -1, daj: -1, tMsg: 0, tDaj: 0 });
@@ -625,7 +744,8 @@ function mpPrzetworz(id, s) {
   const swieze = (c) => !pierwszy || Math.abs(Date.now() - c) < 60000;
   if (s.msg && s.msg.n !== zn.msg) {
     zn.msg = s.msg.n;
-    if (s.msg.t && swieze(s.msg.c) && teraz - zn.tMsg > 800) {      // najwyżej ~1 wiadomość na sekundę od gracza
+    const podpisOk = !s.zweryf || F.sprawdz(s.konto.pub, `prl-msg|${MP.kod}|${id}|${s.msg.n}|${s.msg.t}|${s.msg.c}`, s.msg.sig);
+    if (s.msg.t && podpisOk && swieze(s.msg.c) && teraz - zn.tMsg > 800) {      // najwyżej ~1 wiadomość na sekundę od gracza
       zn.tMsg = teraz;
       MP.czat.push([s.imie, s.msg.t, false]); if (MP.czat.length > 60) MP.czat.shift();
       Swiat.mpDymek(id, s.msg.t);
@@ -636,7 +756,9 @@ function mpPrzetworz(id, s) {
   if (s.daj && s.daj.n !== zn.daj) {
     zn.daj = s.daj.n;
     // pożyczka do mnie: najwyżej jedna na 10 s od jednego gracza i nie więcej niż 3 czekające
-    if (s.daj.do === MP.mojeId && s.daj.kw > 0 && swieze(s.daj.c) && teraz - zn.tDaj > 10000 && MP.kolejka.length < 3) {
+    // pożyczki tylko od graczy z kontem i z ważnym podpisem (gospodarz pokoju nie podrobi przelewu)
+    const podpisOk = s.zweryf && F.sprawdz(s.konto.pub, `prl-daj|${MP.kod}|${id}|${s.daj.n}|${s.daj.do}|${s.daj.kw}|${s.daj.c}`, s.daj.sig);
+    if (s.daj.do === MP.mojeId && s.daj.kw > 0 && podpisOk && swieze(s.daj.c) && teraz - zn.tDaj > 10000 && MP.kolejka.length < 3) {
       zn.tDaj = teraz;
       MP.kolejka.push(['mp_dostan', `${s.daj.kw}|${s.imie}`]);
     }
@@ -794,7 +916,7 @@ async function mpWyjdz(cicho) {
   if (p) { try { await p.leave(); } catch (e) { /* nic */ } }
   if (MP.peer) { try { MP.peer.destroy(); } catch (e) { /* nic */ } MP.peer = null; }
   MP.conns.clear(); MP.hostConn = null;
-  MP.tryb = null; MP.kod = ''; MP.host = false; MP.gracze.clear(); MP.znane.clear(); MP.msg = null; MP.daj = null; MP.kolejka.length = 0;
+  MP.tryb = null; MP.kod = ''; MP.host = false; MP.gracze.clear(); MP.znane.clear(); MP.wer.clear(); MP.msg = null; MP.daj = null; MP.kolejka.length = 0;
   Swiat.mpWyczysc();
   $('b-czat').style.display = 'none';
   if (!cicho) toast('Wychodzisz z pokoju.', 'info');
@@ -803,17 +925,23 @@ async function mpWyjdz(cicho) {
 function mpPisz(t) {
   t = str(t, 140).trim(); if (!t || !MP.tryb) return;
   MP.msg = { n: ++MP.n, t, c: Date.now() };
-  MP.czat.push([MP.imie || ST.imie, t, true]); if (MP.czat.length > 60) MP.czat.shift();
+  if (KONTO && MP.mojeId) MP.msg.sig = F.podpisz(`prl-msg|${MP.kod}|${MP.mojeId}|${MP.msg.n}|${t}|${MP.msg.c}`);
+  MP.czat.push([KONTO ? '✓ ' + KONTO.imie : (MP.imie || ST.imie), t, true]); if (MP.czat.length > 60) MP.czat.shift();
   mpOdswiezArk();
 }
 async function mpPozycz(id, kw) {
   const g = MP.gracze.get(id); if (!g || !MP.tryb) return;
+  if (!KONTO) { toast('Pożyczać można tylko z kontem gracza (Menu → Konto).', 'zly'); return; }
+  if (!g.zweryf) { toast('Ten gracz nie ma konta – nie przyjmie pożyczki.', 'zly'); return; }
   kw = Math.round(num(kw, 0, 50000) * 100) / 100;
   if (!(kw > 0)) { toast('Podaj kwotę.', 'zly'); return; }
   if (kw > (ST.gotowka_n || 0)) { toast('Nie masz tyle w portfelu.', 'zly'); return; }
   const przed = ST.gotowka_n;
   await wykonaj('mp_daj', -1, `${kw}|${g.imie}`);
-  if (ST.gotowka_n < przed) MP.daj = { n: ++MP.dajN, do: id, kw, c: Date.now() };
+  if (ST.gotowka_n < przed) {
+    MP.daj = { n: ++MP.dajN, do: id, kw, c: Date.now() };
+    if (KONTO && MP.mojeId) MP.daj.sig = F.podpisz(`prl-daj|${MP.kod}|${MP.mojeId}|${MP.daj.n}|${id}|${kw}|${MP.daj.c}`);
+  }
   mpOdswiezArk();
 }
 
@@ -826,10 +954,11 @@ function mpOdswiezArk(calosc) {
 }
 function mpListaHTML() {
   const m = ST ? (ST.w_podrozy || ST.miasto) : '';
-  let h = `<div class="mp-g"><b>${esc(MP.imie || (ST && ST.imie))}</b> (Ty) <small>${esc(m)} • ${esc(ST ? ST.data : '')}</small></div>`;
+  let h = `<div class="mp-g"><b>${esc(KONTO ? '✓ ' + KONTO.imie : (MP.imie || (ST && ST.imie)))}</b> (Ty) <small>${esc(m)} • ${esc(ST ? ST.data : '')}</small></div>`;
   for (const [id, g] of MP.gracze) {
+    const zn = g.zweryf && KONTO && !ZNAJOMI.some(z => z.kod === g.konto.kod) && g.konto.kod !== KONTO.kod;
     h += `<div class="mp-g"><b>${esc(g.imie)}</b> <small>${esc(g.miasto)} • ${esc(g.data)}${g.miasto === m ? ' • w Twoim mieście' : ''}</small>
-      <button class="btn" data-cmd="daj" data-id="${esc(id)}">Pożycz pieniądze</button></div>`;
+      ${g.zweryf && KONTO ? `<button class="btn" data-cmd="daj" data-id="${esc(id)}">Pożycz pieniądze</button>` : ''}${zn ? `<button class="btn" data-cmd="znaj" data-id="${esc(id)}">Dodaj do znajomych</button>` : ''}</div>`;
   }
   if (!MP.gracze.size) h += '<p class="maj">Na razie nikogo. Podaj kolegom kod pokoju.</p>';
   return h;
@@ -844,7 +973,7 @@ function multiplayer() {
     naDol: false,
     render: () => {
       if (!MP.tryb) return `
-        <div class="sekcja">Twoje imię w grze</div><input class="mp-in" id="mp-imie" maxlength="24" value="${esc(MP.imie)}">
+        ${KONTO ? `<p class="maj">Grasz jako <b>✓ ${esc(KONTO.imie)}</b> – inni widzą, że to naprawdę Ty (podpis konta).</p>` : `<div class="sekcja">Twoje imię w grze (gość)</div><input class="mp-in" id="mp-imie" maxlength="24" value="${esc(MP.imie)}"><p class="maj" style="opacity:.75">Bez konta inni zobaczą dopisek „(gość)”, a pożyczki są wyłączone.</p>`}
         <div class="sekcja">Hostuj</div>
         <p class="maj">Zakładasz pokój i dostajesz kod (np. K7M2P). Koledzy wpisują go u siebie i pojawiają się w Twoim mieście: widzicie się na ulicach, piszecie na czacie, pożyczacie sobie pieniądze. Każdy gra swoim życiem i swoim kalendarzem.</p>
         <div class="rzad-btn"><button class="btn czer" data-cmd="host">Załóż pokój (hostuj)</button></div>
@@ -875,11 +1004,364 @@ function multiplayer() {
       } else if (c === 'pisz') { const tx = $('mp-txt'); mpPisz(tx.value); tx.value = ''; tx.focus(); }
       else if (c === 'wyjdz') mpWyjdz(false);
       else if (c === 'daj') mpPozycz(b.dataset.id, $('mp-kw').value);
+      else if (c === 'znaj') { const g = MP.gracze.get(b.dataset.id); if (g && g.zweryf && dodajZnajomego(g.konto.kod, g.konto.imie, g.konto.pub)) mpOdswiezArk(true); }
     },
   });
 }
 $('b-czat').onclick = () => { if (!zajety) multiplayer(); };
 addEventListener('pagehide', () => { if (MP.peer) try { MP.peer.destroy(); } catch (e) { /* nic */ } });
+
+/* ------------------------------------------------------------------ ekran konta */
+function pokazKonto(tryb) {
+  const k = konta(), loginy = Object.keys(k).filter(l => /^[a-z0-9._-]{3,24}$/.test(l));
+  const lista = $('k-lista'); lista.innerHTML = '';
+  for (const l of loginy.slice(0, 12)) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = (k[l].imie ? k[l].imie + ' · ' : '') + l;
+    b.onclick = () => { $('k-login').value = l; $('k-haslo').focus(); };
+    lista.appendChild(b);
+  }
+  kontoZakl(tryb || (loginy.length ? 'log' : 'nowe'));
+  if (!tryb) kontoInfo('');
+  if (loginy.length === 1) $('k-login').value = loginy[0];
+  $('konto').style.display = 'flex';
+}
+// komunikat na ekranie konta (dymki „toast” są pod nim schowane)
+function kontoInfo(t) { const k = $('k-komunikat'); k.textContent = t; k.style.display = t ? 'block' : 'none'; }
+function kontoZakl(z) {
+  for (const b of document.querySelectorAll('.k-zakl button')) b.classList.toggle('on', b.dataset.k === z);
+  $('k-log').style.display = z === 'log' ? 'block' : 'none';
+  $('k-nowe').style.display = z === 'nowe' ? 'block' : 'none';
+  $('k-inne').style.display = z === 'inne' ? 'block' : 'none';
+}
+for (const b of document.querySelectorAll('.k-zakl button')) b.onclick = () => kontoZakl(b.dataset.k);
+async function zalogowano(info, migruj) {
+  KONTO = info;
+  $('konto').style.display = 'none';
+  if (migruj) { ls(false, migruj); }
+  skrzynkaStart();
+  if (ST && !ST.koniec && !Swiat.demo) { toast(`Gra zapisana na koncie ${KONTO.login}. Twój kod znajomego: ${KONTO.kod}`, 'dobry'); return; }   // „załóż konto” z menu w trakcie gry
+  pokazNowa();
+}
+let zajetyKonto = false;
+async function zKomunikatem(fn) {
+  if (zajetyKonto) return; zajetyKonto = true;
+  const sp = document.querySelectorAll('#konto .start'); for (const b of sp) { b.disabled = true; b.dataset.t = b.textContent; b.textContent = 'Chwileczkę…'; }
+  await new Promise(r => setTimeout(r, 30));
+  try { await fn(); } catch (e) { const t = String(e.message || e); okno('Konto', t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.'), ['OK']); }
+  for (const b of sp) { b.disabled = false; b.textContent = b.dataset.t; }
+  zajetyKonto = false;
+}
+$('k-log').addEventListener('submit', (e) => {
+  e.preventDefault();
+  zKomunikatem(async () => {
+    const login = $('k-login').value.trim().toLowerCase(), haslo = $('k-haslo').value;
+    const k = konta()[login];
+    if (!k) throw new Error('Nie ma takiego konta w tej przeglądarce. Załóż konto albo przenieś je z innego urządzenia.');
+    const info = JSON.parse(F.konto_zaloguj(JSON.stringify(k), haslo));
+    $('k-haslo').value = '';
+    zalogowano(info);
+  });
+});
+$('k-nowe').addEventListener('submit', (e) => {
+  e.preventDefault();
+  zKomunikatem(async () => {
+    const login = $('kn-login').value.trim().toLowerCase(), imie = $('kn-imie').value.trim(), h1 = $('kn-haslo').value, h2 = $('kn-haslo2').value;
+    if (h1 !== h2) throw new Error('Hasła się różnią.');
+    const k = konta();
+    if (k[login]) throw new Error('Takie konto już jest w tej przeglądarce.');
+    const rek = JSON.parse(F.konto_utworz(login, h1, imie, losowe(92)));
+    k[rek.login] = rek;
+    if (!zapiszKonta(k)) return;
+    const info = JSON.parse(F.konto_zaloguj(JSON.stringify(rek), h1));
+    $('kn-haslo').value = ''; $('kn-haslo2').value = '';
+    // gra rozpoczęta jako gość przechodzi na nowe konto
+    const gosc = ST && !Swiat.demo && !ST.koniec ? F.zapisz() : null;
+    zalogowano(info, gosc);
+  });
+});
+$('k-gosc').onclick = () => { KONTO = null; $('konto').style.display = 'none'; pokazNowa(); };
+$('n-zmien').onclick = () => { wyloguj(true); $('nowa').style.display = 'none'; pokazKonto(); };
+function wyloguj(cicho) {
+  try { F.konto_wyloguj(); } catch (e) { /* nic */ }
+  skrzynkaStop();
+  KONTO = null; ZNAJOMI = [];
+  if (!cicho) toast('Wylogowano.', 'info');
+}
+function poprawnaKopia(o) {
+  return o && typeof o === 'object' && o.typ === 'prl-konto' && o.konto && typeof o.konto === 'object' &&
+    /^[a-z0-9._-]{3,24}$/.test(o.konto.login || '') && typeof o.konto.pub === 'string' && o.konto.pub.length < 100 &&
+    (o.zapis == null || (typeof o.zapis === 'string' && o.zapis.length < 3000000)) && (o.znajomi == null || (typeof o.znajomi === 'string' && o.znajomi.length < 300000));
+}
+async function przyjmijKopie(o) {
+  if (!poprawnaKopia(o)) throw new Error('To nie jest kopia konta Symulatora PRL.');
+  const k = konta(), l = o.konto.login;
+  if (k[l] && k[l].pub !== o.konto.pub) {
+    const i = await okno('Konto już istnieje', `W tej przeglądarce jest już inne konto „${l}”. Zastąpić je przenoszonym?`, ['Zastąp', 'Anuluj']);
+    if (i !== 0) return;
+  }
+  const rek = {}; for (const f of ['v', 'login', 'imie', 'sol', 'm', 't', 'weryf', 'klucz', 'pub', 'sek', 'kod', 'staty']) if (f in o.konto) rek[f] = o.konto[f];
+  rek.imie = String(rek.imie || '').slice(0, 24); rek.kod = String(rek.kod || '').slice(0, 19);
+  k[l] = rek;
+  if (!zapiszKonta(k)) return;
+  try {
+    if (o.zapis) localStorage.setItem('prl_z_' + l, o.zapis);
+    if (o.znajomi) localStorage.setItem('prl_zn_' + l, o.znajomi);
+  } catch (e) { toast('Brak miejsca na zapis gry.', 'zly'); }
+  pokazKonto('log');
+  $('k-login').value = l;
+  kontoInfo(`Konto „${l}” jest już w tej przeglądarce. Zaloguj się swoim hasłem.`);
+  $('k-haslo').focus();
+}
+function kopiaKonta() {
+  const k = konta()[KONTO.login];
+  return { typ: 'prl-konto', v: 1, konto: k, zapis: localStorage.getItem('prl_z_' + KONTO.login), znajomi: localStorage.getItem('prl_zn_' + KONTO.login) };
+}
+$('k-plik').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (f.size > 4000000) { okno('Konto', 'Plik jest za duży.', ['OK']); return; }
+  try { await przyjmijKopie(JSON.parse(await f.text())); } catch (x) { okno('Konto', String(x.message || x), ['OK']); }
+};
+// przeniesienie przez PeerJS: urządzenie A wystawia kopię pod jednorazowym kodem, B ją odbiera
+const KOD_PRZ = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+$('k-odbierz').onclick = async () => {
+  const kod = $('k-kod').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (kod.length !== 8) { okno('Konto', 'Kod ma 8 znaków (np. K7M2-PX4Q).', ['OK']); return; }
+  kontoInfo('Łączę z drugim urządzeniem…');
+  try {
+    await ladujPeerJS();
+    const dane = await new Promise((ok, zle) => {
+      const peer = new Peer(Object.assign({ debug: 0 }, window.PRL_PEER || {}));
+      const t = setTimeout(() => { peer.destroy(); zle(new Error('Drugie urządzenie nie odpowiada. Sprawdź kod.')); }, 20000);
+      peer.on('open', () => {
+        const c = peer.connect('symulator-prl-t-' + kod.toLowerCase(), { reliable: true, serialization: 'json' });
+        c.on('data', (d) => { clearTimeout(t); setTimeout(() => peer.destroy(), 500); ok(d); });
+        c.on('error', (e) => { clearTimeout(t); peer.destroy(); zle(e); });
+      });
+      peer.on('error', (e) => { clearTimeout(t); peer.destroy(); zle(e.type === 'peer-unavailable' ? new Error('Nie ma takiego kodu (wygasł?).') : e); });
+    });
+    await przyjmijKopie(dane);
+  } catch (e) { kontoInfo(''); okno('Konto', String(e.message || e), ['OK']); }
+};
+async function wyslijKonto() {
+  if (!KONTO) return;
+  let kod = ''; for (const x of crypto.getRandomValues(new Uint8Array(8))) kod += KOD_PRZ[x % 32];
+  try { await ladujPeerJS(); } catch (e) { okno('Konto', String(e.message || e), ['OK']); return; }
+  const peer = new Peer('symulator-prl-t-' + kod.toLowerCase(), Object.assign({ debug: 0 }, window.PRL_PEER || {}));
+  let wyslano = false;
+  const koniec = setTimeout(() => { try { peer.destroy(); } catch (e) { /* nic */ } if (!wyslano) toast('Kod przeniesienia wygasł.', 'info'); }, 180000);
+  peer.on('connection', (c) => {
+    if (wyslano) { c.close(); return; }
+    c.on('open', () => { wyslano = true; c.send(kopiaKonta()); toast('Konto wysłane na drugie urządzenie.', 'dobry'); setTimeout(() => { clearTimeout(koniec); peer.destroy(); }, 2000); });
+  });
+  peer.on('error', (e) => { if (!wyslano) toast('Przeniesienie: ' + (e.message || e.type), 'zly'); });
+  await okno('Przenieś konto', `Na drugim urządzeniu otwórz grę → „Przenieś konto” i wpisz kod:\n\n${kod.slice(0, 4)}-${kod.slice(4)}\n\nKod działa 3 minuty i tylko raz. Przesyłane dane są zaszyfrowane – na drugim urządzeniu zalogujesz się tym samym hasłem. Nie zamykaj gry, dopóki nie zobaczysz potwierdzenia.`, ['OK']);
+}
+function pobierzKopie() {
+  const b = new Blob([JSON.stringify(kopiaKonta())], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `prl-konto-${KONTO.login}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('Kopia konta zapisana w pobranych plikach. Jest zaszyfrowana Twoim hasłem.', 'dobry');
+}
+async function zmienHaslo() {
+  const p = await formularz('Zmiana hasła', [['stare', 'Obecne hasło', 'password'], ['nowe', 'Nowe hasło (min. 8 znaków)', 'password'], ['nowe2', 'Powtórz nowe hasło', 'password']]);
+  if (!p) return;
+  if (p.nowe !== p.nowe2) { okno('Konto', 'Nowe hasła się różnią.', ['OK']); return; }
+  try {
+    const k = konta();
+    const nowy = JSON.parse(F.konto_zmien_haslo(JSON.stringify(k[KONTO.login]), p.stare, p.nowe, losowe(28)));
+    nowy.staty = k[KONTO.login].staty;
+    k[KONTO.login] = nowy; zapiszKonta(k);
+    toast('Hasło zmienione.', 'dobry');
+  } catch (e) { okno('Konto', String(e.message || e), ['OK']); }
+}
+function formularz(tytul, pola) {
+  return pokazDialog(tytul, '', (op, koniec) => {
+    const w = {};
+    for (const [n, et, typ] of pola) {
+      const l = document.createElement('label'); l.textContent = et; l.style.cssText = 'display:block;width:100%;font-family:var(--sans);margin-top:6px';
+      const i = document.createElement('input'); i.type = typ || 'text'; i.maxLength = 200; i.style.cssText = 'width:100%;font-size:16px;padding:6px';
+      w[n] = i; op.append(l, i);
+    }
+    const ok = document.createElement('button'); ok.textContent = 'OK';
+    ok.onclick = () => { const r = {}; for (const n in w) r[n] = w[n].value; koniec(r); };
+    const an = document.createElement('button'); an.textContent = 'Anuluj'; an.onclick = () => koniec(null);
+    op.append(ok, an);
+  });
+}
+
+/* ------------------------------------------------------------------ znajomi, zaproszenia (skrzynka PeerJS) i ranking */
+let ZNAJOMI = [];                 // [{imie, kod, pub, staty, online, t}]
+const SKRZ = { peer: null, timer: null };
+const idSkrzynki = (kod) => 'symulator-prl-u-' + String(kod).toLowerCase().replace(/[^a-z0-9]/g, '');
+function wczytajZnajomych() {
+  ZNAJOMI = [];
+  try {
+    const c = localStorage.getItem('prl_zn_' + KONTO.login);
+    const l = c ? JSON.parse(F.odszyfruj('znajomi', c)) : [];
+    if (Array.isArray(l)) ZNAJOMI = l.slice(0, 100).filter(z => z && typeof z.kod === 'string').map(z => ({ imie: str(z.imie, 24) || '?', kod: str(z.kod, 19), pub: z.pub ? str(z.pub, 60) : '', staty: z.staty || null, online: false }));
+  } catch (e) { console.error(e); }
+}
+function zapiszZnajomych() {
+  if (!KONTO) return;
+  const l = ZNAJOMI.map(z => ({ imie: z.imie, kod: z.kod, pub: z.pub, staty: z.staty }));
+  try { localStorage.setItem('prl_zn_' + KONTO.login, F.szyfruj('znajomi', JSON.stringify(l), losowe(12))); } catch (e) { toast('Nie udało się zapisać listy znajomych.', 'zly'); }
+}
+const kodOk = (k) => /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(k);
+function mojeStaty() { try { return ST && !Swiat.demo ? JSON.parse(F.majatek()) : (konta()[KONTO.login] || {}).staty || null; } catch (e) { return null; } }
+function hej() {
+  const ts = Date.now(), staty = mojeStaty();
+  const s = staty ? { usd: num(staty.usd, -1e9, 1e12), data: str(staty.data, 12), miasto: str(staty.miasto, 20) } : null;
+  return { t: 'hej', pub: KONTO.pub, imie: KONTO.imie, kod: KONTO.kod, ts, staty: s, sig: F.podpisz(`prl-hej|${KONTO.kod}|${ts}|${JSON.stringify(s)}`) };
+}
+// czy wiadomość „hej” jest prawdziwa: podpis, kod zgodny z kluczem, świeżość
+function sprawdzHej(d) {
+  if (!d || d.t !== 'hej' || typeof d.pub !== 'string' || typeof d.kod !== 'string' || typeof d.sig !== 'string') return null;
+  if (Math.abs(Date.now() - num(d.ts, 0, 1e15)) > 10 * 60000) return null;
+  const s = d.staty && typeof d.staty === 'object' ? { usd: num(d.staty.usd, -1e9, 1e12), data: str(d.staty.data, 12), miasto: str(d.staty.miasto, 20) } : null;
+  if (!F.sprawdz(d.pub, `prl-hej|${d.kod}|${d.ts}|${JSON.stringify(s)}`, d.sig)) return null;
+  let kod; try { kod = F.kod(d.pub); } catch (e) { return null; }
+  if (kod !== d.kod) return null;
+  return { pub: d.pub, kod, imie: str(d.imie, 24) || '?', staty: s };
+}
+function znajomyZ(h) {
+  const z = ZNAJOMI.find(x => x.kod === h.kod);
+  if (!z) return null;
+  if (z.pub && z.pub !== h.pub) return null;          // ktoś inny podszywa się pod kod
+  if (!z.pub) { z.pub = h.pub; }
+  z.imie = h.imie; z.staty = h.staty; z.online = true; z.t = Date.now();
+  zapiszZnajomych();
+  return z;
+}
+async function skrzynkaStart() {
+  if (!KONTO) return;
+  wczytajZnajomych();
+  try { await ladujPeerJS(); } catch (e) { return; }
+  if (!KONTO || SKRZ.peer) return;
+  const peer = new Peer(idSkrzynki(KONTO.kod), Object.assign({ debug: 0 }, window.PRL_PEER || {}));
+  SKRZ.peer = peer;
+  peer.on('connection', (c) => {
+    let kto = null;
+    const t = setTimeout(() => c.close(), 15000);
+    c.on('data', (d) => {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'hej' && !kto) {
+        const h = sprawdzHej(d);
+        kto = h && znajomyZ(h);
+        if (!kto) { c.close(); return; }              // odpowiadamy tylko znajomym
+        c.send(hej()); odswiezPanelZn();
+      } else if (d.t === 'zapro' && kto) {
+        const kod = str(d.pokoj, 5).toUpperCase().replace(/[^A-Z0-9]/g, ''), ts = num(d.ts, 0, 1e15);
+        if (kod.length !== 5 || Math.abs(Date.now() - ts) > 120000 || !F.sprawdz(kto.pub, `prl-zapro|${kod}|${KONTO.kod}|${ts}`, str(d.sig, 120))) return;
+        clearTimeout(t); c.close();
+        zaproszenieOd(kto, kod);
+      }
+    });
+    c.on('close', () => clearTimeout(t));
+  });
+  peer.on('error', (e) => { if (e.type === 'unavailable-id') toast('Twoje konto jest już otwarte w innej karcie – znajomi zobaczą tamtą.', 'info'); });
+  peer.on('disconnected', () => setTimeout(() => { if (SKRZ.peer === peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 30000));
+  clearInterval(SKRZ.timer);
+  SKRZ.timer = setInterval(() => sprawdzZnajomych(), 90000);
+  setTimeout(() => sprawdzZnajomych(), 3000);
+}
+function skrzynkaStop() { clearInterval(SKRZ.timer); if (SKRZ.peer) { try { SKRZ.peer.destroy(); } catch (e) { /* nic */ } } SKRZ.peer = null; }
+const zaproszeniaOd = new Map();
+async function zaproszenieOd(z, kod) {
+  const t = zaproszeniaOd.get(z.kod) || 0;
+  if (Date.now() - t < 30000) return;                  // bez zalewu zaproszeniami
+  zaproszeniaOd.set(z.kod, Date.now());
+  if (MP.tryb && MP.kod === kod) return;
+  if (zajety || $('dialog').style.display === 'flex') { toast(`${z.imie} zaprasza Cię do pokoju ${kod} (Menu → Gra z kolegami).`, 'info'); return; }
+  const i = await okno('Zaproszenie do gry', `${z.imie} (znajomy) zaprasza Cię do wspólnej gry w pokoju ${kod}.`, ['Dołączam', 'Nie teraz']);
+  if (i === 0) { if (ark) zamknijArkusz(); mpZalozLubDolacz(kod, false); }
+}
+// łączy się ze skrzynką znajomego, wymienia „hej” i (opcjonalnie) wysyła zaproszenie
+function polacz(z, wiadomosc) {
+  return new Promise((ok) => {
+    if (!SKRZ.peer || SKRZ.peer.destroyed || !SKRZ.peer.open) { ok(false); return; }
+    let koniec = false;
+    const c = SKRZ.peer.connect(idSkrzynki(z.kod), { reliable: true, serialization: 'json' });
+    const t = setTimeout(() => { if (!koniec) { koniec = true; z.online = false; try { c.close(); } catch (e) { /* nic */ } ok(false); } }, 9000);
+    c.on('open', () => c.send(hej()));
+    c.on('data', (d) => {
+      if (koniec) return;
+      const h = sprawdzHej(d);
+      if (!h || h.kod !== z.kod || !znajomyZ(h)) return;
+      if (wiadomosc) c.send(wiadomosc());
+      koniec = true; clearTimeout(t);
+      setTimeout(() => { try { c.close(); } catch (e) { /* nic */ } }, 800);
+      ok(true);
+    });
+    c.on('error', () => { if (!koniec) { koniec = true; clearTimeout(t); z.online = false; ok(false); } });
+  });
+}
+async function sprawdzZnajomych() {
+  if (!KONTO || !ZNAJOMI.length) return;
+  for (const z of ZNAJOMI.slice(0, 30)) await polacz(z);
+  odswiezPanelZn();
+}
+async function zapros(z) {
+  if (!MP.tryb) { await mpZalozLubDolacz(nowyKod(), true); if (!MP.tryb) return; }
+  const kod = MP.kod;
+  const ok = await polacz(z, () => { const ts = Date.now(); return { t: 'zapro', pokoj: kod, ts, sig: F.podpisz(`prl-zapro|${kod}|${z.kod}|${ts}`) }; });
+  toast(ok ? `Zaproszenie do pokoju ${kod} wysłane: ${z.imie}.` : `${z.imie} nie ma teraz otwartej gry.`, ok ? 'dobry' : 'zly');
+}
+function dodajZnajomego(kod, imie, pub) {
+  kod = String(kod).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
+  if (!kodOk(kod)) { toast('Kod znajomego ma postać XXXX-XXXX-XXXX-XXXX.', 'zly'); return false; }
+  if (kod === KONTO.kod) { toast('To Twój własny kod.', 'zly'); return false; }
+  if (ZNAJOMI.some(z => z.kod === kod)) { toast('Już jest na liście znajomych.', 'info'); return false; }
+  if (ZNAJOMI.length >= 100) { toast('Lista znajomych jest pełna.', 'zly'); return false; }
+  ZNAJOMI.push({ imie: str(imie, 24) || 'Znajomy', kod, pub: pub || '', staty: null, online: false });
+  zapiszZnajomych();
+  toast('Dodano do znajomych. Poproś o dodanie Ciebie (Twój kod: ' + KONTO.kod + ').', 'dobry');
+  return true;
+}
+function odswiezPanelZn() { if (ark && (ark.typ === 'znajomi' || ark.typ === 'ranking')) rysujArkusz(true); }
+function znajomi() {
+  if (!KONTO) { okno('Znajomi', 'Znajomi i zaproszenia działają na koncie gracza. Załóż konto (Menu → Konto) – obecna gra przejdzie na nie.', ['OK']); return; }
+  otworzArkusz({
+    typ: 'znajomi', tytul: 'Znajomi', pod: 'zielona kropka – ma teraz otwartą grę',
+    render: () => `<div class="sekcja">Twój kod znajomego</div><div class="moj-kod">${esc(KONTO.kod)}</div>
+      <div class="rzad-btn"><button class="btn" data-cmd="kopiuj">Kopiuj kod</button><button class="btn" data-cmd="sprawdz">Sprawdź, kto gra</button></div>
+      <div class="sekcja">Lista</div>` + (ZNAJOMI.length ? ZNAJOMI.map((z, i) => `<div class="zn"><span class="kropka${z.online ? ' on' : ''}"></span><b>${esc(z.imie)}</b>
+        <small>${esc(z.kod)}${z.pub ? '' : ' • czeka na pierwsze połączenie'}${z.staty ? ' • ' + esc(z.staty.data) + ', ' + esc(z.staty.miasto) : ''}</small>
+        <button class="btn" data-cmd="zapros" data-i="${i}">Zaproś do gry</button><button class="btn" data-cmd="usun" data-i="${i}">Usuń</button></div>`).join('')
+        : '<p class="maj">Nikogo jeszcze nie masz. Dodaj kolegę jego kodem albo z listy graczy w pokoju („Gra z kolegami”). Obie strony muszą się dodać nawzajem.</p>') +
+      `<div class="sekcja">Dodaj znajomego</div><input class="mp-in" id="zn-kod" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase">
+       <input class="mp-in" id="zn-imie" maxlength="24" placeholder="jak go nazwać (np. Heniek)">
+       <div class="rzad-btn"><button class="btn czer" data-cmd="dodaj">Dodaj</button></div>`,
+    cmd: async (c, b) => {
+      if (c === 'kopiuj') { try { await navigator.clipboard.writeText(KONTO.kod); toast('Kod skopiowany.', 'dobry'); } catch (e) { toast(KONTO.kod, 'info'); } }
+      else if (c === 'sprawdz') { toast('Sprawdzam…', 'info'); await sprawdzZnajomych(); }
+      else if (c === 'dodaj') { if (dodajZnajomego($('zn-kod').value, $('zn-imie').value)) { rysujArkusz(true); sprawdzZnajomych(); } }
+      else if (c === 'usun') { const z = ZNAJOMI[+b.dataset.i]; if (z && (await okno('Znajomi', `Usunąć ${z.imie} ze znajomych?`, ['Usuń', 'Anuluj'])) === 0) { ZNAJOMI.splice(+b.dataset.i, 1); zapiszZnajomych(); rysujArkusz(true); } }
+      else if (c === 'zapros') { const z = ZNAJOMI[+b.dataset.i]; if (z) zapros(z); }
+    },
+  });
+}
+function ranking() {
+  const wiersze = [], byly = new Set();
+  const dodaj = (imie, st, skad, klucz) => {
+    if (!st || byly.has(klucz)) return; byly.add(klucz);
+    wiersze.push({ imie: str(imie, 24), usd: num(st.usd, -1e9, 1e12), data: str(st.data, 12), miasto: str(st.miasto, 20), skad });
+  };
+  const k = konta();
+  if (KONTO) { const m = mojeStaty(); dodaj(KONTO.imie + ' (Ty)', m, 'Ty', KONTO.pub); }
+  for (const [l, r] of Object.entries(k)) if (r && r.staty) dodaj(r.imie || l, r.staty, 'to urządzenie', r.pub || l);
+  for (const z of ZNAJOMI) dodaj(z.imie, z.staty, 'znajomy', z.pub || z.kod);
+  for (const [id, g] of MP.gracze) if (g.staty) dodaj(g.imie, g.staty, 'w pokoju', g.konto ? g.konto.pub : id);
+  wiersze.sort((a, b) => b.usd - a.usd);
+  otworzArkusz({
+    typ: 'ranking', tytul: 'Ranking', pod: 'majątek wg kursu czarnorynkowego',
+    render: () => (wiersze.length ? `<table class="ranking"><tr><th>#</th><th>Gracz</th><th>Majątek</th><th>W grze</th><th>Skąd</th></tr>` +
+      wiersze.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(w.imie)}</b><br><small>${esc(w.miasto)}</small></td><td>$ ${esc(Math.round(w.usd).toLocaleString('pl-PL'))}</td><td>${esc(w.data)}</td><td>${esc(w.skad)}</td></tr>`).join('') + '</table>'
+      : '<p class="maj">Brak wyników – zagraj trochę albo dodaj znajomych.</p>') +
+      '<p class="maj" style="opacity:.75">Ranking nie ma serwera: wyniki zgłaszają sami gracze (podpisane kluczem konta, ale kto zna się na rzeczy, może je podrasować).</p>',
+  });
+}
 
 /* ------------------------------------------------------------------ wejście do budynku */
 let blisko = null;
@@ -975,7 +1457,7 @@ addEventListener('keydown', (e) => {
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 /* do testów */
-window.PRL = { milicja, multiplayer, MP, mpPrzetworz, mpUsunGracza, odswiez, wykonaj, nastepny, ST: () => ST, budynekAkcji, otworzBudynek, sprawy, rzeczy, dziennik, mapa, menu, zamknijArkusz, F };
+window.PRL = { znajomi, ranking, dodajZnajomego, sprawdzZnajomych, zapros, wyslijKonto, pobierzKopie, ZNAJOMI: () => ZNAJOMI, konta, KONTO: () => KONTO, wywolaj, milicja, multiplayer, MP, mpPrzetworz, mpUsunGracza, odswiez, wykonaj, nastepny, ST: () => ST, budynekAkcji, otworzBudynek, sprawy, rzeczy, dziennik, mapa, menu, zamknijArkusz, F };
 
 uruchom();
 })();

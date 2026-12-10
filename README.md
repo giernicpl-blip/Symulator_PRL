@@ -2,6 +2,19 @@
 
 Gra przeglądarkowa 3D z widokiem z pierwszej osoby. Chodzisz po osiedlu z wielkiej płyty, stoisz w kolejkach, kupujesz na kartki, pracujesz w zakładzie, jeździsz do innych miast i uważasz na milicję. Możesz też grać z kolegami (multiplayer).
 
+Silnik gry jest napisany w **Ruście** i skompilowany do WebAssembly – działa w przeglądarce, bez serwera i bez instalowania czegokolwiek.
+
+## Konta graczy
+
+Przy pierwszym uruchomieniu gra proponuje założenie konta (login + hasło). Można też grać jako gość.
+
+* Konto zostaje w przeglądarce. Zapis gry i lista znajomych są zaszyfrowane hasłem (Argon2id + AES-256-GCM). Bez hasła nikt ich nie odczyta. **Hasła nie da się odzyskać.**
+* Konto ma swój klucz Ed25519 i **kod znajomego** (np. `2ASJ-UEJZ-8MEG-SZUE`).
+* **Znajomi**: Menu → Konto → Znajomi. Dodajcie się nawzajem kodami (albo z listy graczy w pokoju). Widać, kto ma teraz otwartą grę, a jednym przyciskiem zapraszasz znajomego do swojego pokoju.
+* **Ranking**: majątek graczy z tego urządzenia, znajomych i ludzi z pokoju. Nie ma serwera, więc wyniki zgłaszają sami gracze – da się je podrasować.
+* **Na inne urządzenie**: Menu → Konto → „Przenieś na inne urządzenie” (jednorazowy kod, ważny 3 minuty) albo „Pobierz kopię konta” (plik .json). Na drugim urządzeniu: ekran konta → „Przenieś konto”, potem logowanie tym samym hasłem.
+* Gość może w każdej chwili założyć konto – bieżąca gra przechodzi na nie.
+
 
 
 ## Multiplayer
@@ -10,7 +23,9 @@ Otwórz **Menu → Gra z kolegami**:
 
 * **Załóż pokój (hostuj)** daje 5-znakowy kod, np. `K7M2P`.
 * Koledzy otwierają ten sam adres gry, wybierają **Dołącz** i wpisują kod.
-* Widzicie się nawzajem na ulicach tego samego miasta. Czat pokazuje się w dymkach nad głowami, a pieniądze możecie sobie pożyczać.
+* Widzicie się nawzajem na ulicach tego samego miasta. Czat pokazuje się w dymkach nad głowami.
+* Gracze z kontem mają przy imieniu znaczek ✓ – imię, wiadomości i pożyczki są podpisane kluczem konta, więc nikt się pod nich nie podszyje. Gość ma dopisek „(gość)”.
+* Pieniądze mogą sobie pożyczać tylko gracze z kontem.
 * Połączenie idzie bezpośrednio między przeglądarkami (WebRTC przez darmowy serwer pośredniczący PeerJS). Nie potrzeba własnego serwera.
 * Gospodarz musi mieć grę otwartą, póki inni grają. Do jednego pokoju wchodzi do 12 osób.
 * Za bardzo restrykcyjnymi sieciami (niektóre sieci firmowe, część sieci komórkowych z „podwójnym NAT”) połączenie może się nie udać. Wtedy spróbujcie przez inną sieć albo Wi-Fi.
@@ -20,10 +35,10 @@ Otwórz **Menu → Gra z kolegami**:
 * `index.html` – strona gry, interfejs i style.
 * `konfig.js` – skąd gra wczytuje biblioteki (tu: z folderu `biblioteki`).
 * `swiat_*.js` – świat 3D (Three.js): osiedle, budynki, pojazdy, postacie, wnętrza, patrol MO, inni gracze. `swiat_f.js` scala statyczną geometrię i dopasowuje rozdzielczość do wydajności urządzenia.
-* `gra.js` – interfejs, sterowanie, milicja, multiplayer.
-* `silnik_py.js` – silnik gry w Pythonie (uruchamiany w przeglądarce przez Pyodide). Czytelna wersja jest w `zrodla_python/silnik.py`.
+* `gra.js` – interfejs, sterowanie, milicja, konta, znajomi, ranking, multiplayer.
+* `silnik_wasm.js` – silnik gry (Rust → WebAssembly). Źródła i instrukcja budowania są w `zrodla_rust/`.
 * `tekstury.js` – tekstury fotograficzne z ambientCG.com (licencja CC0), w formacie WebP.
-* `biblioteki/` – Three.js r128, Pyodide 0.27.2, PeerJS 1.5.4 i czcionki Oswald / PT Serif. Licencje są w `biblioteki/LICENCJE`.
+* `biblioteki/` – Three.js r128, PeerJS 1.5.4 i czcionki Oswald / PT Serif. Licencje są w `biblioteki/LICENCJE`.
 
 ## Bezpieczeństwo
 
@@ -31,6 +46,9 @@ Otwórz **Menu → Gra z kolegami**:
 * Strona ma politykę **Content-Security-Policy**: skrypty tylko z tej domeny, bez kodu wstrzykiwanego w HTML. Połączenia sieciowe są dozwolone tylko do serwera PeerJS.
 * Dane od innych graczy (imię, czat, pozycja, pożyczki) są czyszczone i ograniczane: długość tekstu, zakres liczb, maks. 15 graczy, najwyżej 1 wiadomość na sekundę i 1 pożyczka na 10 s od jednego gracza.
 * Wczytywany zapis gry jest sprawdzany (typy pól, rozmiar do 2 MB, próbny dzień gry). Uszkodzony albo spreparowany zapis jest odrzucany, a bieżąca gra zostaje nietknięta.
+* Konta: hasło przechodzi przez Argon2id (ok. 20–40 ms na próbę, co spowalnia zgadywanie). Hasło nigdzie nie jest zapisywane. Szyfrogramy są związane z loginem i rodzajem danych, więc nie da się ich podmienić między kontami ani użyć zapisu gry jako listy znajomych.
+* Multiplayer: tożsamość gracza jest podpisana razem z kodem pokoju i identyfikatorem połączenia. Podpisu nie da się przenieść do innego pokoju ani innego gracza. Pożyczka wymaga podpisu nadawcy, więc gospodarz pokoju nie podrobi przelewu.
+* Znajomi: skrzynka odpowiada tylko osobom z listy znajomych, a zaproszenie musi być podpisane kluczem znajomego.
 * Kod pokoju nie jest hasłem. Kto go zna, może dołączyć, więc podawaj go tylko znajomym.
 
 Do grania potrzebny jest internet tylko w multiplayerze (serwer pośredniczący PeerJS). Grę dla jednej osoby wystarczy raz wczytać.

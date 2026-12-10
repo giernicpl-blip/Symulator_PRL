@@ -1,1 +1,1 @@
-window.PRL_CFG = { pyodide: 'biblioteki/pyodide/', peerjs: 'biblioteki/peerjs.min.js' };
+window.PRL_CFG = { peerjs: 'biblioteki/peerjs.min.js' };

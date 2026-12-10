@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Symulator PRL 3D – osiedle 1976–1989</title>
@@ -180,7 +180,7 @@ textarea.zapis{width:100%;height:90px;font-family:monospace;font-size:11px}
 </div>
 
 <style>
-#dialog{position:fixed;inset:0;z-index:40;background:rgba(20,16,14,.6);display:none;align-items:center;justify-content:center;padding:14px}
+#dialog{position:fixed;inset:0;z-index:60;background:rgba(20,16,14,.6);display:none;align-items:center;justify-content:center;padding:14px}
 #dialog .okno{width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;background:var(--papier);border:4px solid var(--atr);box-shadow:6px 6px 0 rgba(0,0,0,.45);animation:wjazd .2s}
 #dialog .gl{background:var(--czer);color:#fff;font-family:var(--sans);font-weight:700;font-size:19px;padding:8px 12px;text-transform:uppercase;letter-spacing:.5px}
 #dialog .tx{padding:12px 14px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
@@ -214,11 +214,67 @@ textarea.zapis{width:100%;height:90px;font-family:monospace;font-size:11px}
 #nowa .start{width:100%;margin-top:14px;background:var(--czer);color:#fff;border:3px solid var(--atr);font-size:22px;font-weight:700;padding:10px;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
 #nowa .wstep{font-size:14px;text-align:center;margin:12px 0 0}
 #kontynuuj{width:100%;margin-top:8px}
+#konto{position:fixed;inset:0;z-index:51;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(20,16,14,.35)}
+#konto .okno{width:min(520px,100%);max-height:94vh;overflow:auto;background:var(--papier);border:4px solid var(--atr);box-shadow:8px 8px 0 rgba(0,0,0,.45);touch-action:pan-y;padding-bottom:14px}
+#konto h1{margin:0;background:var(--czer);color:#fff;font-family:var(--sans);font-size:clamp(22px,5vw,30px);text-align:center;padding:10px}
+#konto .motto{text-align:center;font-style:italic;color:var(--szary);margin:8px 12px}
+.k-zakl{display:flex;gap:4px;padding:0 14px;margin-top:6px}
+.k-zakl button{flex:1;border:2px solid var(--atr);background:var(--przyc);font-family:var(--sans);font-size:15px;padding:7px 4px;color:var(--atr)}
+.k-zakl button.on{background:var(--czer);color:#fff}
+.k-f{padding:4px 16px 0}
+#konto label.l{display:block;font-family:var(--sans);font-weight:600;margin:10px 0 4px}
+#konto input[type=text],#konto input[type=password]{width:100%;font-size:17px;padding:7px;border:2px solid var(--atr);background:#fff;font-family:var(--serif);user-select:text}
+#konto .start{width:100%;margin-top:14px;background:var(--czer);color:#fff;border:3px solid var(--atr);font-size:20px;font-weight:700;padding:9px;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+#konto .k-info{font-size:13px;color:var(--szary);margin:10px 0 0}
+#k-gosc{display:block;margin:14px auto 0;width:calc(100% - 32px)}
+#k-odbierz{width:100%;margin-top:8px}
+#k-lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#k-lista button{border:2px solid var(--atr);background:#fffaf0;padding:6px 10px;font-family:var(--sans);font-size:15px;color:var(--atr)}
+.n-konto{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--szary);margin:6px 0 4px}
+.n-konto .btn{padding:4px 10px;font-size:13px}
+.ranking td,.ranking th{padding:4px 6px;border-bottom:1px solid var(--przyc);text-align:left;font-size:14px}
+.ranking th{font-family:var(--sans)}
+.zn{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--przyc)}
+.zn small{color:var(--szary);flex:1 1 60%}
+.zn .kropka{width:10px;height:10px;border-radius:50%;background:#aaa;display:inline-block}
+.zn .kropka.on{background:#2e8b3a}
+#k-komunikat{display:none;font-family:var(--sans);font-size:14px;padding:6px 8px;margin:4px 0 8px;border-left:4px solid #2e8b3a;background:#e6efe0}
+.moj-kod{font-family:var(--sans);font-size:22px;letter-spacing:2px;text-align:center;padding:8px;border:2px dashed var(--czer);color:var(--czer);margin:6px 0}
 </style>
+<div id="konto"><div class="okno">
+  <h1>SYMULATOR PRL 1976–1989</h1>
+  <div class="motto">„Obywatelu, dowód osobisty poproszę!” – konto gracza</div>
+  <div id="k-komunikat" role="status"></div>
+  <div class="k-zakl"><button type="button" data-k="log" class="on">Zaloguj się</button><button type="button" data-k="nowe">Załóż konto</button><button type="button" data-k="inne">Przenieś konto</button></div>
+  <form id="k-log" class="k-f">
+    <div id="k-lista"></div>
+    <label class="l" for="k-login">Login</label><input type="text" id="k-login" maxlength="24" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label class="l" for="k-haslo">Hasło</label><input type="password" id="k-haslo" maxlength="200" autocomplete="current-password">
+    <button type="submit" class="start">ZALOGUJ</button>
+  </form>
+  <form id="k-nowe" class="k-f" style="display:none">
+    <label class="l" for="kn-login">Login (3–24 znaki: małe litery, cyfry, . - _)</label><input type="text" id="kn-login" maxlength="24" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label class="l" for="kn-imie">Imię gracza (widzą je koledzy w multiplayerze)</label><input type="text" id="kn-imie" maxlength="24" autocomplete="off">
+    <label class="l" for="kn-haslo">Hasło (min. 8 znaków)</label><input type="password" id="kn-haslo" maxlength="200" autocomplete="new-password">
+    <label class="l" for="kn-haslo2">Powtórz hasło</label><input type="password" id="kn-haslo2" maxlength="200" autocomplete="new-password">
+    <button type="submit" class="start">ZAŁÓŻ KONTO</button>
+    <p class="k-info">Konto zostaje w tej przeglądarce. Zapis gry i lista znajomych są zaszyfrowane Twoim hasłem (Argon2 + AES-256) – bez hasła nikt ich nie odczyta, także my. <b>Hasła nie da się odzyskać.</b></p>
+  </form>
+  <div id="k-inne" class="k-f" style="display:none">
+    <p class="k-info">Konto możesz przenieść na inny telefon lub komputer na dwa sposoby. W obu przypadkach dane są zaszyfrowane, a do zalogowania potrzebne jest hasło.</p>
+    <label class="l" for="k-kod">Kod z drugiego urządzenia (Menu → Konto → „Przenieś na inne urządzenie”)</label>
+    <input type="text" id="k-kod" maxlength="9" placeholder="np. K7M2-PX4Q" autocapitalize="characters" autocomplete="off">
+    <button type="button" class="btn" id="k-odbierz">Odbierz konto</button>
+    <label class="l">Albo wczytaj kopię konta z pliku (.json)</label>
+    <input type="file" id="k-plik" accept=".json,application/json">
+  </div>
+  <button type="button" class="btn" id="k-gosc">Graj bez konta (gość)</button>
+</div></div>
 <div id="nowa"><div class="okno">
   <h1>SYMULATOR PRL 1976–1989</h1>
   <div class="motto">„Aby Polska rosła w siłę, a ludzie żyli dostatniej!”</div>
   <form id="nowa-f">
+    <div class="n-konto"><span id="n-konto"></span> <button type="button" class="btn" id="n-zmien">Zmień konto</button></div>
     <button type="button" class="btn" id="kontynuuj" style="display:none">Kontynuuj zapisaną grę</button>
     <label class="l" for="n-imie">Imię i nazwisko</label>
     <input type="text" id="n-imie" value="Jan Kowalski" maxlength="40" autocomplete="off">
@@ -234,7 +290,6 @@ textarea.zapis{width:100%;height:90px;font-family:monospace;font-size:11px}
 
 <script src="konfig.js"></script>
 <script src="biblioteki/three.min.js"></script>
-<script src="biblioteki/pyodide/pyodide.js"></script>
 <script src="tekstury.js"></script>
 <script src="swiat_a.js"></script>
 <script src="swiat_d.js"></script>
@@ -242,7 +297,7 @@ textarea.zapis{width:100%;height:90px;font-family:monospace;font-size:11px}
 <script src="swiat_c.js"></script>
 <script src="swiat_e.js"></script>
 <script src="swiat_f.js"></script>
-<script src="silnik_py.js"></script>
+<script src="silnik_wasm.js"></script>
 <script src="gra.js"></script>
 </body>
 </html>

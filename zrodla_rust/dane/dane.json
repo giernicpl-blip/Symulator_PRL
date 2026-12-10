@@ -1,0 +1,2501 @@
+{
+"INDEKS_CEN": [
+[
+[
+1976,
+1
+],
+1.0
+],
+[
+[
+1976,
+6
+],
+1.0
+],
+[
+[
+1977,
+1
+],
+1.05
+],
+[
+[
+1978,
+1
+],
+1.12
+],
+[
+[
+1979,
+1
+],
+1.22
+],
+[
+[
+1980,
+1
+],
+1.3
+],
+[
+[
+1980,
+7
+],
+1.36
+],
+[
+[
+1981,
+1
+],
+1.45
+],
+[
+[
+1981,
+12
+],
+1.75
+],
+[
+[
+1982,
+1
+],
+1.8
+],
+[
+[
+1982,
+2
+],
+2.9
+],
+[
+[
+1983,
+1
+],
+3.4
+],
+[
+[
+1984,
+1
+],
+3.9
+],
+[
+[
+1985,
+1
+],
+4.5
+],
+[
+[
+1986,
+1
+],
+5.3
+],
+[
+[
+1987,
+1
+],
+6.6
+],
+[
+[
+1988,
+1
+],
+8.3
+],
+[
+[
+1988,
+2
+],
+10.0
+],
+[
+[
+1988,
+12
+],
+12.5
+],
+[
+[
+1989,
+1
+],
+13.0
+],
+[
+[
+1989,
+4
+],
+15.5
+],
+[
+[
+1989,
+7
+],
+20.0
+],
+[
+[
+1989,
+8
+],
+24.0
+],
+[
+[
+1989,
+9
+],
+31.0
+],
+[
+[
+1989,
+10
+],
+41.0
+],
+[
+[
+1989,
+11
+],
+64.0
+],
+[
+[
+1989,
+12
+],
+78.0
+],
+[
+[
+1990,
+1
+],
+92.0
+]
+],
+"INDEKS_PLAC": [
+[
+[
+1976,
+1
+],
+1.0
+],
+[
+[
+1977,
+6
+],
+1.07
+],
+[
+[
+1978,
+6
+],
+1.13
+],
+[
+[
+1979,
+6
+],
+1.22
+],
+[
+[
+1980,
+6
+],
+1.38
+],
+[
+[
+1981,
+6
+],
+1.75
+],
+[
+[
+1982,
+1
+],
+1.95
+],
+[
+[
+1982,
+3
+],
+2.3
+],
+[
+[
+1982,
+6
+],
+2.4
+],
+[
+[
+1983,
+6
+],
+3.0
+],
+[
+[
+1984,
+6
+],
+3.6
+],
+[
+[
+1985,
+6
+],
+4.3
+],
+[
+[
+1986,
+6
+],
+5.2
+],
+[
+[
+1987,
+6
+],
+6.5
+],
+[
+[
+1988,
+1
+],
+8.0
+],
+[
+[
+1988,
+6
+],
+11.0
+],
+[
+[
+1988,
+12
+],
+15.0
+],
+[
+[
+1989,
+6
+],
+28.0
+],
+[
+[
+1989,
+9
+],
+42.0
+],
+[
+[
+1989,
+12
+],
+80.0
+],
+[
+[
+1990,
+1
+],
+85.0
+]
+],
+"KURS_CZARNY": [
+[
+[
+1976,
+1
+],
+110
+],
+[
+[
+1979,
+1
+],
+130
+],
+[
+[
+1980,
+6
+],
+140
+],
+[
+[
+1981,
+6
+],
+300
+],
+[
+[
+1982,
+1
+],
+430
+],
+[
+[
+1983,
+1
+],
+550
+],
+[
+[
+1984,
+1
+],
+650
+],
+[
+[
+1985,
+1
+],
+700
+],
+[
+[
+1986,
+1
+],
+800
+],
+[
+[
+1987,
+1
+],
+1000
+],
+[
+[
+1988,
+1
+],
+1500
+],
+[
+[
+1988,
+10
+],
+3000
+],
+[
+[
+1989,
+3
+],
+4500
+],
+[
+[
+1989,
+8
+],
+7000
+],
+[
+[
+1989,
+12
+],
+8000
+],
+[
+[
+1990,
+1
+],
+9500
+]
+],
+"KURS_NBP": [
+[
+[
+1976,
+1
+],
+33
+],
+[
+[
+1981,
+1
+],
+35
+],
+[
+[
+1982,
+1
+],
+80
+],
+[
+[
+1984,
+1
+],
+100
+],
+[
+[
+1985,
+1
+],
+130
+],
+[
+[
+1986,
+1
+],
+170
+],
+[
+[
+1987,
+1
+],
+230
+],
+[
+[
+1988,
+1
+],
+320
+],
+[
+[
+1989,
+1
+],
+500
+],
+[
+[
+1989,
+6
+],
+1600
+],
+[
+[
+1989,
+9
+],
+2600
+],
+[
+[
+1989,
+12
+],
+6500
+],
+[
+[
+1990,
+1
+],
+9500
+]
+],
+"ZAOPATRZENIE": [
+[
+[
+1976,
+1
+],
+0.95
+],
+[
+[
+1976,
+6
+],
+0.85
+],
+[
+[
+1977,
+1
+],
+0.85
+],
+[
+[
+1979,
+1
+],
+0.75
+],
+[
+[
+1980,
+6
+],
+0.65
+],
+[
+[
+1980,
+9
+],
+0.5
+],
+[
+[
+1981,
+3
+],
+0.4
+],
+[
+[
+1981,
+10
+],
+0.28
+],
+[
+[
+1982,
+1
+],
+0.33
+],
+[
+[
+1982,
+3
+],
+0.6
+],
+[
+[
+1983,
+1
+],
+0.6
+],
+[
+[
+1985,
+1
+],
+0.7
+],
+[
+[
+1987,
+1
+],
+0.7
+],
+[
+[
+1988,
+6
+],
+0.6
+],
+[
+[
+1989,
+6
+],
+0.4
+],
+[
+[
+1989,
+8
+],
+0.6
+],
+[
+[
+1989,
+10
+],
+0.9
+],
+[
+[
+1990,
+1
+],
+0.95
+]
+],
+"MNOZNIK_BAZAR": [
+[
+[
+1976,
+1
+],
+2.0
+],
+[
+[
+1980,
+9
+],
+2.5
+],
+[
+[
+1981,
+6
+],
+3.5
+],
+[
+[
+1982,
+3
+],
+2.5
+],
+[
+[
+1986,
+1
+],
+2.0
+],
+[
+[
+1989,
+7
+],
+1.8
+],
+[
+[
+1989,
+8
+],
+1.15
+],
+[
+[
+1990,
+1
+],
+1.05
+]
+],
+"MIASTA": {
+"Radom": {
+"zaklad": "Zakłady Metalowe im. gen. Waltera „Łucznik”",
+"stanowisko": "ślusarz-narzędziowiec",
+"pensja": 3900,
+"gazeta": "Słowo Ludu",
+"opis": "Miasto „Łucznika” – maszyny do szycia, broń i przemysł skórzany. W czerwcu 1976 r. radomscy robotnicy wyjdą na ulicę przeciw podwyżkom."
+},
+"Warszawa": {
+"zaklad": "Fabryka Samochodów Osobowych na Żeraniu",
+"stanowisko": "monter na linii montażu",
+"pensja": 4300,
+"gazeta": "Express Wieczorny",
+"opis": "Stolica: Pałac Kultury, Dworzec Centralny, najwięcej Peweksów. Ale kolejki też najdłuższe."
+},
+"Gdańsk": {
+"zaklad": "Stocznia Gdańska im. Lenina",
+"stanowisko": "spawacz kadłubowy",
+"pensja": 4600,
+"gazeta": "Dziennik Bałtycki",
+"opis": "Stocznia, port, marynarze z Baltony i dolarami. W sierpniu 1980 r. wszystko zacznie się tutaj."
+},
+"Katowice": {
+"zaklad": "KWK „Wujek”",
+"stanowisko": "górnik przodowy",
+"pensja": 7400,
+"gornik": true,
+"gazeta": "Trybuna Robotnicza",
+"opis": "Śląsk – węgiel to „czarne złoto”. Górnik zarabia najlepiej, ma deputat i kartkę „G” z większym przydziałem mięsa. Ale praca na przodku niszczy zdrowie."
+}
+},
+"TOWARY": {
+"chleb": {
+"n": "Chleb zwykły",
+"j": "bochenek",
+"c": 4.5,
+"kat": "jedz",
+"jedz": 0.55,
+"psuje": true
+},
+"mleko": {
+"n": "Mleko w szklanej butelce",
+"j": "butelka 1 l",
+"c": 4.0,
+"kat": "jedz",
+"jedz": 0.3,
+"psuje": true
+},
+"maslo": {
+"n": "Masło Extra",
+"j": "kostka 250 g",
+"c": 17,
+"kat": "jedz",
+"jedz": 0.4,
+"nastr": 1,
+"kartka": "maslo",
+"psuje": true
+},
+"smalec": {
+"n": "Smalec wieprzowy",
+"j": "kostka",
+"c": 14,
+"kat": "jedz",
+"jedz": 0.7
+},
+"cukier": {
+"n": "Cukier biały",
+"j": "kg",
+"c": 10.5,
+"kat": "jedz",
+"jedz": 0.35,
+"kartka": "cukier"
+},
+"maka": {
+"n": "Mąka pszenna typ 500",
+"j": "kg",
+"c": 9,
+"kat": "jedz",
+"jedz": 0.8,
+"kartka": "maka"
+},
+"ryz": {
+"n": "Ryż",
+"j": "kg",
+"c": 16,
+"kat": "jedz",
+"jedz": 1.0,
+"kartka": "maka"
+},
+"kasza": {
+"n": "Kasza jęczmienna",
+"j": "kg",
+"c": 8,
+"kat": "jedz",
+"jedz": 0.9,
+"kartka": "maka"
+},
+"jajka": {
+"n": "Jajka",
+"j": "10 szt.",
+"c": 22,
+"kat": "jedz",
+"jedz": 0.8
+},
+"mieso": {
+"n": "Mięso wieprzowe z kością",
+"j": "kg",
+"c": 75,
+"kat": "jedz",
+"jedz": 2.5,
+"nastr": 3,
+"kartka": "mieso",
+"psuje": true,
+"miesne": true
+},
+"kielbasa": {
+"n": "Kiełbasa zwyczajna",
+"j": "kg",
+"c": 56,
+"kat": "jedz",
+"jedz": 2.2,
+"nastr": 2,
+"kartka": "mieso",
+"psuje": true,
+"miesne": true
+},
+"salceson": {
+"n": "Salceson ozorkowy",
+"j": "kg",
+"c": 40,
+"kat": "jedz",
+"jedz": 1.8,
+"nastr": 1,
+"kartka": "mieso",
+"psuje": true
+},
+"szynka": {
+"n": "Szynka konserwowa „Krakus” (eksportowa!)",
+"j": "puszka 455 g",
+"c": 120,
+"kat": "jedz",
+"jedz": 1.5,
+"nastr": 6,
+"kartka": "mieso",
+"kart_ile": 0.5,
+"miesne": true
+},
+"konserwa": {
+"n": "Konserwa turystyczna",
+"j": "puszka",
+"c": 16,
+"kat": "jedz",
+"jedz": 0.6
+},
+"sledz": {
+"n": "Śledzie solone z beczki",
+"j": "kg",
+"c": 30,
+"kat": "jedz",
+"jedz": 1.5,
+"nastr": 1,
+"psuje": true
+},
+"mintaj": {
+"n": "Mintaj mrożony",
+"j": "kg",
+"c": 24,
+"kat": "jedz",
+"jedz": 1.6,
+"psuje": true
+},
+"karp": {
+"n": "Karp żywy (pływa w wannie do Wigilii)",
+"j": "szt.",
+"c": 95,
+"kat": "jedz",
+"jedz": 1.5,
+"nastr": 3
+},
+"pomarancze": {
+"n": "Pomarańcze z Kuby",
+"j": "kg",
+"c": 60,
+"kat": "jedz",
+"jedz": 0.4,
+"nastr": 5
+},
+"ocet": {
+"n": "Ocet spirytusowy 10%",
+"j": "butelka",
+"c": 6,
+"kat": "jedz",
+"jedz": 0.0
+},
+"przetwory": {
+"n": "Słoik ogórków kiszonych / przetworów z działki",
+"j": "słoik",
+"c": 0,
+"kat": "jedz",
+"jedz": 0.6,
+"nastr": 0.5,
+"niekupne": true
+},
+"herbata": {
+"n": "Herbata „Popularna”",
+"j": "paczka 100 g",
+"c": 12,
+"kat": "uzyw",
+"zuz": 8,
+"grupa": "herbata"
+},
+"kawa": {
+"n": "Kawa naturalna mielona",
+"j": "paczka 100 g",
+"c": 48,
+"kat": "uzyw",
+"zuz": 8,
+"grupa": "kawa",
+"prezent": 5
+},
+"inka": {
+"n": "Kawa zbożowa „Inka”",
+"j": "puszka",
+"c": 9,
+"kat": "uzyw",
+"zuz": 14,
+"grupa": "kawa"
+},
+"czekolada": {
+"n": "Czekolada mleczna z „22 Lipca” (d. Wedel)",
+"j": "tabliczka",
+"c": 24,
+"kat": "slod",
+"nastr": 4,
+"kartka": "slodycze",
+"prezent": 3
+},
+"czekopod": {
+"n": "Wyrób czekoladopodobny",
+"j": "tabliczka",
+"c": 14,
+"kat": "slod",
+"nastr": 1
+},
+"ptasie": {
+"n": "Ptasie mleczko",
+"j": "pudełko",
+"c": 48,
+"kat": "slod",
+"nastr": 6,
+"prezent": 4
+},
+"wodka": {
+"n": "Wódka „Czysta” 0,5 l",
+"j": "butelka",
+"c": 95,
+"kat": "alk",
+"kartka": "wodka",
+"flaszka": true,
+"prezent": 6
+},
+"wyborowa": {
+"n": "Wódka „Wyborowa” 0,5 l",
+"j": "butelka",
+"c": 112,
+"kat": "alk",
+"kartka": "wodka",
+"flaszka": true,
+"prezent": 7
+},
+"wino": {
+"n": "Wino owocowe „Patykiem pisane” (jabol)",
+"j": "butelka",
+"c": 38,
+"kat": "alk"
+},
+"piwo": {
+"n": "Piwo jasne pełne 0,5 l",
+"j": "butelka",
+"c": 11,
+"kat": "alk"
+},
+"bimber": {
+"n": "Bimber domowej roboty",
+"j": "butelka 0,5 l",
+"c": 0,
+"kat": "alk",
+"flaszka": true,
+"niekupne": true,
+"prezent": 4
+},
+"sporty": {
+"n": "Papierosy „Sporty”",
+"j": "paczka",
+"c": 6,
+"kat": "tyton",
+"kartka": "papierosy"
+},
+"popularne": {
+"n": "Papierosy „Popularne” (bez filtra)",
+"j": "paczka",
+"c": 8,
+"kat": "tyton",
+"kartka": "papierosy"
+},
+"carmen": {
+"n": "Papierosy „Carmen”",
+"j": "paczka",
+"c": 24,
+"kat": "tyton",
+"kartka": "papierosy"
+},
+"papier": {
+"n": "Papier toaletowy",
+"j": "rolka",
+"c": 3.5,
+"kat": "chem",
+"zuz": 4,
+"grupa": "papier"
+},
+"mydlo": {
+"n": "Mydło szare",
+"j": "kostka",
+"c": 6,
+"kat": "chem",
+"zuz": 14,
+"grupa": "mydlo"
+},
+"proszek": {
+"n": "Proszek do prania „IXI”",
+"j": "paczka",
+"c": 24,
+"kat": "chem",
+"zuz": 20,
+"grupa": "proszek"
+},
+"leki": {
+"n": "Polopiryna S",
+"j": "opakowanie",
+"c": 8,
+"kat": "lek",
+"zdrowie": 6
+},
+"witaminy": {
+"n": "Rutinoscorbin",
+"j": "opakowanie",
+"c": 10,
+"kat": "lek",
+"zdrowie": 3
+},
+"marlboro": {
+"n": "Papierosy Marlboro",
+"j": "paczka",
+"usd": 1.0,
+"kat": "tyton",
+"nastr": 2,
+"prezent": 3
+},
+"p_kawa": {
+"n": "Kawa Jacobs Krönung 250 g",
+"j": "paczka",
+"usd": 3.5,
+"kat": "uzyw",
+"zuz": 20,
+"grupa": "kawa",
+"prezent": 8
+},
+"p_czekolada": {
+"n": "Czekolada Milka",
+"j": "tabliczka",
+"usd": 0.7,
+"kat": "slod",
+"nastr": 5,
+"prezent": 3
+},
+"p_whisky": {
+"n": "Whisky Johnnie Walker 0,7 l",
+"j": "butelka",
+"usd": 12,
+"kat": "alk",
+"flaszka": true,
+"prezent": 12
+},
+"p_cola": {
+"n": "Coca-Cola w puszce",
+"j": "puszka",
+"usd": 0.5,
+"kat": "slod",
+"nastr": 3
+},
+"p_guma": {
+"n": "Guma do żucia „Donald” z historyjką",
+"j": "szt.",
+"usd": 0.2,
+"kat": "slod",
+"nastr": 2
+},
+"p_mydlo": {
+"n": "Mydło Fa",
+"j": "kostka",
+"usd": 0.6,
+"kat": "chem",
+"zuz": 20,
+"grupa": "mydlo",
+"nastr": 1
+},
+"p_proszek": {
+"n": "Proszek do prania Persil",
+"j": "paczka",
+"usd": 4,
+"kat": "chem",
+"zuz": 40,
+"grupa": "proszek"
+},
+"p_papier": {
+"n": "Papier toaletowy z Zachodu (miękki!)",
+"j": "rolka",
+"usd": 0.4,
+"kat": "chem",
+"zuz": 5,
+"grupa": "papier"
+},
+"p_jeansy": {
+"n": "Dżinsy Levi's 501",
+"j": "para",
+"usd": 24,
+"kat": "trwale",
+"dz": 0.4
+},
+"p_adidasy": {
+"n": "Adidasy (oryginalne, z trzema paskami)",
+"j": "para",
+"usd": 28,
+"kat": "trwale",
+"dz": 0.3
+},
+"p_walkman": {
+"n": "Walkman Sony",
+"j": "szt.",
+"usd": 85,
+"kat": "trwale",
+"dz": 0.5,
+"od": 1981
+},
+"p_spectrum": {
+"n": "Komputer ZX Spectrum",
+"j": "szt.",
+"usd": 150,
+"kat": "trwale",
+"dz": 0.6,
+"od": 1983
+},
+"p_video": {
+"n": "Magnetowid VHS",
+"j": "szt.",
+"usd": 480,
+"kat": "trwale",
+"dz": 0.9,
+"od": 1983
+},
+"p_atari": {
+"n": "Komputer Atari 65XE",
+"j": "szt.",
+"usd": 180,
+"kat": "trwale",
+"dz": 0.6,
+"od": 1986
+},
+"tv_cb": {
+"n": "Telewizor czarno-biały (Unitra)",
+"j": "szt.",
+"c": 7200,
+"kat": "trwale",
+"dz": 0.5
+},
+"tv_kol": {
+"n": "Telewizor kolorowy „Rubin” (ZSRR)",
+"j": "szt.",
+"c": 24000,
+"kat": "trwale",
+"dz": 0.9
+},
+"pralka": {
+"n": "Pralka wirnikowa „Frania”",
+"j": "szt.",
+"c": 2600,
+"kat": "trwale",
+"dz": 0.3
+},
+"pralka_auto": {
+"n": "Pralka automatyczna „Polar”",
+"j": "szt.",
+"c": 14000,
+"kat": "trwale",
+"dz": 0.5,
+"od": 1979
+},
+"lodowka": {
+"n": "Lodówka „Mińsk” (ZSRR)",
+"j": "szt.",
+"c": 6800,
+"kat": "trwale",
+"dz": 0.3
+},
+"magnetofon": {
+"n": "Magnetofon kasetowy „Kasprzak”",
+"j": "szt.",
+"c": 4800,
+"kat": "trwale",
+"dz": 0.4
+},
+"meblosc": {
+"n": "Meblościanka na wysoki połysk",
+"j": "komplet",
+"c": 19000,
+"kat": "trwale",
+"dz": 0.4
+},
+"dywan": {
+"n": "Dywan z Kowar",
+"j": "szt.",
+"c": 6500,
+"kat": "trwale",
+"dz": 0.2
+},
+"krysztaly": {
+"n": "Kryształowy wazon z Krosna",
+"j": "szt.",
+"c": 1400,
+"kat": "trwale",
+"dz": 0.1
+},
+"odkurzacz": {
+"n": "Odkurzacz „Zelmer”",
+"j": "szt.",
+"c": 2300,
+"kat": "trwale",
+"dz": 0.2
+},
+"b_jeansy": {
+"n": "Dżinsy „Levi's” szyte na prywatnej maszynie",
+"j": "para",
+"c": 2800,
+"kat": "trwale",
+"dz": 0.25
+},
+"b_kaseta": {
+"n": "Kaseta z nagraniami z Zachodu (przegrywana)",
+"j": "szt.",
+"c": 350,
+"kat": "slod",
+"nastr": 3,
+"prezent": 2
+},
+"aparatura": {
+"n": "Aparatura do bimbru (od „złotej rączki”)",
+"j": "komplet",
+"c": 1800,
+"kat": "sprzet"
+},
+"choinka": {
+"n": "Choinka (świerk z Lasów Państwowych)",
+"j": "szt.",
+"c": 120,
+"kat": "sprzet"
+},
+"zaproszenie": {
+"n": "Zaproszenie od „cioci” z RFN (lewe)",
+"j": "szt.",
+"c": 0,
+"usd": 40,
+"kat": "sprzet"
+},
+"bibula": {
+"n": "Bibuła – wydawnictwo drugiego obiegu",
+"j": "egz.",
+"c": 30,
+"kat": "bib",
+"niekupne": true
+},
+"material": {
+"n": "Materiał „wyniesiony” z zakładu (farba, blacha, śruby)",
+"j": "paczka",
+"c": 0,
+"kat": "sprzet",
+"niekupne": true,
+"prezent": 4
+},
+"towar_zach": {
+"n": "Towar z wyjazdu (swetry, kurtki, elektronika)",
+"j": "paczka",
+"c": 0,
+"kat": "sprzet",
+"niekupne": true
+}
+},
+"SPRZEDAWALNE": [
+"wodka",
+"wyborowa",
+"bimber",
+"kawa",
+"p_kawa",
+"marlboro",
+"carmen",
+"popularne",
+"p_whisky",
+"material",
+"towar_zach",
+"p_jeansy",
+"b_kaseta",
+"czekolada",
+"p_czekolada",
+"szynka",
+"mieso",
+"cukier"
+],
+"WARTOSC_ZACHOD": {
+"material": 600,
+"towar_zach": 9.0
+},
+"SKLEPY": {
+"spozywczy": {
+"n": "Sklep spożywczy „Społem”",
+"godz": [
+6,
+19
+],
+"niedz": [
+8,
+13
+],
+"kol": [
+0.4,
+2.0
+],
+"panstw": true,
+"towary": {
+"chleb": [
+0.9,
+3
+],
+"mleko": [
+0.75,
+4
+],
+"maslo": [
+0.35,
+2
+],
+"smalec": [
+0.5,
+2
+],
+"cukier": [
+0.45,
+2
+],
+"maka": [
+0.45,
+2
+],
+"ryz": [
+0.3,
+2
+],
+"kasza": [
+0.6,
+2
+],
+"jajka": [
+0.45,
+1
+],
+"herbata": [
+0.55,
+2
+],
+"kawa": [
+0.12,
+1
+],
+"inka": [
+0.7,
+2
+],
+"ocet": [
+1.0,
+5
+],
+"konserwa": [
+0.5,
+3
+],
+"czekolada": [
+0.15,
+1
+],
+"czekopod": [
+0.7,
+3
+],
+"ptasie": [
+0.05,
+1
+],
+"papier": [
+0.12,
+4
+],
+"mydlo": [
+0.35,
+2
+],
+"proszek": [
+0.25,
+1
+],
+"pomarancze": [
+0.0,
+2
+]
+}
+},
+"miesny": {
+"n": "Sklep mięsny „Społem” (Mięso – Wędliny)",
+"godz": [
+7,
+18
+],
+"kol": [
+1.5,
+4.5
+],
+"panstw": true,
+"towary": {
+"mieso": [
+0.35,
+2
+],
+"kielbasa": [
+0.45,
+1
+],
+"salceson": [
+0.5,
+1
+],
+"szynka": [
+0.04,
+1
+],
+"smalec": [
+0.55,
+2
+]
+}
+},
+"rybny": {
+"n": "Sklep rybny „Centrala Rybna”",
+"godz": [
+7,
+18
+],
+"kol": [
+0.3,
+1.5
+],
+"panstw": true,
+"towary": {
+"sledz": [
+0.6,
+2
+],
+"mintaj": [
+0.55,
+2
+],
+"karp": [
+0.0,
+2
+]
+}
+},
+"monopolowy": {
+"n": "Sklep monopolowy",
+"godz": [
+10,
+20
+],
+"kol": [
+0.3,
+1.5
+],
+"panstw": true,
+"towary": {
+"wodka": [
+0.7,
+2
+],
+"wyborowa": [
+0.35,
+2
+],
+"wino": [
+0.8,
+3
+],
+"piwo": [
+0.35,
+4
+]
+}
+},
+"kiosk": {
+"n": "Kiosk „Ruch”",
+"godz": [
+6,
+18
+],
+"niedz": [
+8,
+12
+],
+"kol": [
+0.1,
+0.5
+],
+"panstw": true,
+"towary": {
+"sporty": [
+0.7,
+5
+],
+"popularne": [
+0.75,
+5
+],
+"carmen": [
+0.35,
+3
+]
+}
+},
+"apteka": {
+"n": "Apteka",
+"godz": [
+8,
+20
+],
+"kol": [
+0.2,
+1.0
+],
+"panstw": true,
+"towary": {
+"leki": [
+0.6,
+2
+],
+"witaminy": [
+0.5,
+2
+]
+}
+},
+"bazar": {
+"n": "Bazar (targowisko – „prywatna inicjatywa”)",
+"godz": [
+7,
+15
+],
+"kol": [
+0.0,
+0.3
+],
+"panstw": false,
+"towary": {
+"mieso": [
+0.75,
+5
+],
+"kielbasa": [
+0.7,
+3
+],
+"jajka": [
+0.85,
+3
+],
+"maslo": [
+0.6,
+4
+],
+"cukier": [
+0.5,
+5
+],
+"kawa": [
+0.5,
+2
+],
+"wodka": [
+0.6,
+5
+],
+"popularne": [
+0.6,
+10
+],
+"carmen": [
+0.5,
+10
+],
+"papier": [
+0.4,
+10
+],
+"pomarancze": [
+0.1,
+3
+],
+"b_jeansy": [
+0.4,
+1
+],
+"b_kaseta": [
+0.6,
+3
+],
+"aparatura": [
+0.25,
+1
+],
+"choinka": [
+0.0,
+1
+],
+"zaproszenie": [
+0.15,
+1
+]
+}
+},
+"pewex": {
+"n": "Pewex – Przedsiębiorstwo Eksportu Wewnętrznego",
+"godz": [
+10,
+18
+],
+"kol": [
+0.0,
+0.4
+],
+"panstw": false,
+"usd": true,
+"towary": {
+"marlboro": [
+0.95,
+10
+],
+"p_kawa": [
+0.9,
+5
+],
+"p_czekolada": [
+0.95,
+10
+],
+"p_whisky": [
+0.85,
+3
+],
+"p_cola": [
+0.9,
+10
+],
+"p_guma": [
+0.95,
+20
+],
+"p_mydlo": [
+0.9,
+5
+],
+"p_proszek": [
+0.85,
+3
+],
+"p_papier": [
+0.8,
+10
+],
+"p_jeansy": [
+0.8,
+1
+],
+"p_adidasy": [
+0.75,
+1
+],
+"p_walkman": [
+0.6,
+1
+],
+"p_video": [
+0.5,
+1
+],
+"p_spectrum": [
+0.5,
+1
+],
+"p_atari": [
+0.6,
+1
+]
+}
+},
+"dt": {
+"n": "Dom Towarowy „Centrum” – RTV, AGD, meble",
+"godz": [
+10,
+19
+],
+"kol": [
+2.0,
+6.0
+],
+"panstw": true,
+"towary": {
+"tv_cb": [
+0.1,
+1
+],
+"tv_kol": [
+0.05,
+1
+],
+"pralka": [
+0.15,
+1
+],
+"pralka_auto": [
+0.04,
+1
+],
+"lodowka": [
+0.07,
+1
+],
+"magnetofon": [
+0.08,
+1
+],
+"meblosc": [
+0.04,
+1
+],
+"dywan": [
+0.08,
+1
+],
+"krysztaly": [
+0.3,
+1
+],
+"odkurzacz": [
+0.1,
+1
+]
+}
+}
+},
+"KARTKI": {
+"cukier": {
+"n": "Cukier",
+"j": "kg",
+"okresy": [
+[
+[
+1976,
+8,
+12
+],
+[
+1981,
+1,
+31
+],
+2.0
+],
+[
+[
+1981,
+2,
+1
+],
+[
+1985,
+12,
+31
+],
+1.5
+]
+]
+},
+"mieso": {
+"n": "Mięso i wędliny",
+"j": "kg",
+"okresy": [
+[
+[
+1981,
+4,
+1
+],
+[
+1989,
+7,
+31
+],
+2.5
+]
+]
+},
+"maslo": {
+"n": "Masło",
+"j": "kostka",
+"okresy": [
+[
+[
+1981,
+2,
+1
+],
+[
+1985,
+12,
+31
+],
+3
+]
+]
+},
+"maka": {
+"n": "Mąka, ryż, kasze",
+"j": "kg",
+"okresy": [
+[
+[
+1981,
+10,
+1
+],
+[
+1983,
+12,
+31
+],
+1.5
+]
+]
+},
+"wodka": {
+"n": "Wódka",
+"j": "butelka",
+"okresy": [
+[
+[
+1982,
+1,
+1
+],
+[
+1983,
+12,
+31
+],
+1
+]
+]
+},
+"papierosy": {
+"n": "Papierosy",
+"j": "paczka",
+"okresy": [
+[
+[
+1982,
+1,
+1
+],
+[
+1983,
+12,
+31
+],
+10
+]
+]
+},
+"slodycze": {
+"n": "Słodycze (tylko kartka dziecięca)",
+"j": "tabliczka",
+"okresy": [
+[
+[
+1982,
+1,
+1
+],
+[
+1985,
+12,
+31
+],
+0
+]
+]
+}
+},
+"SERIALE": [
+[
+"„Czterdziestolatek” – inżynier Karwowski i jego kryzys wieku średniego",
+1976,
+1978
+],
+[
+"„07 zgłoś się” – porucznik Borewicz na tropie",
+1976,
+1988
+],
+[
+"„Polskie drogi”",
+1977,
+1978
+],
+[
+"„Lalka” według Prusa",
+1978,
+1979
+],
+[
+"„Kariera Nikodema Dyzmy”",
+1980,
+1981
+],
+[
+"„Dom” – losy mieszkańców kamienicy przy Złotej",
+1980,
+1989
+],
+[
+"„Jan Serce”",
+1982,
+1983
+],
+[
+"„Alternatywy 4” – serial, który przeleżał lata na półce",
+1986,
+1987
+],
+[
+"„Zmiennicy” – przygody taksówkarzy",
+1987,
+1988
+],
+[
+"„Czterej pancerni i pies” (powtórka)",
+1976,
+1989
+],
+[
+"„Stawka większa niż życie” (powtórka)",
+1976,
+1989
+],
+[
+"Kobra – Teatr Sensacji",
+1976,
+1989
+],
+[
+"teleturniej „Wielka Gra”",
+1976,
+1989
+],
+[
+"„Sonda” – program popularnonaukowy",
+1977,
+1989
+],
+[
+"„Studio 2” – sobotni blok rozrywkowy",
+1976,
+1981
+]
+],
+"DOBRANOCKI": [
+"„Bolek i Lolek”",
+"„Reksio”",
+"„Miś Uszatek”",
+"„Pomysłowy Dobromir”",
+"„Przygody kota Filemona”",
+"„Krecik” (z Czechosłowacji)",
+"„Wilk i Zając” (z ZSRR)",
+"„Jacek i Placek”"
+],
+"FILMY": [
+[
+"„Brunet wieczorową porą”",
+1976
+],
+[
+"„Noce i dnie”",
+1976
+],
+[
+"„Rejs” (powtórka – kultowy!)",
+1976
+],
+[
+"„Kochaj albo rzuć”",
+1977
+],
+[
+"„Człowiek z marmuru”",
+1977
+],
+[
+"„Barwy ochronne”",
+1977
+],
+[
+"„Gwiezdne wojny” – kolejka po bilety jak po mięso",
+1979
+],
+[
+"„Moskwa nie wierzy łzom”",
+1981
+],
+[
+"„Miś” – „Łubu dubu, łubu dubu…”",
+1981
+],
+[
+"„Człowiek z żelaza”",
+1981
+],
+[
+"„Vabank”",
+1982
+],
+[
+"„Znachor”",
+1982
+],
+[
+"„Seksmisja”",
+1984
+],
+[
+"„Akademia Pana Kleksa”",
+1984
+],
+[
+"„Kingsajz”",
+1988
+],
+[
+"„Kogel-mogel”",
+1988
+],
+[
+"„Pan Kleks w kosmosie”",
+1988
+],
+[
+"„Przesłuchanie” – wreszcie zdjęte z półki",
+1989
+]
+],
+"PRASA": [
+"„Trybuna Ludu”",
+"„Przekrój” (z Filutkiem i krzyżówką)",
+"„Szpilki” (satyra)",
+"„Polityka”",
+"„Sztandar Młodych”",
+"„Kobieta i Życie”",
+"„Panorama”",
+"„Przegląd Sportowy”"
+],
+"DOWCIPY": [
+"— Co to jest: długie, szare i je kapustę? — Kolejka po mięso.",
+"— Dlaczego milicjanci chodzą trójkami? — Jeden umie czytać, drugi pisać, a trzeci pilnuje tych dwóch inteligentów.",
+"Pytanie do Radia Erewań: czy w Szwajcarii można zbudować socjalizm? Odpowiedź: można, tylko szkoda Szwajcarii.",
+"— Co będzie, jak na Saharze wprowadzą socjalizm? — Przez pięć lat nic, a potem zabraknie piasku.",
+"Klient w sklepie: — Nie ma mięsa? — Tu nie ma ryb. Mięsa nie ma naprzeciwko.",
+"Pesymista mówi: gorzej już być nie może. Optymista na to: może, może!",
+"— Jaka jest różnica między kapitalizmem a socjalizmem? — W kapitalizmie człowiek wyzyskuje człowieka, a w socjalizmie odwrotnie.",
+"— Kiedy w Polsce będzie dobrze? — Już było.",
+"Facet stoi w kolejce, w końcu nie wytrzymuje: — Idę zabić sekretarza! Wraca po godzinie: — I co? — Tam jeszcze dłuższa kolejka.",
+"— Czym jest pół litra wódki? — Walutą wymienialną."
+],
+"HASLA": [
+"Partia z narodem, naród z partią!",
+"Polak potrafi!",
+"Socjalizm – tak, wypaczenia – nie!",
+"Aby Polska rosła w siłę, a ludzie żyli dostatniej!",
+"Proletariusze wszystkich krajów, łączcie się!",
+"Plan to prawo, wykonanie – obowiązek, przekroczenie – honor!",
+"Cały naród buduje swoją stolicę!"
+],
+"NAGLOWKI": {
+"gierek": [
+"Polska dziesiątą potęgą przemysłową świata!",
+"Druga Polska rośnie w oczach – nowe osiedla w całym kraju",
+"Huta Katowice przekracza plan produkcji",
+"Kolejna partia Fiatów 126p zjechała z taśmy w Bielsku-Białej",
+"Rekordowe zbiory w państwowych gospodarstwach rolnych",
+"Coca-Cola z polskich rozlewni podbija rynek",
+"Kredyty z Zachodu wspierają modernizację przemysłu",
+"Załoga przodującego zakładu zobowiązuje się wykonać plan przed terminem",
+"Delegacja partyjno-rządowa z przyjacielską wizytą w ZSRR",
+"Pewex poszerza ofertę dla obywateli posiadających dewizy",
+"Nowa trasa szybkiego ruchu skraca podróż ze Śląska do stolicy"
+],
+"solidarnosc": [
+"Apel o spokój, rozwagę i wydajną pracę",
+"Trudna sytuacja zaopatrzeniowa – wprowadzone zostaną kartki",
+"Siły antysocjalistyczne zakłócają pracę zakładów",
+"Strajki pogłębiają kryzys gospodarczy",
+"Bratnie kraje z niepokojem obserwują sytuację w Polsce",
+"Rząd gotów do dialogu z przedstawicielami załóg",
+"Manewry wojsk Układu Warszawskiego"
+],
+"stan_wojenny": [
+"Wojskowa Rada Ocalenia Narodowego czuwa nad bezpieczeństwem kraju",
+"Sytuacja w kraju normalizuje się",
+"Zakłady pracy wracają do normalnego rytmu",
+"Komisarze wojskowi w przedsiębiorstwach strategicznych",
+"Pomoc z bratnich krajów socjalistycznych",
+"Zachodnie sankcje uderzają w polskie rodziny",
+"Zdecydowana walka ze spekulacją i chuligaństwem"
+],
+"jaruzelski": [
+"Reforma gospodarcza przynosi pierwsze efekty",
+"PRON jednoczy społeczeństwo wokół programu odnowy",
+"Rzecznik rządu odpiera kłamstwa zachodnich rozgłośni",
+"Drugi etap reformy gospodarczej",
+"Nowe osiedla w wielkiej płycie dla młodych małżeństw",
+"Zachodnie sankcje hamują rozwój kraju",
+"Wzrost produkcji rynkowej w przemyśle lekkim",
+"Kolejne spotkanie na najwyższym szczeblu w Moskwie"
+],
+"przelom": [
+"Obrady Okrągłego Stołu",
+"Porozumienie przy Okrągłym Stole",
+"Wybory do Sejmu i Senatu",
+"Nowy rząd przedstawia program reform",
+"Ceny żywności uwolnione – sklepy zapełniają się towarem",
+"Inflacja – nowe wyzwanie dla gospodarki"
+]
+},
+"IMIONA": {
+"M": [
+"Krzysztof",
+"Andrzej",
+"Tomasz",
+"Marek",
+"Piotr",
+"Grzegorz",
+"Jarosław",
+"Zbigniew",
+"Dariusz"
+],
+"K": [
+"Małgorzata",
+"Elżbieta",
+"Bożena",
+"Ewa",
+"Grażyna",
+"Jolanta",
+"Barbara",
+"Iwona",
+"Beata",
+"Danuta"
+]
+},
+"SAMOCHODY": {
+"Fiat 126p": {
+"c": 69000,
+"usd": 2100,
+"czek": [
+3,
+6
+],
+"dz": 1.0
+},
+"Fiat 125p": {
+"c": 145000,
+"usd": 3500,
+"czek": [
+2,
+4
+],
+"dz": 1.2,
+"do": 1989
+},
+"Polonez": {
+"c": 220000,
+"usd": 4500,
+"czek": [
+4,
+8
+],
+"dz": 1.4,
+"od": 1978
+},
+"Syrena 105": {
+"c": 60000,
+"usd": 0,
+"czek": [
+1,
+2
+],
+"dz": 0.7,
+"do": 1983
+},
+"Trabant 601": {
+"c": 62000,
+"usd": 0,
+"czek": [
+2,
+4
+],
+"dz": 0.8
+}
+},
+"WCZASY": [
+"Ośrodek FWP w Łebie",
+"Dom wczasowy FWP w Zakopanem",
+"Ośrodek zakładowy w Mielnie",
+"Dom wczasowy w Szklarskiej Porębie",
+"Ośrodek nad Zalewem Zegrzyńskim",
+"Ośrodek w Ustce"
+],
+"PREZENTY": [
+"p_whisky",
+"p_kawa",
+"wyborowa",
+"wodka",
+"bimber",
+"kawa",
+"p_czekolada",
+"marlboro",
+"ptasie",
+"czekolada",
+"material",
+"b_kaseta"
+],
+"ALKOHOLE": [
+"bimber",
+"wino",
+"piwo",
+"wodka",
+"wyborowa",
+"p_whisky"
+],
+"TYTON": [
+"popularne",
+"sporty",
+"carmen",
+"marlboro"
+],
+"JEDZ_KOLEJNOSC": [
+"chleb",
+"mleko",
+"sledz",
+"mintaj",
+"mieso",
+"kielbasa",
+"salceson",
+"jajka",
+"maslo",
+"karp",
+"smalec",
+"szynka",
+"przetwory",
+"konserwa",
+"kasza",
+"ryz",
+"maka",
+"pomarancze",
+"cukier"
+],
+"GRUPY_CHEM": {
+"papier": [
+"papier",
+"p_papier"
+],
+"mydlo": [
+"mydlo",
+"p_mydlo"
+],
+"proszek": [
+"proszek",
+"p_proszek"
+]
+},
+"POMOC_TXT": "JAK GRAĆ W SYMULATOR PRL\n\nCel: przeżyć lata 1976–1989 i dorobić się tego, o czym marzył każdy obywatel PRL –\nwłasnego M-3, samochodu, telefonu, kolorowego telewizora i dolarów w skarpecie.\n\nDZIEŃ: w dni robocze pracujesz na pierwszej zmianie (6:00–14:00), więc czas wolny masz od 15:00\ndo 22:00. W wolne soboty, niedziele i święta – od 8:00. Do 1981 r. co druga sobota jest pracująca.\nUrzędy są czynne zwykle 8–15 – żeby coś załatwić, trzeba wziąć dzień urlopu (zakładka Praca).\n\nJEDZENIE: każdego dnia zjadasz zapasy ze spiżarni. Pomaga obiad w stołówce zakładowej (automatycznie\nw dni pracy) i mama, póki mieszkasz z rodzicami. Pusta spiżarnia = głód, a głód niszczy zdrowie!\nBez lodówki latem mięso się psuje. W poniedziałki – dzień bezmięsny.\n\nKOLEJKI I KARTKI: w sklepach państwowych stoisz w kolejkach, a towar „rzucają” nieregularnie – słuchaj\nplotek w dzienniku. Od 1976 r. cukier, a od 1981 r. mięso, masło i inne są na kartki (zakładka „Kartki”).\nBazar ma wszystko bez kartek, ale 2–3 razy drożej. Pewex – tylko za dolary.\nZnajomości (min. 25) i „flaszka” pozwalają załatwić towar spod lady.\nDobra trwałe z Domu Towarowego zdobywa się przez listy społeczne – codzienny apel o 20:00!\n\nPIENIĄDZE: wypłata 10. dnia miesiąca, „trzynastka” w lutym. Dolary kupisz u cinkciarza pod Peweksem –\nuważaj na oszustów „na lalkę”. Inflacja w latach 80. zjada oszczędności – dolar to najlepsza lokata.\n\nMIESZKANIE: załóż książeczkę mieszkaniową w PKO, zbierz wkład i czekaj latami. Przyspieszyć mogą:\nślub, dzieci, legitymacja partyjna, koperta dla prezesa, wkład dewizowy albo Rada Zakładowa.\nSAMOCHÓD: przedpłata w Polmozbycie (lata czekania), talon z zakładu, Pewex za dolary albo giełda.\n\nPOLITYKA: PZPR daje przywileje, „Solidarność” i podziemie – satysfakcję i… teczkę w SB.\nHistoria toczy się sama: Radom '76, papież, Sierpień '80, stan wojenny, Czarnobyl, Okrągły Stół.\n\nWYJAZDY: paszport z Biura Paszportowego (na Zachód potrzebne zaproszenie do 1988 r.). Saksy w RFN dają\ndolary – i pokusę emigracji. Po powrocie paszport wraca do depozytu.\n\nGra kończy się 31 grudnia 1989 r. bilansem Twojego życia w PRL.\nCeny, kursy i przydziały są przybliżone – oddają realia i proporcje epoki.",
+"MIEJSC": {
+"Radom": "Radomia",
+"Warszawa": "Warszawy",
+"Gdańsk": "Gdańska",
+"Katowice": "Katowic"
+},
+"MIEJSC_W": {
+"Radom": "w Radomiu",
+"Warszawa": "w Warszawie",
+"Gdańsk": "w Gdańsku",
+"Katowice": "w Katowicach"
+},
+"KONTRA": [
+"wodka",
+"wyborowa",
+"kawa",
+"p_kawa",
+"marlboro",
+"carmen",
+"p_whisky",
+"p_jeansy",
+"b_jeansy"
+],
+"DOWCIPY_MO": [
+"Dlaczego milicjanci chodzą parami? Bo jeden umie czytać, a drugi pisać.",
+"Milicjant kupił dwie książki. Kolega pyta: „Po co ci druga?”. „Pierwszą już mam”.",
+"Dlaczego radiowozy mają na dachu niebieskie koguty? Żeby milicjant wiedział, gdzie jest góra.",
+"Ilu milicjantów trzeba do wkręcenia żarówki? Trzech: jeden trzyma, dwóch kręci stołem."
+],
+"DROGA": [
+"„Prosto, za kioskiem w lewo, obywatelu. A po co tam idziecie?” – patrzy podejrzliwie.",
+"„Tam, gdzie kolejka. Zawsze tam, gdzie kolejka” – śmieje się drugi milicjant.",
+"„A skąd ja mam wiedzieć? My nie z tej dzielnicy” – wzrusza ramionami sierżant."
+],
+"PLOTKI_MO": [
+"„Słyszałem, że jutro rano rzucą mięso w mięsnym. Ale ja wam nic nie mówiłem”.",
+"„Uważajcie przy bazarze, kontrola skarbowa robi obławę na spekulantów”.",
+"„Na dworcu złapaliśmy wczoraj cinkciarza z tysiącem dolarów. Ładny był zegarek”.",
+"„Nie łaźcie wieczorem koło garaży. Tam się dzieją rzeczy” – mruga sierżant."
+],
+"POJAZDY": {
+"maluch": [
+"Malucha",
+"Kierowca Malucha wyskakuje: „Panie, jak pan łazi?! Pasy są dwadzieścia metrów dalej!”"
+],
+"polonez": [
+"Poloneza",
+"Kierowca Poloneza, w skórzanej kurtce, klnie, że mu wgnieciesz maskę, a części nie dostanie do jesieni."
+],
+"fiat125": [
+"Dużego Fiata",
+"Taksówkarz z Dużego Fiata pomaga Ci wstać i od razu pyta, czy masz świadków."
+],
+"syrena": [
+"Syreny",
+"Syrena ledwo hamuje – „hamulce mam od tygodnia na zamówienie” – tłumaczy się starszy pan."
+],
+"trabant": [
+"Trabanta",
+"Trabant odbija Cię jak tektura. Kierowca z NRD-owskimi blachami nic nie rozumie i powtarza „Entschuldigung”."
+],
+"nysa": [
+"Nysy",
+"Z Nysy wysiada dwóch panów, patrzą na Ciebie i odjeżdżają, zanim ktokolwiek zapisze numer."
+],
+"star": [
+"Stara",
+"Ciężarowy Star nawet nie zwalnia – kierowca pewnie nic nie poczuł."
+],
+"ikarus": [
+"Ikarusa MZK",
+"Kierowca Ikarusa trąbi do ostatniej chwili. Pasażerowie przyklejają się do szyb."
+]
+},
+"KM": [
+[
+[
+"Radom",
+"Warszawa"
+],
+105
+],
+[
+[
+"Gdańsk",
+"Radom"
+],
+450
+],
+[
+[
+"Katowice",
+"Radom"
+],
+230
+],
+[
+[
+"Gdańsk",
+"Warszawa"
+],
+340
+],
+[
+[
+"Katowice",
+"Warszawa"
+],
+300
+],
+[
+[
+"Gdańsk",
+"Katowice"
+],
+580
+]
+],
+"POCIAGI": [
+[
+[
+"Radom",
+"Warszawa"
+],
+"osobowy przez Warkę"
+],
+[
+[
+"Gdańsk",
+"Warszawa"
+],
+"ekspres „Neptun”"
+],
+[
+[
+"Katowice",
+"Warszawa"
+],
+"ekspres „Górnik”"
+],
+[
+[
+"Gdańsk",
+"Katowice"
+],
+"pospieszny „Bałtyk”"
+]
+]
+}

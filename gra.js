@@ -838,10 +838,10 @@ function multiplayer() {
         <p class="maj" style="opacity:.75">${roomApi ? 'Gracie przez wspólny pokój tej strony w Claude: kolega musi mieć tę grę otwartą (udostępnioną mu przez „Udostępnij”).' : 'Połączenie bezpośrednie przez WebRTC (PeerJS) – działa z GitHub Pages i dowolnego hostingu. Gospodarz musi mieć grę otwartą, póki inni grają.'}</p>`;
       return `
         <div class="mp-kod">KOD POKOJU: <b>${esc(MP.kod)}</b>${MP.host ? ' <small>(hostujesz)</small>' : ''}</div>
-        <div class="sekcja">Gracze</div><div id="mp-lista">${mpListaHTML()}</div>
-        <div class="sekcja">Kwota pożyczki (zł)</div><input class="mp-in" id="mp-kw" type="number" min="1" step="10" value="500">
         <div class="sekcja">Czat</div><div id="mp-czat" class="mp-czat">${mpCzatHTML()}</div>
         <div class="rzad-btn" style="flex-wrap:nowrap"><input class="mp-in" id="mp-txt" maxlength="140" placeholder="napisz coś…" style="flex:1;margin:0"><button class="btn" data-cmd="pisz">Wyślij</button></div>
+        <div class="sekcja">Gracze</div><div id="mp-lista">${mpListaHTML()}</div>
+        <div class="sekcja">Kwota pożyczki (zł)</div><input class="mp-in" id="mp-kw" type="number" min="1" step="10" value="500">
         <div class="rzad-btn"><button class="btn czer" data-cmd="wyjdz">Wyjdź z pokoju</button></div>`;
     },
     po: (t) => {

@@ -89,7 +89,7 @@ function init_tekstury() {
 }
 
 /* ================================================================ pomocnicze */
-const MAT = {};
+const MAT = S.MAT = {};
 function uvBox(geo, w, h, d, tile) {           // skaluje UV ścian prostopadłościanu do metrów
   const uv = geo.attributes.uv, wym = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
   for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) {

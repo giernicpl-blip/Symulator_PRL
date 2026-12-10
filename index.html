@@ -2,11 +2,12 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Symulator PRL 3D – osiedle 1976–1989</title>
 <meta name="claude:search" content="Gra przeglądarkowa 3D z widokiem z pierwszej osoby: chodzisz po osiedlu z wielkiej płyty w PRL lat 1976–1989, stoisz w kolejkach, kupujesz na kartki, w Peweksie i na bazarze, chodzisz do pracy i urzędów. Symulator życia z historią (Sierpień '80, stan wojenny, rok 1989), sterowaniem dotykowym i klawiaturą. Retro styl papieru i szyldów z epoki.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="biblioteki/fonty/fonty.css">
 <style>
 /* Projekt: papier PRL (#f6efdc), czerwień szyldów (#a31f1f), atrament (#3b2f2a); nagłówki Oswald, tekst PT Serif. */
 :root{--papier:#f6efdc;--tlo:#e9dfc6;--czer:#a31f1f;--atr:#3b2f2a;--szary:#8a8170;--ziel:#2e6b30;--nieb:#264d73;--zolty:#c9a227;--przyc:#d8cba8;--beton:#b9b4a8;
@@ -231,14 +232,16 @@ textarea.zapis{width:100%;height:90px;font-family:monospace;font-size:11px}
   </form>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script src="konfig.js"></script>
+<script src="biblioteki/three.min.js"></script>
+<script src="biblioteki/pyodide/pyodide.js"></script>
 <script src="tekstury.js"></script>
 <script src="swiat_a.js"></script>
 <script src="swiat_d.js"></script>
 <script src="swiat_b.js"></script>
 <script src="swiat_c.js"></script>
 <script src="swiat_e.js"></script>
+<script src="swiat_f.js"></script>
 <script src="silnik_py.js"></script>
 <script src="gra.js"></script>
 </body>

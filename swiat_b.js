@@ -491,7 +491,8 @@ function aktualizujPrzechodniow(dt) {
     const x = x0 + (x1 - x0) * p.t + (pion ? p.off : 0), z = z0 + (z1 - z0) * p.t + (pion ? 0 : p.off);
     const rot = pion ? (p.v > 0 ? 0 : Math.PI) : (p.v > 0 ? Math.PI / 2 : -Math.PI / 2);
     const k = Math.sin(performance.now() / 160 + p.off * 9) * 0.03;
-    S.osoba(i++, x, z, rot, Object.assign({}, p.o, { y: Math.abs(k) }));
+    p.o.y = Math.abs(k);
+    S.osoba(i++, x, z, rot, p.o);
   }
   if (S.dodatkoweOsoby) i = S.dodatkoweOsoby(i, dt);
   S.ludzie_zatwierdz(i);

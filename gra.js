@@ -2,7 +2,9 @@
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
+const liczba = v => { v = +v; return Number.isFinite(v) ? v : 0; };     // liczby z silnika wstawiane do HTML
+const MAX_ZAPIS = 2000000;
 const F = {};
 let ST = null, zajety = false, DZ = [], nieprzeczytane = 0, czulosc = 0.0045;
 let ark = null;            // {typ, tytul, pod, render}
@@ -10,6 +12,8 @@ let wynikiOstatnie = [];
 const ZAKLADKI = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy', 'Wyjazdy'];
 const KLUCZ = 'prl3d_zapis';
 const NAZWY = {};
+// skąd biblioteki: w Claude z CDN, na GitHub Pages z własnego folderu (konfig.js)
+const CFG = Object.assign({ pyodide: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/', peerjs: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js' }, window.PRL_CFG || {});
 
 function ls(get, val) { try { if (get) return localStorage.getItem(KLUCZ); if (val === null) localStorage.removeItem(KLUCZ); else localStorage.setItem(KLUCZ, val); } catch (e) { return null; } }
 
@@ -24,7 +28,7 @@ async function uruchom() {
     Swiat.demo = true;
     for (const p of Swiat.PUNKTY) NAZWY[p.id] = p.nazwa;
     krok('Przydział interpretera Pythona (ok. 8 MB – za pierwszym razem chwilę to trwa)…', 25);
-    const py = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/' });
+    const py = await loadPyodide({ indexURL: CFG.pyodide });
     krok('Wczytywanie silnika gry – kartki, kolejki, historia…', 78);
     const src = window.SILNIK_PY;
     if (!src) throw new Error('Brak pliku silnika gry (silnik_py.js).');
@@ -60,7 +64,7 @@ $('nowa-f').addEventListener('submit', async (e) => {
 });
 $('kontynuuj').addEventListener('click', () => {
   const z = ls(true); if (!z) return;
-  try { F.wczytaj(z); } catch (e) { okno('Błąd', 'Nie udało się wczytać zapisu: ' + e.message, ['OK']); return; }
+  try { if (z.length > MAX_ZAPIS) throw new Error('zapis za duży'); F.wczytaj(z); } catch (e) { okno('Błąd', 'Nie udało się wczytać zapisu: ' + String(e.message || e).split('\n').filter(Boolean).pop().slice(0, 160), ['OK']); return; }
   DZ = []; nieprzeczytane = 0;
   $('nowa').style.display = 'none';
   wejdzDoGry();
@@ -149,7 +153,7 @@ function hud() {
   const j = Math.max(0, Math.min(1, ST.jedzenie_dni / 7));
   $('m-jedz').style.width = (j * 100) + '%'; $('m-jedz').style.background = ST.jedzenie_dni < 2 ? 'var(--czer)' : 'var(--zolty)';
   $('h-kasa').innerHTML = `<b>${esc(ST.gotowka)}</b><br>${esc(ST.dolary)} • PKO ${esc(ST.pko)}` +
-    (ST.jedzenie_dni < 2 ? '<br><span class="zle">⚠ pusta spiżarnia!</span>' : `<br><span style="color:var(--szary)">jedzenie ~${Math.round(ST.jedzenie_dni)} dni</span>`);
+    (ST.jedzenie_dni < 2 ? '<br><span class="zle">⚠ pusta spiżarnia!</span>' : `<br><span style="color:var(--szary)">jedzenie ~${Math.round(liczba(ST.jedzenie_dni))} dni</span>`);
   const t = `<b>TRYBUNA LUDU</b>„${esc(ST.gazeta)}”  •  ${esc(ST.haslo)}  •  dolar u cinkciarza: ${esc(ST.kurs)}  •  kurs NBP: ${esc(ST.kurs_nbp)}`;
   if (t !== tickerTxt) { tickerTxt = t; const s = $('ticker-t'); s.innerHTML = t; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
 }
@@ -249,7 +253,7 @@ function budynekAkcji(a) {
 function akcjaHTML(a, o = {}) {
   const kl = ['akcja', a.ok ? '' : 'off', o.glowna ? 'glowna' : '', o.wazna ? 'wazna' : ''].join(' ');
   const naz = o.etykieta || a.nazwa;
-  return `<button class="${kl}" data-akcja="${a.i}" data-nazwa="${esc(a.nazwa)}" ${a.ok ? '' : 'aria-disabled="true"'}>
+  return `<button class="${kl}" data-akcja="${liczba(a.i)}" data-nazwa="${esc(a.nazwa)}" ${a.ok ? '' : 'aria-disabled="true"'}>
     <span class="n">${esc(naz)}${a.ok ? '' : `<span class="p">✖ ${esc(a.powod)}</span>`}${o.dopisek ? `<span class="p" style="color:var(--nieb)">${esc(o.dopisek)}</span>` : ''}</span>
     ${a.czas ? `<span class="c">${esc(a.czas)}</span>` : ''}</button>`;
 }
@@ -322,13 +326,13 @@ function otworzSklep(budynek) {
       if (!s.towary.length) h += '<p><i>Na półkach tylko ocet, musztarda i herbata „Ulung”. Ekspedientka: „Nie ma!”.</i></p>';
       for (const t of s.towary) {
         const il = Math.min(ilosci[t.tid] || 1, Math.max(1, t.lim));
-        h += `<div class="towar"><div class="n">${esc(t.n)}${t.kartki ? '<span class="kart">KARTKI</span>' : ''}<small>${esc(t.j)} • ${t.lim ? 'limit ' + t.lim : 'wyprzedane'}</small></div>
+        h += `<div class="towar"><div class="n">${esc(t.n)}${t.kartki ? '<span class="kart">KARTKI</span>' : ''}<small>${esc(t.j)} • ${t.lim ? 'limit ' + liczba(t.lim) : 'wyprzedane'}</small></div>
           <span class="cena">${esc(t.cena)}</span>
-          ${t.lim > 0 ? `<span class="ilosc"><button data-cmd="minus" data-t="${t.tid}">−</button><b>${il}</b><button data-cmd="plus" data-t="${t.tid}" data-max="${t.lim}">+</button></span><button class="kup" data-cmd="kup" data-t="${t.tid}">Kup</button>` : ''}</div>`;
+          ${t.lim > 0 ? `<span class="ilosc"><button data-cmd="minus" data-t="${esc(t.tid)}">−</button><b>${liczba(il)}</b><button data-cmd="plus" data-t="${esc(t.tid)}" data-max="${liczba(t.lim)}">+</button></span><button class="kup" data-cmd="kup" data-t="${esc(t.tid)}">Kup</button>` : ''}</div>`;
       }
       if (s.lista.length) {
         h += '<div class="sekcja">Nie ma w sprzedaży – zapisz się na listę społeczną</div>';
-        for (const t of s.lista) h += `<div class="towar"><div class="n">${esc(t.n)}</div><span class="cena">${esc(t.cena)}</span><button class="btn" data-cmd="lista" data-t="${t.tid}" ${t.na ? 'disabled' : ''}>${t.na ? 'jesteś na liście' : 'Zapisz się'}</button></div>`;
+        for (const t of s.lista) h += `<div class="towar"><div class="n">${esc(t.n)}</div><span class="cena">${esc(t.cena)}</span><button class="btn" data-cmd="lista" data-t="${esc(t.tid)}" ${t.na ? 'disabled' : ''}>${t.na ? 'jesteś na liście' : 'Zapisz się'}</button></div>`;
       }
       h += '<div class="rzad-btn">';
       if (s.panstw) h += `<button class="btn" data-cmd="spod">Załatw spod lady (znajomości + „flaszka”)</button>`;
@@ -449,7 +453,7 @@ function sprawy() {
       h += '<div class="zakl">' + ZAKLADKI.map(z => `<button data-cmd="zak" data-z="${esc(z)}" class="${z === zak ? 'on' : ''}">${esc(z)}</button>`).join('') + '</div>';
       for (const a of ST.akcje.filter(a => a.zak === zak)) {
         const bid = budynekAkcji(a);
-        h += akcjaHTML(Object.assign({}, a), { dopisek: '📍 ' + (NAZWY[bid] || bid) }).replace('data-akcja=', `data-idz="${bid}" data-x=`);
+        h += akcjaHTML(Object.assign({}, a), { dopisek: '📍 ' + (NAZWY[bid] || bid) }).replace('data-akcja=', `data-idz="${esc(bid)}" data-x=`);
       }
       return h;
     },
@@ -469,7 +473,7 @@ $('ark-tresc').addEventListener('click', (e) => {
 function rzeczy(start) {
   let zak = start || 'Ja';
   const pasek = (naz, v, odwr) => { const c = odwr ? (v > 60 ? 'var(--czer)' : v > 30 ? 'var(--zolty)' : 'var(--ziel)') : (v < 30 ? 'var(--czer)' : v < 60 ? 'var(--zolty)' : 'var(--ziel)');
-    return `<div class="pasek-st"><div><span>${esc(naz)}</span><b>${Math.round(v)}</b></div><span><i style="width:${Math.max(0, Math.min(100, v))}%;background:${c}"></i></span></div>`; };
+    return `<div class="pasek-st"><div><span>${esc(naz)}</span><b>${Math.round(liczba(v))}</b></div><span><i style="width:${Math.max(0, Math.min(100, liczba(v)))}%;background:${c}"></i></span></div>`; };
   otworzArkusz({
     typ: 'rzeczy', tytul: () => ST.imie, pod: () => ST.opis,
     render: () => {
@@ -478,7 +482,7 @@ function rzeczy(start) {
         h += `<table class="tab"><tr><td>Gotówka</td><td>${esc(ST.gotowka)}</td></tr><tr><td>Dolary</td><td>${esc(ST.dolary)}</td></tr><tr><td>Książeczka PKO</td><td>${esc(ST.pko)}</td></tr></table>`;
         const P = ST.paski;
         h += pasek('Zdrowie', P.zdrowie) + pasek('Nastrój', P.nastroj) + pasek('Opinia w zakładzie', P.reputacja) + pasek('Znajomości („układy”)', P.znajomosci) + pasek('Zaangażowanie w opozycję', P.opozycja, true) + pasek('Zainteresowanie SB', P.sb, true);
-        h += `<table class="tab"><tr><td>Zapasy jedzenia</td><td>~${Math.round(ST.jedzenie_dni)} dni${ST.jedzenie_dni < 2 ? ' ⚠' : ''}</td></tr><tr><td>Urlop</td><td>${ST.urlop} dni</td></tr>
+        h += `<table class="tab"><tr><td>Zapasy jedzenia</td><td>~${Math.round(liczba(ST.jedzenie_dni))} dni${ST.jedzenie_dni < 2 ? ' ⚠' : ''}</td></tr><tr><td>Urlop</td><td>${esc(ST.urlop)} dni</td></tr>
           <tr><td>Dolar u cinkciarza</td><td>${esc(ST.kurs)}</td></tr><tr><td>Kurs NBP</td><td>${esc(ST.kurs_nbp)}</td></tr><tr><td>Średnia pensja w kraju</td><td>~${esc(ST.srednia)}</td></tr>
           <tr><td>Palisz</td><td>${ST.palacz ? 'tak' : 'nie'}</td></tr>${ST.partner ? `<tr><td>Partner(ka)</td><td>${esc(ST.partner)}</td></tr>` : ''}</table>`;
       } else if (zak === 'Spiżarnia') {
@@ -563,9 +567,9 @@ Tekstury fotograficzne: ambientCG.com (licencja CC0).</pre>`,
     cmd: async (c) => {
       if (c === 'mp') { zamknijArkusz(); multiplayer(); return; }
       if (c === 'zapisz') { ls(false, F.zapisz()); toast('Zapisano grę w tej przeglądarce.', 'dobry'); }
-      else if (c === 'wczytaj') { const z = ls(true); if (!z) { toast('Brak zapisu w tej przeglądarce.', 'zly'); return; } F.wczytaj(z); zamknijArkusz(); wejdzDoGry(); }
+      else if (c === 'wczytaj') { const z = ls(true); if (!z) { toast('Brak zapisu w tej przeglądarce.', 'zly'); return; } try { F.wczytaj(z); } catch (e) { toast('Zapis w przeglądarce jest uszkodzony.', 'zly'); return; } zamknijArkusz(); wejdzDoGry(); }
       else if (c === 'kopiuj') { const z = F.zapisz(); try { await navigator.clipboard.writeText(z); toast('Zapis skopiowany do schowka.', 'dobry'); } catch (e) { $('t-zapis').value = z; $('t-zapis').select(); toast('Skopiuj tekst z pola poniżej.', 'info'); } }
-      else if (c === 'wklej') { const z = $('t-zapis').value.trim(); if (!z) return; try { F.wczytaj(z); zamknijArkusz(); wejdzDoGry(); } catch (e) { toast('To nie jest poprawny zapis gry.', 'zly'); } }
+      else if (c === 'wklej') { const z = $('t-zapis').value.trim(); if (!z) return; if (z.length > MAX_ZAPIS) { toast('Ten zapis jest za duży.', 'zly'); return; } try { F.wczytaj(z); zamknijArkusz(); wejdzDoGry(); } catch (e) { toast('Nie wczytano: ' + String((e && e.message) || e).split('\n').filter(Boolean).pop().replace(/^\w*Error: /, '').slice(0, 120), 'zly'); } }
       else if (c === 'nowa') { const i = await okno('Nowa gra', 'Zacząć od nowa? Obecna gra przepadnie, jeśli jej nie zapiszesz.', ['Tak, nowa gra', 'Nie']); if (i === 0) nowaGra(); }
     },
   });
@@ -580,7 +584,7 @@ $('b-menu').onclick = () => { if (!zajety) menu(); };
 // Dwa sposoby łączenia: (1) w Claude – wspólny pokój artefaktu (room); (2) poza Claude, np. na GitHub Pages –
 // WebRTC przez PeerJS (gospodarz jest węzłem, reszta łączy się do niego). Każdy gracz publikuje swój stan,
 // a czat i pożyczki są numerowanymi polami tego stanu – nic nie wymaga własnego serwera.
-const MP = { tryb: null, kod: '', host: false, mojeId: '', gracze: new Map(), znane: {}, czat: [], n: 0, dajN: 0,
+const MP = { tryb: null, kod: '', host: false, mojeId: '', gracze: new Map(), znane: new Map(), czat: [], n: 0, dajN: 0,
   msg: null, daj: null, room: null, pokoj: null, peer: null, conns: new Map(), hostConn: null, timer: null, kolejka: [],
   imie: '', kolor: ['#7a3b2e', '#35546e', '#4f6b3a', '#6b4f7a', '#8a6a2a', '#2f6b66'][Math.floor(Math.random() * 6)], stanowisko: '' };
 let roomApi;            // undefined – jeszcze nie wiadomo, null – brak
@@ -605,19 +609,24 @@ function mpCzysc(s) {
   if (s.daj && typeof s.daj === 'object') o.daj = { n: num(s.daj.n, 0, 1e9), do: str(s.daj.do, 80), kw: num(s.daj.kw, 0, 50000), c: num(s.daj.c, 0, 1e15) };
   return o;
 }
+const MAX_GRACZY = 15;            // poza Tobą
 function mpPrzetworz(id, s) {
-  if (!id || id === MP.mojeId) return;
+  if (typeof id !== 'string' || !id || id.length > 80 || id === MP.mojeId) return;
   s = mpCzysc(s); if (!s) return;
   const pierwszy = !MP.gracze.has(id);
+  if (pierwszy && MP.gracze.size >= MAX_GRACZY) return;
   MP.gracze.set(id, s);
-  const zn = MP.znane[id] || (MP.znane[id] = { msg: -1, daj: -1 });
+  let zn = MP.znane.get(id);
+  if (!zn) MP.znane.set(id, zn = { msg: -1, daj: -1, tMsg: 0, tDaj: 0 });
+  const teraz = performance.now();
   const mojeMiasto = ST ? (ST.w_podrozy || ST.miasto) : '';
   if (s.miasto === mojeMiasto || Swiat.INNI.has(id)) Swiat.mpGracz(id, Object.assign({}, s, { widoczny: s.miasto === mojeMiasto }));
   if (pierwszy) { toast(`${s.imie} dołącza do gry (${s.miasto || '?'}).`, 'info'); mpOdswiezArk(); }
   const swieze = (c) => !pierwszy || Math.abs(Date.now() - c) < 60000;
   if (s.msg && s.msg.n !== zn.msg) {
     zn.msg = s.msg.n;
-    if (s.msg.t && swieze(s.msg.c)) {
+    if (s.msg.t && swieze(s.msg.c) && teraz - zn.tMsg > 800) {      // najwyżej ~1 wiadomość na sekundę od gracza
+      zn.tMsg = teraz;
       MP.czat.push([s.imie, s.msg.t, false]); if (MP.czat.length > 60) MP.czat.shift();
       Swiat.mpDymek(id, s.msg.t);
       if (!(ark && ark.typ === 'mp')) toast(`💬 ${s.imie}: ${s.msg.t}`, 'info');
@@ -626,12 +635,16 @@ function mpPrzetworz(id, s) {
   }
   if (s.daj && s.daj.n !== zn.daj) {
     zn.daj = s.daj.n;
-    if (s.daj.do === MP.mojeId && s.daj.kw > 0 && swieze(s.daj.c)) MP.kolejka.push(['mp_dostan', `${s.daj.kw}|${s.imie}`]);
+    // pożyczka do mnie: najwyżej jedna na 10 s od jednego gracza i nie więcej niż 3 czekające
+    if (s.daj.do === MP.mojeId && s.daj.kw > 0 && swieze(s.daj.c) && teraz - zn.tDaj > 10000 && MP.kolejka.length < 3) {
+      zn.tDaj = teraz;
+      MP.kolejka.push(['mp_dostan', `${s.daj.kw}|${s.imie}`]);
+    }
   }
 }
 function mpUsunGracza(id) {
   const s = MP.gracze.get(id); if (!s) return;
-  MP.gracze.delete(id); delete MP.znane[id];
+  MP.gracze.delete(id); MP.znane.delete(id);
   Swiat.mpUsun(id);
   toast(`${s.imie} wychodzi z gry.`, 'info');
   mpOdswiezArk();
@@ -646,13 +659,13 @@ setInterval(async () => {
 
 function mpZacznijNadawanie(wyslij) {
   clearInterval(MP.timer);
-  let ostatni = '';
+  let ostatni = '', tOst = 0;
   MP.timer = setInterval(() => {
     if (!ST) return;
-    const s = JSON.stringify(mpMojStan());
-    if (s === ostatni && MP.tryb === 'room') return;
-    ostatni = s;
-    try { wyslij(JSON.parse(s)); } catch (e) { /* zgubiony pakiet – trudno */ }
+    const s = JSON.stringify(mpMojStan()), t = performance.now();
+    const zmiana = s !== ostatni, podtrzymaj = t - tOst >= 1000;       // bez zmian – co najwyżej raz na sekundę
+    ostatni = s; if (zmiana || podtrzymaj) tOst = t;
+    try { wyslij(JSON.parse(s), zmiana, podtrzymaj); } catch (e) { /* zgubiony pakiet – trudno */ }
     // widoczność innych po zmianie miasta
     const m = ST.w_podrozy || ST.miasto;
     for (const [id, g] of MP.gracze) if (Swiat.INNI.has(id) || g.miasto === m) Swiat.mpGracz(id, Object.assign({}, g, { widoczny: g.miasto === m }));
@@ -670,7 +683,7 @@ async function mpRoom(kod) {
     for (const q of [...ch.joined, ...ch.updated]) if (!q.sameTab && q.kind === 'viewer' && q.presence && q.presence.v === 1) mpPrzetworz(q.peer, q.presence);
   }, (e) => { toast('Połączenie z pokojem przerwane (' + e.code + ').', 'zly'); mpWyjdz(true); });
   ustawMnie();
-  mpZacznijNadawanie((s) => p.presence(s).catch(() => {}));
+  mpZacznijNadawanie((s, zmiana) => { if (zmiana) p.presence(s).catch(() => {}); });
 }
 
 /* ---- (2) PeerJS / WebRTC */
@@ -678,7 +691,7 @@ function ladujPeerJS() {
   if (window.Peer) return Promise.resolve();
   return new Promise((ok, zle) => {
     const sc = document.createElement('script');
-    sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+    sc.src = CFG.peerjs;
     sc.onload = () => window.Peer ? ok() : zle(new Error('brak PeerJS'));
     sc.onerror = () => zle(new Error('Nie udało się wczytać biblioteki PeerJS (sieć zablokowana?)'));
     document.head.appendChild(sc);
@@ -693,10 +706,13 @@ function mpP2PHost(kod) {
     setTimeout(() => { if (!gotowe) { try { peer.destroy(); } catch (x) { /* nic */ } zle(new Error('Brak połączenia z serwerem PeerJS (sprawdź internet).')); } }, 15000);
     peer.on('open', (id) => {
       gotowe = true; MP.tryb = 'p2p'; MP.host = true; MP.kod = kod; MP.mojeId = id;
-      mpZacznijNadawanie((s) => {
-        const lista = { [MP.mojeId]: s };
+      let ostLista = '';
+      mpZacznijNadawanie((s, zmiana, podtrzymaj) => {
+        const lista = Object.create(null);
+        lista[MP.mojeId] = s;
         for (const [cid, c] of MP.conns) if (c.stan) lista[cid] = c.stan;
-        for (const c of MP.conns.values()) if (c.conn.open) c.conn.send({ t: 'lista', d: lista });
+        const lj = JSON.stringify(lista);
+        if (lj !== ostLista || podtrzymaj) { ostLista = lj; for (const c of MP.conns.values()) if (c.conn.open) c.conn.send({ t: 'lista', d: lista }); }
         for (const [cid, c] of MP.conns) if (c.stan) mpPrzetworz(cid, c.stan);
       });
       ok();
@@ -704,7 +720,7 @@ function mpP2PHost(kod) {
     peer.on('connection', (conn) => {
       if (MP.conns.size >= 12) { conn.on('open', () => { conn.send({ t: 'pelny' }); setTimeout(() => conn.close(), 500); }); return; }
       MP.conns.set(conn.peer, { conn, stan: null });
-      conn.on('data', (d) => { if (d && d.t === 'stan') { const c = MP.conns.get(conn.peer); if (c) c.stan = mpCzysc(d.d); } });
+      conn.on('data', (d) => { if (d && typeof d === 'object' && d.t === 'stan') { const c = MP.conns.get(conn.peer); if (c) c.stan = mpCzysc(d.d); } });
       const zamknij = () => { MP.conns.delete(conn.peer); mpUsunGracza(conn.peer); };
       conn.on('close', zamknij); conn.on('error', zamknij);
     });
@@ -723,19 +739,19 @@ function mpP2PGosc(kod) {
     const t = setTimeout(() => { if (!gotowe) { try { peer.destroy(); } catch (x) { /* nic */ } zle(new Error('Gospodarz nie odpowiada. Sprawdź kod pokoju.')); } }, 20000);
     peer.on('open', (id) => {
       MP.mojeId = id;
-      const conn = peer.connect(PID(kod), { reliable: true });
+      const conn = peer.connect(PID(kod), { reliable: true, serialization: 'json' });
       MP.hostConn = conn;
       conn.on('open', () => {
         gotowe = true; clearTimeout(t);
         MP.tryb = 'p2p'; MP.host = false; MP.kod = kod;
-        mpZacznijNadawanie((s) => { if (conn.open) conn.send({ t: 'stan', d: s }); });
+        mpZacznijNadawanie((s, zmiana, podtrzymaj) => { if (conn.open && (zmiana || podtrzymaj)) conn.send({ t: 'stan', d: s }); });
         ok();
       });
       conn.on('data', (d) => {
         if (!d || typeof d !== 'object') return;
         if (d.t === 'pelny') { toast('Pokój jest pełny (12 graczy).', 'zly'); mpWyjdz(true); return; }
         if (d.t !== 'lista' || !d.d || typeof d.d !== 'object') return;
-        const ids = Object.keys(d.d).slice(0, 16);
+        const ids = Object.keys(d.d).filter(k => typeof k === 'string' && k.length <= 80).slice(0, MAX_GRACZY + 1);
         for (const gid of ids) mpPrzetworz(str(gid, 80), d.d[gid]);
         for (const gid of [...MP.gracze.keys()]) if (!ids.includes(gid)) mpUsunGracza(gid);
       });
@@ -778,7 +794,7 @@ async function mpWyjdz(cicho) {
   if (p) { try { await p.leave(); } catch (e) { /* nic */ } }
   if (MP.peer) { try { MP.peer.destroy(); } catch (e) { /* nic */ } MP.peer = null; }
   MP.conns.clear(); MP.hostConn = null;
-  MP.tryb = null; MP.kod = ''; MP.host = false; MP.gracze.clear(); MP.znane = {}; MP.msg = null; MP.daj = null;
+  MP.tryb = null; MP.kod = ''; MP.host = false; MP.gracze.clear(); MP.znane.clear(); MP.msg = null; MP.daj = null; MP.kolejka.length = 0;
   Swiat.mpWyczysc();
   $('b-czat').style.display = 'none';
   if (!cicho) toast('Wychodzisz z pokoju.', 'info');
@@ -959,7 +975,7 @@ addEventListener('keydown', (e) => {
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 /* do testów */
-window.PRL = { milicja, multiplayer, MP, mpPrzetworz, wykonaj, nastepny, ST: () => ST, budynekAkcji, otworzBudynek, sprawy, rzeczy, dziennik, mapa, menu, zamknijArkusz, F };
+window.PRL = { milicja, multiplayer, MP, mpPrzetworz, mpUsunGracza, odswiez, wykonaj, nastepny, ST: () => ST, budynekAkcji, otworzBudynek, sprawy, rzeczy, dziennik, mapa, menu, zamknijArkusz, F };
 
 uruchom();
 })();

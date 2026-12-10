@@ -3979,6 +3979,7 @@ def _mo_rozmowa(self):
 # =====================================================================
 import copy as _copy
 import json as _json
+import math as _math
 import traceback as _tb
 
 
@@ -4046,10 +4047,89 @@ def nowa_gra(imie, plec, miasto, palacz):
     return MIASTA[miasto]['opis']
 
 
+_MAX_ZAPIS = 2_000_000          # znaków – prawdziwy zapis ma kilkadziesiąt KB
+
+
+def _czysty(v, gl=0):
+    """Czy wartość z zapisu to „zwykłe dane” (bez NaN/nieskończoności, rozsądnej wielkości)."""
+    if gl > 8:
+        return False
+    if v is None or isinstance(v, bool):
+        return True
+    if isinstance(v, (int, float)):
+        return _math.isfinite(v) and abs(v) < 1e15
+    if isinstance(v, str):
+        return len(v) <= 4000
+    if isinstance(v, list):
+        return len(v) <= 20000 and all(_czysty(x, gl + 1) for x in v)
+    if isinstance(v, dict):
+        return len(v) <= 20000 and all(isinstance(k, str) and len(k) <= 200 and _czysty(x, gl + 1) for k, x in v.items())
+    return False
+
+
+def _sprawdz_zapis(st):
+    if not isinstance(st, dict):
+        raise ValueError('to nie jest zapis gry')
+    wzor = Gra(ui=BotUI()).__dict__
+    czyste = {}
+    for k, v in st.items():
+        if not isinstance(k, str) or k.startswith('__') or k in ('ui', 'dziennik_nowe', 'web_sesja') or hasattr(Gra, k):
+            continue                                   # pole nadpisujące metodę klasy albo wewnętrzne – pomijamy
+        if not _czysty(v):
+            raise ValueError(f'nieprawidłowe pole „{k[:30]}”')
+        d = wzor.get(k, None)
+        if k in wzor and d is not None:
+            if isinstance(d, bool):
+                ok = isinstance(v, bool)
+            elif isinstance(d, (int, float)):
+                ok = isinstance(v, (int, float)) and not isinstance(v, bool)
+            elif isinstance(d, str):
+                ok = isinstance(v, str)
+            elif isinstance(d, list):
+                ok = isinstance(v, list)
+            elif isinstance(d, dict):
+                ok = isinstance(v, dict)
+                if ok and d and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in d.values()):
+                    ok = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v.values())
+            else:
+                ok = True
+            if not ok:
+                raise ValueError(f'pole „{k}” ma zły typ')
+        czyste[k] = v
+    if czyste.get('miasto') not in MIASTA or czyste.get('w_podrozy') not in (None, *MIASTA) or czyste.get('plec') not in ('M', 'K'):
+        raise ValueError('nieznane miasto lub płeć')
+    if not isinstance(czyste.get('imie'), str) or not (0 < len(czyste['imie']) <= 40):
+        raise ValueError('nieprawidłowe imię')
+    return czyste
+
+
 def wczytaj(txt):
+    """Wczytuje zapis tylko wtedy, gdy jest poprawny i gra na nim działa – inaczej stara gra zostaje nietknięta."""
     global G
-    G = Gra.z_json(txt, UI)
-    G.web_sesja = None
+    if not isinstance(txt, str) or len(txt) > _MAX_ZAPIS:
+        raise ValueError('zapis jest za duży albo pusty')
+    try:
+        st = _json.loads(txt)
+    except (ValueError, RecursionError):
+        raise ValueError('to nie jest poprawny zapis gry')
+    st = _sprawdz_zapis(st)
+    g = Gra.z_json(_json.dumps(st), UI)
+    g.web_sesja = None
+    # próba generalna na kopii: stan, lista spraw i jeden dzień gry
+    los = random.getstate()
+    try:
+        proba = _copy.deepcopy(g)
+        proba.ui = BotUI()
+        data_txt(proba.dzien)
+        proba.akcje()
+        proba.nastepny_dzien()
+        if not all(_math.isfinite(x) for x in (proba.gotowka, proba.dolary, proba.pko)):
+            raise ValueError('liczby poza zakresem')
+    except Exception as e:
+        raise ValueError('zapis jest uszkodzony (' + type(e).__name__ + ')')
+    finally:
+        random.setstate(los)
+    G = g
     _DZIENNIK.clear()
     G.log(f'Wczytano zapis gry: {data_txt(G.dzien)}.', 'event')
     return True
@@ -4059,12 +4139,28 @@ def zapisz():
     return G.do_json()
 
 
+class _Pomin(Exception):
+    pass
+
+
+def _kwota(t):
+    """Kwota z multiplayera: liczba skończona, 0–50 000 zł, zaokrąglona do groszy. Wszystko inne -> 0."""
+    try:
+        v = float(str(t)[:20])
+    except ValueError:
+        return 0.0
+    if not _math.isfinite(v) or v <= 0:
+        return 0.0
+    return round(min(v, 50000.0), 2)
+
+
 def _uruchom():
     global G
     G = _copy.deepcopy(_SNAP[0])
     random.setstate(_SNAP[1])
     G.ui = UI
     UI.i = 0
+    znacznik = None
     try:
         typ = _CEL[0]
         if typ == 'akcja':
@@ -4090,8 +4186,10 @@ def _uruchom():
         elif typ == 'mp_daj':
             G.web_sesja = None
             kw, _, komu = str(_CEL[2]).partition('|')
-            kw = float(kw)
-            if G.gotowka + 1e-9 < kw:
+            kw = _kwota(kw)
+            if kw <= 0:
+                G.log('Nieprawidłowa kwota pożyczki.', 'zly')
+            elif G.gotowka + 1e-9 < kw:
                 G.log('Nie masz tyle w portfelu.', 'zly')
             else:
                 G.gotowka_zmien(-kw)
@@ -4099,20 +4197,30 @@ def _uruchom():
         elif typ == 'mp_dostan':
             G.web_sesja = None
             kw, _, od = str(_CEL[2]).partition('|')
-            kw = max(0.0, min(50000.0, float(kw)))
+            kw = _kwota(kw)
+            if kw <= 0:
+                raise _Pomin()
             G.gotowka_zmien(kw)
             G.log(f'{od[:30] or "Kolega"} pożycza Ci {zl(kw)}. Prawdziwy przyjaciel w biedzie!', 'dobry')
         elif typ == 'dzien':
             G.web_sesja = None
             G.nastepny_dzien()
-            _DZIENNIK.append(['', f'— {data_txt(G.dzien)} —', 'data'])
+            znacznik = f'— {data_txt(G.dzien)} —'
+    except _Pomin:
+        pass
     except Potrzeba as p:
         return _json.dumps({'pyt': p.pyt})
     except Exception as e:          # jedna akcja nie może wysypać gry
         _tb.print_exc()
         G.log(f'(Błąd programu: {e})', 'zly')
-    G._ogranicz()
-    G._sprawdz_koniec()
+    try:
+        # koniec gry / szpital może zadać pytanie (okienko) – obsłużone tak samo jak w akcji
+        G._ogranicz()
+        G._sprawdz_koniec()
+    except Potrzeba as p:
+        return _json.dumps({'pyt': p.pyt})
+    if znacznik:
+        _DZIENNIK.append(['', znacznik, 'data'])
     _zbierz_log()
     return _json.dumps({'gotowe': True})
 

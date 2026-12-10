@@ -11,6 +11,8 @@ const TRASA = [[-92, 11.2], [104, 11.2], [104, -11.2], [-92, -11.2]];
 const DL = (() => { let d = 0; for (let k = 0; k < TRASA.length; k++) { const a = TRASA[k], b = TRASA[(k + 1) % TRASA.length]; d += Math.hypot(b[0] - a[0], b[1] - a[1]); } return d; })();
 const PATROL = { s: 30, v: 1.25, stoi: 0, x: 0, z: 0, rot: 0 };
 const MUNDUR = { plaszcz: '#4a5a6a', czapka: '#2e3c4c', nogi: '#3a4858', skora: '#d9ad88' };
+const M1 = Object.assign({ y: 0 }, MUNDUR), M2 = Object.assign({ y: 0, skala: 1.04 }, MUNDUR);
+const ZOL = { plaszcz: '#4b5a37', czapka: '#3d4a2c', nogi: '#3d4a2c', y: 0 };
 const PUNKT = { id: 'patrol', nazwa: 'Patrol MO – zagadaj', x: 0, z: 0, rot: 0, d: 2, r: 3.6, opis: 'dwóch milicjantów', ruchomy: true };
 S.PUNKTY.push(PUNKT);
 S.PATROL = PATROL;
@@ -45,10 +47,11 @@ S.dodatkoweOsoby = function (i, dt) {
   const bx = Math.cos(rot) * 0.42, bz = -Math.sin(rot) * 0.42;
   const k = PATROL.stoi > 0 || dg < 2.6 ? 0 : Math.abs(Math.sin(performance.now() / 170)) * 0.03;
   {
-    S.osoba(i++, x + bx, z + bz, PATROL.rot, Object.assign({ y: k }, MUNDUR));
-    S.osoba(i++, x - bx, z - bz, PATROL.rot + 0.15, Object.assign({ y: k * 0.8, skala: 1.04 }, MUNDUR));
+    M1.y = k; M2.y = k * 0.8; ZOL.y = k;
+    S.osoba(i++, x + bx, z + bz, PATROL.rot, M1);
+    S.osoba(i++, x - bx, z - bz, PATROL.rot + 0.15, M2);
     // w stanie wojennym patrol jest wspólny: milicjant + żołnierz
-    if (st && st.stan_wojenny) S.osoba(i++, x - bx * 2.2, z - bz * 2.2 - 0.4, PATROL.rot, { plaszcz: '#4b5a37', czapka: '#3d4a2c', nogi: '#3d4a2c', y: k });
+    if (st && st.stan_wojenny) S.osoba(i++, x - bx * 2.2, z - bz * 2.2 - 0.4, PATROL.rot, ZOL);
   }
   PUNKT.x = x; PUNKT.z = z; PUNKT.rot = Math.atan2(G.x - x, G.z - z);
   PUNKT.nazwa = st && st.godz_milicyjna ? 'Patrol MO – godzina milicyjna!' : 'Patrol MO – zagadaj';
@@ -152,7 +155,10 @@ S.mpDymek = function (id, txt) {
 S.mpUsun = function (id) {
   const o = INNI.get(id); if (!o) return;
   S.scena.remove(o.g);
-  o.g.traverse(m => { if (m.isSprite) { m.material.map.dispose(); m.material.dispose(); } });
+  o.g.traverse(m => {
+    if (m.isSprite) { m.material.map.dispose(); m.material.dispose(); }
+    else if (m.isMesh && m.geometry) m.geometry.dispose();       // geometrie postaci są tworzone dla każdego gracza osobno
+  });
   INNI.delete(id);
 };
 S.mpWyczysc = function () { for (const id of [...INNI.keys()]) S.mpUsun(id); };

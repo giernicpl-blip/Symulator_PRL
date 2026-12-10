@@ -26,7 +26,15 @@ fn main() {
     most::nowa_gra("Jan Testowy", &plec, &miasto, ziarno % 2 == 0, ziarno).unwrap();
     let so = std::io::stdout();
     let mut out = std::io::BufWriter::new(so.lock());
-    let emit = |out: &mut dyn Write, s: &str| { let v: Value = serde_json::from_str(s).unwrap(); writeln!(out, "{}", sortuj(&v)).unwrap(); };
+    // pola, których nie ma w wersji w Pythonie (zadania), pomijamy w porównaniu
+    let emit = |out: &mut dyn Write, s: &str| {
+        let mut v: Value = serde_json::from_str(s).unwrap();
+        if let Some(o) = v.as_object_mut() {
+            o.remove("zadania");
+            if let Some(Value::Array(a)) = o.get_mut("akcje") { for x in a.iter_mut() { if let Some(m) = x.as_object_mut() { m.remove("gdzie"); } } }
+        }
+        writeln!(out, "{}", sortuj(&v)).unwrap();
+    };
     let mut obsluz = |x: &mut Lcg, r: String| {
         let mut r: Value = serde_json::from_str(&r).unwrap();
         let mut n = 0;

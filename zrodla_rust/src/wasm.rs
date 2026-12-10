@@ -58,6 +58,7 @@ pub fn wywolaj(zad: &str) -> (bool, String) {
         "sprawdz" => (true, if konta::sprawdz(&arg_s(a, 0), &arg_s(a, 1), &arg_s(a, 2)) { "true".into() } else { "false".into() }),
         "kod" => r(konta::kod(&arg_s(a, 0))),
         "majatek" => (true, most::majatek()),
+        "zadanie_porzuc" => (true, most::zadanie_porzuc(&arg_s(a, 0))),
         _ => (false, format!("nieznana funkcja {}", f.chars().take(30).collect::<String>())),
     }
 }

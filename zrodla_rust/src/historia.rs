@@ -298,6 +298,7 @@ impl Gra {
         let i = self.pytaj("Wybory 4 czerwca 1989", "Pierwsze częściowo wolne wybory. Na plakatach kandydaci „Solidarności” zdjęci z Lechem Wałęsą, na mieście plakat z szeryfem „W samo południe”. Idziesz głosować?",
             &["Głosuję na kandydatów Komitetu Obywatelskiego", "Głosuję na kandydatów koalicji rządowej", "Nie idę głosować"])?;
         if i == Some(0) { self.nastroj += 4.0; }
+        if !crate::zgodnosc() && (i == Some(0) || i == Some(1)) && !self.flaga("glosowal_89") { self.flagi.push(s("glosowal_89")); }
         self.log("Wynik: Komitet Obywatelski „Solidarność” zdobywa (po drugiej turze) wszystkie 161 mandatów, o które mógł walczyć w Sejmie, i 99 na 100 miejsc w Senacie.", "event");
         self.nastroj += 6.0;
         Ok(())

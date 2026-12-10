@@ -4,6 +4,14 @@ Gra przeglądarkowa 3D z widokiem z pierwszej osoby. Chodzisz po osiedlu z wielk
 
 Silnik gry jest napisany w **Ruście** i skompilowany do WebAssembly – działa w przeglądarce, bez serwera i bez instalowania czegokolwiek.
 
+## Zadania
+
+Przycisk **Zadania** (gwiazdka) otwiera listę misji i zleceń.
+
+* **Misje fabularne (8):** pierwsza dniówka w zakładzie, książeczka mieszkaniowa, własne M, samochód, „układy”, a do tego rozdziały historyczne: Sierpień ’80 (podpisujesz postulaty, stajesz po stronie partii albo trzymasz się z boku), stan wojenny i rok 1989.
+* **Zadania poboczne (18):** papier dla sąsiadki, pomarańcze na Wigilię, flaszka dla hydraulika, kawa dla kierownika, lekarstwa dla babci, piwo na Mundial w garażu, bibuła od wikarego, dżinsy dla kuzyna, gumy Donald, list do cioci w Chicago, czyn społeczny, walkman dla syna dyrektora i inne. Mają terminy i nagrody: pieniądze, przetwory, znajomości, reputację, a nawet podwyżkę. Niektóre wracają co jakiś czas.
+* Nad drzwiami i w pomieszczeniach wiszą znaczniki: czerwona gwiazdka to cel misji, zielony „?” to cel zadania, a żółty „!” oznacza, że ktoś ma do Ciebie sprawę. Te same znaki są na mapie, a pasek pod gazetą pokazuje śledzone zadanie.
+
 ## Konta graczy
 
 Przy pierwszym uruchomieniu gra proponuje założenie konta (login + hasło). Można też grać jako gość.
@@ -11,7 +19,7 @@ Przy pierwszym uruchomieniu gra proponuje założenie konta (login + hasło). Mo
 * Konto zostaje w przeglądarce. Zapis gry i lista znajomych są zaszyfrowane hasłem (Argon2id + AES-256-GCM). Bez hasła nikt ich nie odczyta. **Hasła nie da się odzyskać.**
 * Konto ma swój klucz Ed25519 i **kod znajomego** (np. `2ASJ-UEJZ-8MEG-SZUE`).
 * **Znajomi**: Menu → Konto → Znajomi. Dodajcie się nawzajem kodami (albo z listy graczy w pokoju). Widać, kto ma teraz otwartą grę, a jednym przyciskiem zapraszasz znajomego do swojego pokoju.
-* **Ranking**: majątek graczy z tego urządzenia, znajomych i ludzi z pokoju. Nie ma serwera, więc wyniki zgłaszają sami gracze – da się je podrasować.
+* **Ranking**: majątek i liczba wykonanych zadań graczy z tego urządzenia, znajomych i ludzi z pokoju. Nie ma serwera, więc wyniki zgłaszają sami gracze – da się je podrasować.
 * **Na inne urządzenie**: Menu → Konto → „Przenieś na inne urządzenie” (jednorazowy kod, ważny 3 minuty) albo „Pobierz kopię konta” (plik .json). Na drugim urządzeniu: ekran konta → „Przenieś konto”, potem logowanie tym samym hasłem.
 * Gość może w każdej chwili założyć konto – bieżąca gra przechodzi na nie.
 
@@ -35,7 +43,7 @@ Otwórz **Menu → Gra z kolegami**:
 * `index.html` – strona gry, interfejs i style.
 * `konfig.js` – skąd gra wczytuje biblioteki (tu: z folderu `biblioteki`).
 * `swiat_*.js` – świat 3D (Three.js): osiedle, budynki, pojazdy, postacie, wnętrza, patrol MO, inni gracze. `swiat_f.js` scala statyczną geometrię i dopasowuje rozdzielczość do wydajności urządzenia.
-* `gra.js` – interfejs, sterowanie, milicja, konta, znajomi, ranking, multiplayer.
+* `gra.js` – interfejs, sterowanie, zadania, milicja, konta, znajomi, ranking, multiplayer.
 * `silnik_wasm.js` – silnik gry (Rust → WebAssembly). Źródła i instrukcja budowania są w `zrodla_rust/`.
 * `tekstury.js` – tekstury fotograficzne z ambientCG.com (licencja CC0), w formacie WebP.
 * `biblioteki/` – Three.js r128, PeerJS 1.5.4 i czcionki Oswald / PT Serif. Licencje są w `biblioteki/LICENCJE`.

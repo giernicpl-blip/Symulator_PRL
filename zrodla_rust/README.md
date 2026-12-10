@@ -12,6 +12,7 @@ oraz kryptografia kont. Kompiluje się do WebAssembly (`silnik_wasm.js`, ~300 KB
 * `dzien.rs`, `historia.rs`, `losowe.rs` – upływ czasu, wydarzenia historyczne i losowe.
 * `akcje.rs`, `akcje2.rs`, `podroze.rs`, `milicja.rs` – wszystko, co gracz może zrobić.
 * `most.rs` – API dla interfejsu (nowa gra, zapis/wczytanie z walidacją, dialogi, stan).
+* `zadania.rs` – misje fabularne (8, od pierwszej dniówki do 1989) i zadania poboczne (18 zleceń rodziny, sąsiadów i kolegów): etapy, liczniki, terminy, nagrody, powtarzalne zlecenia.
 * `konta.rs` – konta graczy: Argon2id (hasło → klucz), AES-256-GCM (zapis gry, znajomi), Ed25519 (podpisy w multiplayerze).
 * `wasm.rs` – jedno wejście `prl_wywolaj` (JSON `{"f": nazwa, "a": [argumenty]}`) i bufor wyniku.
 
@@ -20,7 +21,8 @@ oraz kryptografia kont. Kompiluje się do WebAssembly (`silnik_wasm.js`, ~300 KB
 ```sh
 rustup target add wasm32-unknown-unknown
 ./zbuduj.sh            # tworzy ../silnik_wasm.js
-cargo test --lib       # test kont (szyfrowanie, podpisy, złe hasło)
+cargo test --lib       # testy kont i zadań
+cargo run --release --bin zadania_bot 5 Radom   # automatyczny gracz z zadaniami, cała gra 1976–1989
 ```
 
 ## Zgodność z wersją w Pythonie
@@ -28,4 +30,4 @@ cargo test --lib       # test kont (szyfrowanie, podpisy, złe hasło)
 Silnik powstał przez przepisanie `silnik.py`. Program `src/bin/diff.rs` gra automatycznie (te same decyzje co skrypt w Pythonie)
 i wypisuje dziennik gry. Porównanie 24 pełnych gier 1976–1989 (6 ziaren × 4 miasta) oraz kilkunastu krótszych dało identyczne
 dzienniki co do linii. Przy uruchomieniu `diff` włącza się tryb zgodności (`ZGODNOSC`), który odtwarza też błędy oryginału;
-w grze są one poprawione (np. Marynarz w Gdańsku, sklep górniczy w Katowicach i Radoskór w Radomiu były w Pythonie zawsze zablokowane).
+zadania są wtedy wyłączone. W grze błędy oryginału są poprawione (np. Marynarz w Gdańsku, sklep górniczy w Katowicach i Radoskór w Radomiu były w Pythonie zawsze zablokowane).

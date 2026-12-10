@@ -37,6 +37,7 @@ pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64)
         let g = Gra::nowa(&imie, plec, miasto, palacz, Los::nowy(ziarno), ui).map_err(|_| s_("pytanie przy starcie"))?;
         let mut g = g;
         g.web_sesja = None;
+        g.zadania_sprawdz();
         sl.g = Some(g);
         sl.dziennik.clear();
         Ok(d().MIASTA[miasto].opis.clone())
@@ -93,6 +94,8 @@ pub fn wczytaj(txt: &str) -> Result<(), String> {
     if let Some(p) = &g.przedplata { if !d().SAMOCHODY.contains_key(&p.model) { return Err(s("nieznany samochód")); } }
     if g.dzien < start_dzien() || g.dzien > koniec_gry() + 400 { return Err(s("nieprawidłowa data")); }
     if !(g.gotowka.is_finite() && g.dolary.is_finite() && g.pko.is_finite()) { return Err(s("liczby poza zakresem")); }
+    if g.zadania.len() > 200 { return Err(s("za dużo zadań w zapisie")); }
+    g.zadania_napraw();
     // los: nowe ziarno z poprzedniego stanu (zapis nie przechowuje generatora)
     S.with(|s| {
         let mut sl = s.borrow_mut();
@@ -139,7 +142,7 @@ fn uruchom(sl: &mut Silnik) -> String {
                 match a {
                     None => g.log("Tej sprawy nie da się już teraz załatwić.", "zly"),
                     Some(a) if !a.ok => { let t = format!("{}: {}.", a.nazwa, a.powod); g.log(&t, "zly"); }
-                    Some(a) => (a.f)(&mut g)?,
+                    Some(a) => { (a.f)(&mut g)?; g.zadania_akcja(&a.nazwa); }
                 }
             }
             "potracenie" => { g.web_sesja = None; potracenie(&mut g, &nazwa)?; }
@@ -173,11 +176,13 @@ fn uruchom(sl: &mut Silnik) -> String {
             }
             "dzien" => {
                 g.web_sesja = None;
+                g.zadania_dniowka();
                 g.nastepny_dzien()?;
                 znacznik = Some(format!("— {} —", data_txt(g.dzien)));
             }
             _ => {}
         }
+        g.zadania_sprawdz();
         Ok(())
     })();
     if let Err(Potrzeba(p)) = wynik { return json!({"pyt": p}).to_string(); }
@@ -290,6 +295,16 @@ pub fn sklep_lista(tid: &str) -> String {
     })
 }
 
+/// Rezygnacja z zadania pobocznego
+pub fn zadanie_porzuc(id: &str) -> String {
+    S.with(|s| {
+        let mut sl = s.borrow_mut();
+        let ok = match sl.g.as_mut() { Some(g) if g.web_sesja.is_none() => g.zad_porzuc(id), _ => false };
+        zbierz_log(&mut sl);
+        json!({"ok": ok}).to_string()
+    })
+}
+
 pub fn sklep_wyjdz() { S.with(|s| { if let Some(g) = s.borrow_mut().g.as_mut() { g.web_sesja = None; } }); }
 
 fn sklep_stan(g: &Gra) -> Value {
@@ -347,7 +362,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
     let pokr = (if g.mieszkanie == "rodzice" { 0.45 } else { 0.0 }) + (if g.malzonek { 0.35 } else { 0.0 }) + 0.3;
     let dni = jedz / 0.2f64.max(g.potrzeba_jedzenia() - pokr);
     let akcje: Vec<Value> = g.akcje().iter().enumerate()
-        .map(|(i, a)| json!({"i": i, "zak": a.zak, "nazwa": a.nazwa, "czas": a.czas, "ok": a.ok, "powod": a.powod})).collect();
+        .map(|(i, a)| json!({"i": i, "zak": a.zak, "nazwa": a.nazwa, "czas": a.czas, "ok": a.ok, "powod": a.powod, "gdzie": a.gdzie})).collect();
     let mut klucze: Vec<&String> = g.ekw.keys().collect();
     klucze.sort_by(|a, b| tow(a).n.cmp(&tow(b).n));
     let mut ekw = vec![];
@@ -420,6 +435,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
         "trwale": g.trwale, "gornik": g.gornik, "partia": g.partia, "solidarnosc": g.solidarnosc,
         "karp": g.ile("karp") > 0.0, "telefon": g.telefon, "bimber_ap": g.ile("aparatura") > 0.0, "choinka": g.ile("choinka") > 0.0,
         "stanowisko": g.stanowisko, "malzonek": g.malzonek, "dzieci": g.dzieci,
+        "zadania": g.zadania_json(),
         "dziennik": dz,
     })
 }
@@ -440,7 +456,7 @@ pub fn miasta() -> String {
 pub fn majatek() -> String {
     S.with(|s| match s.borrow().g.as_ref() {
         Some(g) => json!({"usd": (g.majatek_usd() * 100.0).round() / 100.0, "data": krotka_data(g.dzien), "dni": g.dzien - start_dzien(),
-            "miasto": g.miasto, "imie": g.imie, "koniec": g.koniec.clone().unwrap_or_default()}).to_string(),
+            "miasto": g.miasto, "imie": g.imie, "koniec": g.koniec.clone().unwrap_or_default(), "misje": g.zadania_ile()}).to_string(),
         None => s_("null"),
     })
 }

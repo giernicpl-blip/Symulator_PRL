@@ -63,6 +63,15 @@ button{font-family:var(--sans);cursor:pointer}
 #ticker span{position:absolute;left:100%;top:2px;animation:tick 28s linear infinite}
 #ticker b{background:#fff;color:var(--czer);padding:0 6px;margin-right:8px}
 @keyframes tick{to{transform:translateX(calc(-100% - 100vw))}}
+.ikona .bad.zolta{background:#e0a800;color:#1e1a17}
+#h-zad{display:none;margin-top:6px;max-width:min(560px,100%);text-align:left;font-family:var(--serif);font-size:13px;line-height:1.3;color:var(--atr);padding:4px 9px;overflow:hidden}
+#h-zad.on{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#h-zad .pz{font-family:var(--sans);font-weight:600;color:#7a5a10;margin:0 3px}
+#h-zad b{font-family:var(--sans);font-weight:600;margin-right:2px}
+#h-zad i{color:var(--ziel);font-style:normal;font-weight:700}
+.zn-m,.zn-p,.zn-z{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;color:#fff;font-family:var(--sans);font-weight:700;font-size:12px;margin-right:6px;vertical-align:-3px;flex:none}
+.zn-m{background:#c8102e}.zn-p{background:#2e7d32}.zn-z{background:#e0a800;color:#1e1a17}
+.toast.zadanie{border-color:#e0a800;background:rgba(255,246,214,.96);font-weight:600}
 #toasty{position:fixed;left:8px;right:8px;top:calc(178px + var(--safe-t));z-index:9;display:flex;flex-direction:column;gap:4px;pointer-events:none;align-items:flex-start}
 .toast{max-width:min(560px,92vw);background:rgba(246,239,220,.93);border-left:5px solid var(--szary);padding:4px 8px;font-size:12.5px;box-shadow:2px 2px 0 rgba(0,0,0,.3);animation:wjazd .25s ease-out}
 .toast.dobry{border-color:var(--ziel)}.toast.zly{border-color:var(--czer)}.toast.event{border-color:var(--zolty)}.toast.plotka{border-color:var(--nieb)}.toast.tv{border-color:#7a5a9a}
@@ -83,12 +92,14 @@ button{font-family:var(--sans);cursor:pointer}
   </div>
   <div id="h-przyc">
         <button class="ikona" id="b-sprawy" aria-label="Sprawy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Sprawy</button>
+        <button class="ikona" id="b-zadania" aria-label="Zadania"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Zadania<span class="bad zolta" id="bad-zad">0</span></button>
         <button class="ikona" id="b-rzeczy" aria-label="Rzeczy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Siatka</button>
         <button class="ikona" id="b-dziennik" aria-label="Dziennik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h14v15H6a2 2 0 0 1-2-2z"/><path d="M18 8h2v10a2 2 0 0 1-2 2"/><path d="M7 9h8M7 12h8M7 15h5"/></svg>Gazeta<span class="bad" id="bad-dz">0</span></button>
         <button class="ikona" id="b-mapa" aria-label="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
         <button class="ikona" id="b-menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
   </div>
   <div id="ticker"><span id="ticker-t"></span></div>
+  <button class="karta" id="h-zad" aria-label="Śledzone zadanie"></button>
 </div>
 <div id="toasty"></div>
 <button id="b-czat" aria-label="Czat z kolegami"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M4 5h16v11H9l-5 4z"/></svg>Czat</button>
@@ -147,6 +158,18 @@ button{font-family:var(--sans);cursor:pointer}
 .wpis{margin:2px 0;font-size:14px;line-height:1.35}
 .wpis .t{font-family:var(--sans);color:var(--szary);font-size:12px;margin-right:4px}
 .wpis.dobry{color:var(--ziel)}.wpis.zly{color:var(--czer)}.wpis.event{color:#7a5a10;font-weight:700}.wpis.plotka{color:var(--nieb);font-style:italic}.wpis.tv{color:#6a4a8a}
+.wpis.zadanie{color:#7a5a10;font-weight:700;border-left:4px solid #e0a800;padding-left:6px}
+.zad{border:2px solid var(--atr);background:#fbf6e6;box-shadow:2px 2px 0 rgba(0,0,0,.2);padding:8px 10px;margin:0 0 10px}
+.zad.misja{border-left:6px solid #c8102e}.zad.pob{border-left:6px solid #2e7d32}.zad.dost{border-left:6px solid #e0a800}.zad.sledz{outline:3px solid #e0a800;outline-offset:1px}
+.zad-t{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;font-family:var(--sans);font-size:16px}
+.zad-t small{flex-basis:100%;margin-left:24px;font-family:var(--serif);font-size:12px;color:var(--szary)}
+.zad p{margin:5px 0;font-size:13.5px}
+.zad-w{font-style:italic}.zad-n{color:#5b4f44}.zad-p{color:var(--czer)}.zad-ok{color:var(--ziel);font-weight:700}.zad-tm{color:#7a5a10}
+.etapy{list-style:none;margin:6px 0;padding:0;font-size:13.5px}
+.etapy li{padding:2px 0}.etapy li.ok{color:var(--szary);text-decoration:line-through}.etapy li.teraz{font-weight:700}.etapy li.dalej{color:var(--szary)}
+.zad-pasek{height:8px;background:#d9d0b8;border:1px solid var(--atr);margin:4px 0;position:relative}
+.zad-pasek i{position:absolute;left:0;top:0;bottom:0;background:#e0a800}
+.akcja.zadanie{border-left:6px solid #e0a800;background:#fff3c4}
 .wpis.data{font-family:var(--sans);color:var(--atr);font-weight:700;margin-top:10px;border-top:1px dashed var(--szary);padding-top:4px}
 table.tab{width:100%;border-collapse:collapse;font-size:14px}
 table.tab td{padding:4px 2px;border-bottom:1px dotted var(--szary)}

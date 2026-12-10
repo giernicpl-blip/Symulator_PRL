@@ -16,6 +16,8 @@ pub struct Akcja {
     pub ok: bool,
     pub powod: String,
     pub f: Fnk,
+    /// punkt w świecie 3D (zadania) – "" gdy przypisuje go interfejs
+    pub gdzie: String,
 }
 
 pub fn pierw(p: &[&str]) -> String { p.iter().find(|x| !x.is_empty()).map(|x| x.to_string()).unwrap_or_default() }
@@ -24,7 +26,10 @@ pub fn pierw_s(p: &[String]) -> String { p.iter().find(|x| !x.is_empty()).cloned
 pub struct Lista { pub l: Vec<Akcja> }
 impl Lista {
     pub fn a(&mut self, zak: &str, nazwa: &str, czas: &str, f: Fnk, powod: &str) {
-        self.l.push(Akcja { zak: s(zak), nazwa: s(nazwa), czas: s(czas), ok: powod.is_empty(), powod: s(powod), f });
+        self.l.push(Akcja { zak: s(zak), nazwa: s(nazwa), czas: s(czas), ok: powod.is_empty(), powod: s(powod), f, gdzie: String::new() });
+    }
+    pub fn a_gdzie(&mut self, zak: &str, nazwa: &str, czas: &str, f: Fnk, powod: &str, gdzie: &str) {
+        self.l.push(Akcja { zak: s(zak), nazwa: s(nazwa), czas: s(czas), ok: powod.is_empty(), powod: s(powod), f, gdzie: s(gdzie) });
     }
 }
 pub fn f(x: fn(&mut Gra) -> R) -> Fnk { Rc::new(x) }
@@ -136,6 +141,7 @@ impl Gra {
         }
         self.akcje2(&mut l);
         self.akcje_podroze(&mut l);
+        self.akcje_zadan(&mut l);
         l.l
     }
 

@@ -180,4 +180,66 @@ S.mpYaw = () => G.yaw + Math.PI;
 const _dod = S.dodatkoweOsoby;
 let tPop = performance.now();
 S.dodatkoweOsoby = function (i, dt) { const t = performance.now(); ruchInnych(Math.min(0.1, (t - tPop) / 1000)); tPop = t; return _dod(i, dt); };
+
+/* ------------------------------------------------------------ znaczniki zadań: nad drzwiami i w pomieszczeniach */
+const ZNACZ = new Map();             // id punktu -> { s: sprite, typ, y }
+const MAT_ZN = {};
+const KOL_ZN = { misja: '#c8102e', cel: '#2e7d32', zlecenie: '#e0a800' };
+const WAGA_ZN = { misja: 3, cel: 2, zlecenie: 1 };
+function matZnacznika(typ) {
+  if (MAT_ZN[typ]) return MAT_ZN[typ];
+  const c = document.createElement('canvas'); c.width = 128; c.height = 160;
+  const g = c.getContext('2d');
+  g.fillStyle = KOL_ZN[typ];
+  g.beginPath(); g.moveTo(44, 112); g.lineTo(84, 112); g.lineTo(64, 154); g.closePath(); g.fill();
+  g.beginPath(); g.arc(64, 64, 54, 0, 7); g.fill();
+  g.lineWidth = 9; g.strokeStyle = '#fff8e0'; g.stroke();
+  g.fillStyle = typ === 'zlecenie' ? '#1e1a17' : '#fff';
+  g.font = `700 ${typ === 'misja' ? 66 : 80}px ${S.FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(typ === 'misja' ? '★' : typ === 'cel' ? '?' : '!', 64, 70);
+  const t = new T.CanvasTexture(c);
+  MAT_ZN[typ] = new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false });
+  return MAT_ZN[typ];
+}
+// lista: [{id, typ: 'misja'|'cel'|'zlecenie'}]; pomieszczenia dostają też znacznik nad wejściem do budynku
+S.znaczniki = function (lista) {
+  const chce = new Map();
+  const dodaj = (p, typ, wew) => {
+    const o = chce.get(p.id);
+    if (!o || WAGA_ZN[typ] > WAGA_ZN[o.typ]) chce.set(p.id, { p, typ, wew });
+  };
+  for (const z of lista || []) {
+    const p = S.PUNKTY.find(q => q.id === z.id); if (!p || !KOL_ZN[z.typ]) continue;
+    dodaj(p, z.typ, !!p.obszar);
+    if (p.obszar && S.WNETRZA && S.WNETRZA[p.obszar]) {
+      const w = S.PUNKTY.find(q => q.id === S.WNETRZA[p.obszar].wejscie);
+      if (w) dodaj(w, z.typ, false);
+    }
+  }
+  for (const [id, o] of ZNACZ) {
+    const c = chce.get(id);
+    if (!c || c.typ !== o.typ) { S.scena.remove(o.s); ZNACZ.delete(id); }
+  }
+  for (const [id, c] of chce) {
+    let o = ZNACZ.get(id);
+    if (!o) {
+      const sp = new T.Sprite(matZnacznika(c.typ));
+      const k = c.wew ? 0.42 : 1.15;
+      sp.scale.set(k, k * 1.25, 1);
+      sp.renderOrder = 5;
+      o = { s: sp, typ: c.typ, y: c.wew ? 2.05 : 3.6, faza: Math.random() * 6 };
+      ZNACZ.set(id, o); S.scena.add(sp);
+    }
+    // przed drzwiami, trochę w stronę ulicy (punkty bywają przesuwane przy zmianie miasta)
+    const d = c.wew ? 0 : 0.6;
+    o.s.position.set(c.p.x + Math.sin(c.p.rot || 0) * d, o.y, c.p.z + Math.cos(c.p.rot || 0) * d);
+  }
+};
+function ruchZnacznikow() {
+  if (!ZNACZ.size) return;
+  const t = performance.now() / 1000;
+  for (const o of ZNACZ.values()) o.s.position.y = o.y + Math.sin(t * 2.2 + o.faza) * 0.09;
+}
+const _dod2 = S.dodatkoweOsoby;
+S.dodatkoweOsoby = function (i, dt) { ruchZnacznikow(); return _dod2(i, dt); };
 })();

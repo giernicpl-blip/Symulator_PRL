@@ -9,7 +9,7 @@ const F = {};
 let ST = null, zajety = false, DZ = [], nieprzeczytane = 0, czulosc = 0.0045;
 let ark = null;            // {typ, tytul, pod, render}
 let wynikiOstatnie = [];
-const ZAKLADKI = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy', 'Wyjazdy'];
+const ZAKLADKI = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy', 'Wyjazdy', 'Zadania'];
 const KLUCZ = 'prl3d_zapis';
 const NAZWY = {};
 // skąd biblioteki: w Claude z CDN, na GitHub Pages z własnego folderu (konfig.js)
@@ -59,7 +59,7 @@ const ziarno = () => { const a = crypto.getRandomValues(new Uint32Array(2)); ret
 F.nowa_gra = (imie, plec, miasto, palacz) => wywolaj('nowa_gra', [imie, plec, miasto, !!palacz, ziarno()]);
 for (const n of ['wczytaj', 'zapisz', 'start', 'odpowiedz', 'stan', 'sklep_kup', 'sklep_spod_lady', 'sklep_lista', 'sklep_wyjdz',
   'podsumowanie', 'pomoc', 'miasta', 'majatek', 'konto_utworz', 'konto_zaloguj', 'konto_wyloguj', 'konto_zmien_haslo', 'szyfruj',
-  'odszyfruj', 'podpisz', 'kod']) F[n] = (...a) => wywolaj(n, a);
+  'odszyfruj', 'podpisz', 'kod', 'zadanie_porzuc']) F[n] = (...a) => wywolaj(n, a);
 F.sprawdz = (pub, tekst, sig) => { try { return wywolaj('sprawdz', [String(pub), String(tekst), String(sig)]) === 'true'; } catch (e) { return false; } };
 
 /* ------------------------------------------------------------------ konta i zapisy */
@@ -156,6 +156,7 @@ function wejdzDoGry() {
   if (ST.w_podrozy) Swiat.teleport('pks', true); else Swiat.teleport('m_wersalka');
   Swiat.stan(ST);
   $('hud').style.display = 'block';
+  hudZadania();
   $('sterowanie').style.display = 'block';
   $('celownik').style.display = 'block';
   koniecPokazany = false;
@@ -226,6 +227,7 @@ function hud() {
     (ST.jedzenie_dni < 2 ? '<br><span class="zle">⚠ pusta spiżarnia!</span>' : `<br><span style="color:var(--szary)">jedzenie ~${Math.round(liczba(ST.jedzenie_dni))} dni</span>`);
   const t = `<b>TRYBUNA LUDU</b>„${esc(ST.gazeta)}”  •  ${esc(ST.haslo)}  •  dolar u cinkciarza: ${esc(ST.kurs)}  •  kurs NBP: ${esc(ST.kurs_nbp)}`;
   if (t !== tickerTxt) { tickerTxt = t; const s = $('ticker-t'); s.innerHTML = t; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
+  hudZadania();
 }
 
 function toast(txt, tag) {
@@ -300,6 +302,7 @@ $('zaslona').onclick = zamknijArkusz;
 
 /* ------------------------------------------------------------------ budynki i akcje */
 function budynekAkcji(a) {
+  if (a.gdzie) return a.gdzie;
   const n = a.nazwa, z = a.zak;
   const R = (re, id) => re.test(n) ? id : null;
   if (z === 'Zakupy') return R(/spożywczy/, 'spozywczy') || R(/mięsny/, 'miesny') || R(/rybny/, 'rybny') || R(/monopolowy/, 'monopolowy') ||
@@ -341,9 +344,11 @@ function otworzBudynek(p, wyrozniona) {
         h += `<button class="akcja glowna" data-cmd="spij"><span class="n">Idź spać – następny dzień</span><span class="c">${esc(ST.w_podrozy ? 'hotel / kuzyn' : ST.mieszkanie === 'wlasne' ? 'własne M-3' : 'wersalka u rodziców')}</span></button>`;
         h += `<button class="akcja" data-cmd="spij7"><span class="n">Przewiń 7 dni</span><span class="c">tydzień z życia</span></button>`;
       }
+      const zad = akcje.filter(a => a.zak === 'Zadania');
+      if (zad.length) h += '<div class="sekcja">Zadania</div>' + zad.map(a => akcjaHTML(a, { wazna: wyrozniona && a.nazwa === wyrozniona }).replace('class="akcja ', 'class="akcja zadanie ')).join('');
       const sklep = akcje.filter(a => a.zak === 'Zakupy' && SKLEPY_ID.includes(p.id) && !/Apel|emeryta|wieś|barze|Restauracja/.test(a.nazwa));
       for (const a of sklep) h += akcjaHTML(a, { glowna: true, etykieta: p.id === 'bazar' || p.id === 'pewex' ? 'Wejdź i kupuj' : 'Stań w kolejce i kupuj', dopisek: kolejkaOpis(p.id) });
-      const reszta = akcje.filter(a => !sklep.includes(a));
+      const reszta = akcje.filter(a => !sklep.includes(a) && a.zak !== 'Zadania');
       if (reszta.length) h += `<div class="sekcja">${sklep.length || p.id === 'blok' ? 'Inne sprawy' : 'Do załatwienia'}</div>`;
       for (const a of reszta) h += akcjaHTML(a, { wazna: wyrozniona && a.nazwa === wyrozniona });
       if (p.id === 'm_kuchnia') h += `<button class="akcja" data-cmd="lodowka"><span class="n">Zajrzyj do lodówki i spiżarni</span><span class="c">zapasy</span></button>`;
@@ -508,6 +513,8 @@ async function sprawdzKoniec() {
 }
 function nowaGra() {
   if (ark) zamknijArkusz();
+  znKlucz = ''; if (Swiat.znaczniki) Swiat.znaczniki([]);
+  $('h-zad').classList.remove('on');
   $('hud').style.display = 'none'; $('sterowanie').style.display = 'none'; $('celownik').style.display = 'none'; $('wejdz').style.display = 'none';
   Swiat.demo = true;
   pokazNowa();
@@ -539,6 +546,110 @@ $('ark-tresc').addEventListener('click', (e) => {
   wynikiOstatnie = [];
   if (p) otworzBudynek(p, naz);
 });
+
+/* ------------------------------------------------------------------ zadania: misje i zlecenia */
+let sledzone = (() => { try { return localStorage.getItem('prl_sledz') || ''; } catch (e) { return ''; } })();
+const zadAktywne = () => (ST && Array.isArray(ST.zadania) ? ST.zadania : []).filter(z => z.stan === 'aktywne');
+function zadSledzone() {
+  const a = zadAktywne();
+  return a.find(z => z.id === sledzone) || a.find(z => z.gotowe) || a.find(z => z.glowna) || a[0] || null;
+}
+const lp = (x) => Number(liczba(x)).toLocaleString('pl-PL', { maximumFractionDigits: 1 });
+// punkt na zewnątrz, w którym jest dane pomieszczenie (kuchnia -> blok, pokój kierownika -> zakład)
+function zewnatrz(id) {
+  const p = Swiat.PUNKTY.find(q => q.id === id); if (!p) return null;
+  if (!p.obszar) return p;
+  const W = Swiat.WNETRZA && Swiat.WNETRZA[p.obszar];
+  return W ? Swiat.PUNKTY.find(q => q.id === W.wejscie) || null : null;
+}
+let znKlucz = '';
+function hudZadania() {
+  const Z = Array.isArray(ST.zadania) ? ST.zadania : [];
+  const z = zadSledzone(), el = $('h-zad');
+  const n = Z.filter(q => q.stan === 'dostepne').length + zadAktywne().filter(q => q.gotowe).length;
+  const b = $('bad-zad'); b.textContent = n > 99 ? '99+' : n; b.style.display = n ? 'block' : 'none';
+  if (z && !Swiat.demo) {
+    el.innerHTML = `<span class="zn-${z.glowna ? 'm' : 'p'}">${z.glowna ? '★' : '?'}</span><b>${esc(z.tytul)}</b>${z.postep ? `<span class="pz">${esc(lp(z.postep[0]))}/${esc(lp(z.postep[1]))}</span>` : ''}${z.gotowe ? ' <i>✔ do załatwienia</i>' : ''} – ${esc(z.cel)}`;
+    el.classList.add('on');
+  } else el.classList.remove('on');
+  // znaczniki w świecie 3D (w podróży – nie, to inne miasto)
+  const lista = [];
+  if (!ST.w_podrozy && !Swiat.demo) for (const q of Z) {
+    if (!q.gdzie) continue;
+    if (q.stan === 'dostepne') lista.push({ id: q.gdzie, typ: 'zlecenie' });
+    else if (q.stan === 'aktywne') lista.push({ id: q.gdzie, typ: q.glowna ? 'misja' : 'cel' });
+  }
+  const k = JSON.stringify(lista);
+  if (k !== znKlucz && Swiat.znaczniki) { znKlucz = k; Swiat.znaczniki(lista); }
+  // dymki pod HUD-em (HUD urósł o pasek zadania)
+  const h = $('hud').getBoundingClientRect().bottom;
+  if (h > 0) $('toasty').style.top = Math.round(h + 6) + 'px';
+}
+function idzDoZadania(gdzie, akcja) {
+  if (ST.w_podrozy) { toast('Jesteś w innym mieście – najpierw wróć do domu.', 'zly'); return; }
+  const p = Swiat.PUNKTY.find(q => q.id === gdzie); if (!p) return;
+  zamknijArkusz();
+  Swiat.teleport(gdzie);
+  wynikiOstatnie = [];
+  otworzBudynek(p, akcja || undefined);
+}
+function kartaZadania(z) {
+  const kl = z.stan === 'dostepne' ? 'dost' : z.glowna ? 'misja' : 'pob';
+  let h = `<div class="zad ${kl}${z.stan === 'aktywne' && zadSledzone() && zadSledzone().id === z.id ? ' sledz' : ''}">`;
+  h += `<div class="zad-t"><span class="zn-${z.stan === 'dostepne' ? 'z' : z.glowna ? 'm' : 'p'}">${z.stan === 'dostepne' ? '!' : z.glowna ? '★' : '?'}</span><b>${esc(z.tytul)}</b>
+    <small>${esc(z.kto)}${z.glowna ? ' • misja' : ''}</small></div>`;
+  if (z.stan === 'dostepne') {
+    h += `<p class="zad-w">${esc(z.wstep)}</p><p class="zad-n">Nagroda: ${esc(z.nagroda)}</p>`;
+    if (z.gdzie) h += `<div class="rzad-btn"><button class="btn czer" data-cmd="zad_idz" data-g="${esc(z.gdzie)}">Idź: ${esc(z.gdzie_n || NAZWY[z.gdzie] || z.gdzie)}</button></div>`;
+  } else if (z.stan === 'aktywne') {
+    h += '<ul class="etapy">' + z.etapy.map((e, i) => `<li class="${e.ok ? 'ok' : i === z.etap ? 'teraz' : 'dalej'}">${e.ok ? '✔' : i === z.etap ? '➜' : '·'} ${esc(e.cel)}</li>`).join('') + '</ul>';
+    if (z.postep) { const pr = z.postep[1] > 0 ? Math.max(0, Math.min(100, liczba(z.postep[0]) / liczba(z.postep[1]) * 100)) : 0;
+      h += `<div class="zad-pasek"><i style="width:${pr.toFixed(1)}%"></i></div><p class="zad-n" style="margin-top:0">${lp(z.postep[0])} / ${lp(z.postep[1])}</p>`; }
+    if (z.gotowe) h += `<p class="zad-ok">✔ Możesz to załatwić: ${esc(z.akcja)} (${esc(z.gdzie_n)})</p>`;
+    else if (z.akcja && z.powod) h += `<p class="zad-p">✖ ${esc(z.powod)}</p>`;
+    if (z.termin) h += `<p class="zad-tm">Termin: ${esc(z.termin)}${z.dni >= 0 ? ` – ${z.dni === 0 ? 'ostatni dzień!' : z.dni === 1 ? 'został 1 dzień' : `zostało ${liczba(z.dni)} dni`}` : ''}</p>`;
+    h += `<p class="zad-n">Nagroda: ${esc(z.nagroda)}</p><div class="rzad-btn">`;
+    if (z.gdzie) h += `<button class="btn czer" data-cmd="zad_idz" data-g="${esc(z.gdzie)}" data-a="${esc(z.akcja ? `„${z.tytul}”: ${z.akcja}` : '')}">Idź: ${esc(z.gdzie_n || NAZWY[z.gdzie] || z.gdzie)}</button>`;
+    h += `<button class="btn" data-cmd="zad_sledz" data-id="${esc(z.id)}">Śledź na pasku</button>`;
+    if (!z.glowna) h += `<button class="btn" data-cmd="zad_porzuc" data-id="${esc(z.id)}">Porzuć</button>`;
+    h += '</div>';
+  } else {
+    const st = z.stan === 'nieudane' ? '✖ nie udało się' : z.stan === 'porzucone' ? 'porzucone' : z.stan === 'dostepne' ? 'znów do wzięcia' : '✔ wykonane';
+    h += `<p class="zad-n">${st}${z.razy > 0 ? ` • wykonane ${liczba(z.razy)} ${z.razy === 1 ? 'raz' : 'razy'}` : ''}</p>`;
+  }
+  return h + '</div>';
+}
+function zadania(start) {
+  let zak = start || (zadAktywne().length ? 'Aktywne' : 'Do wzięcia');
+  otworzArkusz({
+    typ: 'zadania', tytul: 'Zadania', pod: () => `misje fabularne i sprawy dla rodziny, sąsiadów i kolegów • ${ST.data}`,
+    render: () => {
+      const Z = Array.isArray(ST.zadania) ? ST.zadania : [];
+      const G = {
+        'Aktywne': Z.filter(z => z.stan === 'aktywne').sort((a, b) => (b.gotowe - a.gotowe) || (b.glowna - a.glowna)),
+        'Do wzięcia': Z.filter(z => z.stan === 'dostepne'),
+        'Historia': Z.filter(z => z.razy > 0 || z.stan === 'nieudane' || z.stan === 'porzucone'),
+      };
+      let h = '<div class="zakl">' + Object.keys(G).map(k => `<button data-cmd="zak" data-z="${esc(k)}" class="${k === zak ? 'on' : ''}">${esc(k)} (${G[k].length})</button>`).join('') + '</div>';
+      const L = G[zak] || [];
+      if (!L.length) h += `<p class="maj">${zak === 'Aktywne' ? 'Nie masz teraz żadnych zadań. Zajrzyj do zakładki „Do wzięcia” – sąsiedzi, rodzina i koledzy zawsze czegoś potrzebują.'
+        : zak === 'Do wzięcia' ? 'Nikt teraz niczego od Ciebie nie chce. Nowe zlecenia pojawiają się z czasem – żółty wykrzyknik nad drzwiami pokaże, gdzie.' : 'Jeszcze nic nie załatwiłeś.'}</p>`;
+      for (const z of L) h += kartaZadania(z);
+      if (zak !== 'Historia') h += '<p class="maj" style="opacity:.75">Znaczniki w świecie: <span class="zn-m">★</span>cel misji • <span class="zn-p">?</span>cel zadania • <span class="zn-z">!</span>ktoś ma do Ciebie sprawę.</p>';
+      return h;
+    },
+    cmd: async (c, b) => {
+      if (c === 'zak') { zak = b.dataset.z; rysujArkusz(false); }
+      else if (c === 'zad_idz') idzDoZadania(b.dataset.g, b.dataset.a);
+      else if (c === 'zad_sledz') { sledzone = b.dataset.id; try { localStorage.setItem('prl_sledz', sledzone); } catch (e) { /* nic */ } hudZadania(); rysujArkusz(true); toast('Zadanie widać teraz na pasku pod gazetą.', 'info'); }
+      else if (c === 'zad_porzuc') {
+        const z = (ST.zadania || []).find(q => q.id === b.dataset.id); if (!z) return;
+        if ((await okno('Porzucić zadanie?', `„${z.tytul}” – ${z.kto} nie będzie zachwycon${/^(Pani|Mama|Babcia|Ciotka|Ciocia|Siostra)/.test(z.kto) ? 'a' : 'y'}. Zlecenie może wrócić za dwa tygodnie.`, ['Porzucam', 'Jednak nie'])) !== 0) return;
+        F.zadanie_porzuc(z.id); odswiez(); ls(false, F.zapisz());
+      }
+    },
+  });
+}
 
 function rzeczy(start) {
   let zak = start || 'Ja';
@@ -593,6 +704,22 @@ function mapa() {
       g.font = '600 11px Oswald, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       for (const e of m.el) { g.fillStyle = e.kolor; g.fillRect(X(e.x), Z(e.z), e.w * S, e.d * S); g.strokeStyle = '#3b2f2a'; g.lineWidth = 1; g.strokeRect(X(e.x), Z(e.z), e.w * S, e.d * S); }
       for (const p of m.punkty) { g.fillStyle = '#a31f1f'; g.beginPath(); g.arc(X(p.x), Z(p.z), 4.5, 0, 7); g.fill(); }
+      // zadania: gwiazdka (misja), znak zapytania (zadanie), wykrzyknik (zlecenie do wzięcia)
+      const zm = new Map(), WAGA = { misja: 3, cel: 2, zlecenie: 1 };
+      if (!ST.w_podrozy) for (const q of ST.zadania || []) {
+        if (!q.gdzie || !(q.stan === 'dostepne' || q.stan === 'aktywne')) continue;
+        const p = zewnatrz(q.gdzie); if (!p) continue;
+        const typ = q.stan === 'dostepne' ? 'zlecenie' : q.glowna ? 'misja' : 'cel';
+        if (!zm.has(p.id) || WAGA[typ] > WAGA[zm.get(p.id)[1]]) zm.set(p.id, [p, typ]);
+      }
+      for (const [p, typ] of zm.values()) {
+        const x = X(p.x), y = Z(p.z) - 14;
+        g.fillStyle = typ === 'misja' ? '#c8102e' : typ === 'cel' ? '#2e7d32' : '#e0a800';
+        g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+        g.fillStyle = typ === 'zlecenie' ? '#1e1a17' : '#fff'; g.font = '700 13px Oswald, sans-serif';
+        g.fillText(typ === 'misja' ? '★' : typ === 'cel' ? '?' : '!', x, y + 1);
+      }
+      g.font = '600 11px Oswald, sans-serif';
       g.fillStyle = '#1e1a17';
       for (const e of m.el) if (e.nazwa) { const tx = X(e.x + e.w / 2), tz = Z(e.z + e.d / 2); g.strokeStyle = 'rgba(246,239,220,.9)'; g.lineWidth = 3; g.strokeText(e.nazwa, tx, tz); g.fillText(e.nazwa, tx, tz); }
       g.save(); g.translate(X(m.gracz.x), Z(m.gracz.z)); g.rotate(-m.gracz.yaw);
@@ -637,6 +764,12 @@ MILICJA
 MULTIPLAYER
 • Menu → „Gra z kolegami”: załóż pokój i podaj kolegom 5-znakowy kod. Widzicie się w tym samym mieście, czat pojawia się w dymkach nad głową, można pożyczać sobie pieniądze.
 
+ZADANIA
+• Przycisk „Zadania” (gwiazdka): misje fabularne – od pierwszej dniówki, przez książeczkę mieszkaniową i własne M, po Sierpień ’80, stan wojenny i 1989 – oraz zlecenia rodziny, sąsiadów i kolegów.
+• Nad drzwiami i w pomieszczeniach wiszą znaczniki: czerwona gwiazdka – cel misji, zielony „?” – cel zadania, żółty „!” – ktoś ma do Ciebie sprawę. Te same znaki są na mapie.
+• Pasek pod gazetą pokazuje śledzone zadanie i postęp. „Idź” w panelu zadań zawiezie Cię na miejsce.
+• Zlecenia mają terminy i nagrody (pieniądze, przetwory, znajomości, reputacja, a nawet podwyżka). Niektóre wracają co jakiś czas – pomarańcze na Wigilię co roku.
+
 KONTA I ZNAJOMI
 • Konto (login + hasło) trzyma zapis gry zaszyfrowany Twoim hasłem w tej przeglądarce. Hasła nie da się odzyskać.
 • W multiplayerze imię z konta ma znaczek ✓ – jest podpisane kluczem konta, więc nikt się pod Ciebie nie podszyje.
@@ -666,6 +799,8 @@ Silnik gry: Rust (WebAssembly). Tekstury fotograficzne: ambientCG.com (licencja 
 }
 $('b-sprawy').onclick = () => { if (!zajety) sprawy(); };
 $('b-rzeczy').onclick = () => { if (!zajety) rzeczy(); };
+$('b-zadania').onclick = () => { if (!zajety) zadania(); };
+$('h-zad').onclick = () => { if (!zajety) zadania(); };
 $('b-dziennik').onclick = () => { if (!zajety) dziennik(); };
 $('b-mapa').onclick = () => { if (!zajety) mapa(); };
 $('b-menu').onclick = () => { if (!zajety) menu(); };
@@ -697,7 +832,7 @@ function mojaTozsamosc() {
 }
 function mpMojStan() {
   const g = Swiat.gracz;
-  if (performance.now() - statyMp.t > 10000) { statyMp.t = performance.now(); try { const m = JSON.parse(F.majatek()); statyMp.v = m ? { usd: m.usd, data: m.data, miasto: m.miasto } : null; } catch (e) { statyMp.v = null; } }
+  if (performance.now() - statyMp.t > 10000) { statyMp.t = performance.now(); try { const m = JSON.parse(F.majatek()); statyMp.v = m ? { usd: m.usd, data: m.data, miasto: m.miasto, misje: m.misje || 0 } : null; } catch (e) { statyMp.v = null; } }
   return { v: 1, imie: KONTO ? KONTO.imie : (MP.imie || (ST && ST.imie) || 'Gracz'), plec: ST ? ST.plec : 'M', kolor: MP.kolor,
     miasto: ST ? (ST.w_podrozy || ST.miasto) : '', data: ST ? ST.data : '',
     x: Math.round(g.x * 100) / 100, z: Math.round(g.z * 100) / 100, yaw: Math.round(Swiat.mpYaw() * 100) / 100,
@@ -710,7 +845,7 @@ function mpCzysc(s) {
   if (s.msg && typeof s.msg === 'object') o.msg = { n: num(s.msg.n, 0, 1e9), t: str(s.msg.t, 140), c: num(s.msg.c, 0, 1e15), sig: str(s.msg.sig, 120) };
   if (s.daj && typeof s.daj === 'object') o.daj = { n: num(s.daj.n, 0, 1e9), do: str(s.daj.do, 80), kw: num(s.daj.kw, 0, 50000), c: num(s.daj.c, 0, 1e15), sig: str(s.daj.sig, 120) };
   if (s.konto && typeof s.konto === 'object') o.konto = { imie: str(s.konto.imie, 24), pub: str(s.konto.pub, 60), kod: str(s.konto.kod, 19), t: num(s.konto.t, 0, 1e15), sig: str(s.konto.sig, 120) };
-  if (s.staty && typeof s.staty === 'object') o.staty = { usd: num(s.staty.usd, -1e9, 1e12), data: str(s.staty.data, 12), miasto: str(s.staty.miasto, 20) };
+  if (s.staty && typeof s.staty === 'object') o.staty = { usd: num(s.staty.usd, -1e9, 1e12), data: str(s.staty.data, 12), miasto: str(s.staty.miasto, 20), misje: num(s.staty.misje, 0, 999) };
   return o;
 }
 const MAX_GRACZY = 15;            // poza Tobą
@@ -1212,14 +1347,14 @@ const kodOk = (k) => /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-
 function mojeStaty() { try { return ST && !Swiat.demo ? JSON.parse(F.majatek()) : (konta()[KONTO.login] || {}).staty || null; } catch (e) { return null; } }
 function hej() {
   const ts = Date.now(), staty = mojeStaty();
-  const s = staty ? { usd: num(staty.usd, -1e9, 1e12), data: str(staty.data, 12), miasto: str(staty.miasto, 20) } : null;
+  const s = staty ? { usd: num(staty.usd, -1e9, 1e12), data: str(staty.data, 12), miasto: str(staty.miasto, 20), misje: num(staty.misje, 0, 999) } : null;
   return { t: 'hej', pub: KONTO.pub, imie: KONTO.imie, kod: KONTO.kod, ts, staty: s, sig: F.podpisz(`prl-hej|${KONTO.kod}|${ts}|${JSON.stringify(s)}`) };
 }
 // czy wiadomość „hej” jest prawdziwa: podpis, kod zgodny z kluczem, świeżość
 function sprawdzHej(d) {
   if (!d || d.t !== 'hej' || typeof d.pub !== 'string' || typeof d.kod !== 'string' || typeof d.sig !== 'string') return null;
   if (Math.abs(Date.now() - num(d.ts, 0, 1e15)) > 10 * 60000) return null;
-  const s = d.staty && typeof d.staty === 'object' ? { usd: num(d.staty.usd, -1e9, 1e12), data: str(d.staty.data, 12), miasto: str(d.staty.miasto, 20) } : null;
+  const s = d.staty && typeof d.staty === 'object' ? { usd: num(d.staty.usd, -1e9, 1e12), data: str(d.staty.data, 12), miasto: str(d.staty.miasto, 20), misje: num(d.staty.misje, 0, 999) } : null;
   if (!F.sprawdz(d.pub, `prl-hej|${d.kod}|${d.ts}|${JSON.stringify(s)}`, d.sig)) return null;
   let kod; try { kod = F.kod(d.pub); } catch (e) { return null; }
   if (kod !== d.kod) return null;
@@ -1346,7 +1481,7 @@ function ranking() {
   const wiersze = [], byly = new Set();
   const dodaj = (imie, st, skad, klucz) => {
     if (!st || byly.has(klucz)) return; byly.add(klucz);
-    wiersze.push({ imie: str(imie, 24), usd: num(st.usd, -1e9, 1e12), data: str(st.data, 12), miasto: str(st.miasto, 20), skad });
+    wiersze.push({ imie: str(imie, 24), usd: num(st.usd, -1e9, 1e12), data: str(st.data, 12), miasto: str(st.miasto, 20), misje: num(st.misje, 0, 999), skad });
   };
   const k = konta();
   if (KONTO) { const m = mojeStaty(); dodaj(KONTO.imie + ' (Ty)', m, 'Ty', KONTO.pub); }
@@ -1356,8 +1491,8 @@ function ranking() {
   wiersze.sort((a, b) => b.usd - a.usd);
   otworzArkusz({
     typ: 'ranking', tytul: 'Ranking', pod: 'majątek wg kursu czarnorynkowego',
-    render: () => (wiersze.length ? `<table class="ranking"><tr><th>#</th><th>Gracz</th><th>Majątek</th><th>W grze</th><th>Skąd</th></tr>` +
-      wiersze.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(w.imie)}</b><br><small>${esc(w.miasto)}</small></td><td>$ ${esc(Math.round(w.usd).toLocaleString('pl-PL'))}</td><td>${esc(w.data)}</td><td>${esc(w.skad)}</td></tr>`).join('') + '</table>'
+    render: () => (wiersze.length ? `<table class="ranking"><tr><th>#</th><th>Gracz</th><th>Majątek</th><th>Zadania</th><th>W grze</th><th>Skąd</th></tr>` +
+      wiersze.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(w.imie)}</b><br><small>${esc(w.miasto)}</small></td><td>$ ${esc(Math.round(w.usd).toLocaleString('pl-PL'))}</td><td>★ ${esc(w.misje)}</td><td>${esc(w.data)}</td><td>${esc(w.skad)}</td></tr>`).join('') + '</table>'
       : '<p class="maj">Brak wyników – zagraj trochę albo dodaj znajomych.</p>') +
       '<p class="maj" style="opacity:.75">Ranking nie ma serwera: wyniki zgłaszają sami gracze (podpisane kluczem konta, ale kto zna się na rzeczy, może je podrasować).</p>',
   });
@@ -1457,7 +1592,7 @@ addEventListener('keydown', (e) => {
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 /* do testów */
-window.PRL = { znajomi, ranking, dodajZnajomego, sprawdzZnajomych, zapros, wyslijKonto, pobierzKopie, ZNAJOMI: () => ZNAJOMI, konta, KONTO: () => KONTO, wywolaj, milicja, multiplayer, MP, mpPrzetworz, mpUsunGracza, odswiez, wykonaj, nastepny, ST: () => ST, budynekAkcji, otworzBudynek, sprawy, rzeczy, dziennik, mapa, menu, zamknijArkusz, F };
+window.PRL = { zadania, idzDoZadania, znajomi, ranking, dodajZnajomego, sprawdzZnajomych, zapros, wyslijKonto, pobierzKopie, ZNAJOMI: () => ZNAJOMI, konta, KONTO: () => KONTO, wywolaj, milicja, multiplayer, MP, mpPrzetworz, mpUsunGracza, odswiez, wykonaj, nastepny, ST: () => ST, budynekAkcji, otworzBudynek, sprawy, rzeczy, dziennik, mapa, menu, zamknijArkusz, F };
 
 uruchom();
 })();

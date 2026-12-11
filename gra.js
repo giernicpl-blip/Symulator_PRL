@@ -450,6 +450,7 @@ async function nastepny(ile) {
 let audio = null;
 function dzwiek() { if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; } } if (audio && audio.state === 'suspended') audio.resume().catch(() => {}); }
 addEventListener('pointerdown', dzwiek, { capture: true }); addEventListener('keydown', dzwiek, { capture: true });
+Swiat.onAutoGrafika = (n) => toast(`Telefon nie nadążał – grafika przełączona na: ${n} (Menu → Grafika).`, 'info');
 Swiat.klakson = (typ) => {
   if (!audio || audio.state !== 'running') return;
   const t0 = audio.currentTime, gruby = typ === 'ikarus' || typ === 'star';
@@ -740,6 +741,8 @@ function menu() {
     render: () => `<div class="rzad-btn" style="margin-top:0">
         <button class="btn" data-cmd="zapisz">Zapisz grę</button><button class="btn" data-cmd="wczytaj">Wczytaj ostatni zapis</button>
         <button class="btn" data-cmd="kopiuj">Kopiuj zapis jako tekst</button><button class="btn czer" data-cmd="nowa">Nowa gra</button></div>
+      <div class="sekcja">Grafika</div><div class="rzad-btn">${['wysoka', 'srednia', 'niska'].map(q => `<button class="btn${Swiat.jakoscG === q ? ' czer' : ''}" data-cmd="grafika" data-q="${q}">${{ wysoka: 'Wysoka', srednia: 'Średnia', niska: 'Niska' }[q]}</button>`).join('')}</div>
+      <p class="maj" style="opacity:.75">Wysoka: cienie, gęsta trawa, pełne lasy. Niska: dla słabszych telefonów. Gra sama obniży jakość, gdy telefon nie nadąża.</p>
       <div class="sekcja">Konto</div>${KONTO ? `<p class="maj">${esc(KONTO.imie)} (${esc(KONTO.login)}) • kod znajomego: <b>${esc(KONTO.kod)}</b></p>
         <div class="rzad-btn"><button class="btn" data-cmd="znajomi">Znajomi</button><button class="btn" data-cmd="ranking">Ranking</button>
         <button class="btn" data-cmd="przenies">Przenieś na inne urządzenie</button><button class="btn" data-cmd="kopia">Pobierz kopię konta</button>
@@ -777,10 +780,14 @@ KONTA I ZNAJOMI
 • Ranking porównuje majątek graczy z tego urządzenia, znajomych i ludzi z pokoju.
 • Na inny telefon/komputer: Menu → Konto → „Przenieś na inne urządzenie” albo „Pobierz kopię konta”.
 
+GRAFIKA
+• Menu → Grafika: wysoka (cienie, gęsta trawa), średnia albo niska (słabsze telefony). Gra sama obniża jakość, gdy urządzenie nie nadąża.
+
 Silnik gry: Rust (WebAssembly). Tekstury fotograficzne: ambientCG.com (licencja CC0).</pre>`,
     po: (t) => { t.querySelector('#r-czul').oninput = (e) => { czulosc = e.target.value / 10000; }; },
     cmd: async (c) => {
       if (c === 'mp') { zamknijArkusz(); multiplayer(); return; }
+      if (c === 'grafika') { Swiat.ustawGrafike(b.dataset.q); rysujArkusz(true); toast('Jakość grafiki: ' + b.textContent.toLowerCase() + '.', 'info'); return; }
       if (c === 'znajomi') { zamknijArkusz(); znajomi(); return; }
       if (c === 'ranking') { zamknijArkusz(); ranking(); return; }
       if (c === 'przenies') { wyslijKonto(); return; }

@@ -4,6 +4,15 @@ Gra przeglądarkowa 3D z widokiem z pierwszej osoby. Chodzisz po osiedlu z wielk
 
 Silnik gry jest napisany w **Ruście** i skompilowany do WebAssembly – działa w przeglądarce, bez serwera i bez instalowania czegokolwiek.
 
+## Grafika
+
+* Niebo liczone na bieżąco: błękit, chmury przesuwające się z wiatrem, słońce zależne od godziny i pory roku (w grudniu nisko, w czerwcu wysoko), zachody słońca, gwiazdy w nocy. Pogoda zmienia się z dnia na dzień – latem pogodnie, zimą szaro.
+* Miękkie cienie od słońca, mgła w oddali, odbicia nieba w lakierze aut, poprawne kolory (sRGB) i tonowanie ACES.
+* Drzewa z listowiem (lipy, dęby, brzozy, topole, świerki) kołyszące się na wietrze, kępy trawy, jesienne kolory i bezlistne gałęzie zimą.
+* Za miastem: pola (pszenica, żyto, rzepak, zaorane ziemie – zmieniają się w ciągu roku), drogi z aleją topolową, słupy z drutami, znaki i las na horyzoncie.
+* Auta: Maluch, Polonez, Fiat 125p, Syrena i Trabant z zaokrąglonymi bryłami, chromem, lampami świecącymi nocą i czarnymi tablicami z PRL.
+* **Menu → Grafika**: wysoka / średnia / niska. Na telefonie gra zaczyna od średniej (albo niskiej na słabszych) i sama obniża jakość, gdy urządzenie nie nadąża.
+
 ## Zadania
 
 Przycisk **Zadania** (gwiazdka) otwiera listę misji i zleceń.
@@ -42,7 +51,8 @@ Otwórz **Menu → Gra z kolegami**:
 
 * `index.html` – strona gry, interfejs i style.
 * `konfig.js` – skąd gra wczytuje biblioteki (tu: z folderu `biblioteki`).
-* `swiat_*.js` – świat 3D (Three.js): osiedle, budynki, pojazdy, postacie, wnętrza, patrol MO, inni gracze. `swiat_f.js` scala statyczną geometrię i dopasowuje rozdzielczość do wydajności urządzenia.
+* `grafika.js` – poprawne kolory (sRGB) dla całego świata.
+* `swiat_*.js` – świat 3D (Three.js): osiedle, budynki, pojazdy, postacie, wnętrza, patrol MO, inni gracze. `swiat_f.js` scala statyczną geometrię i dopasowuje rozdzielczość do wydajności urządzenia. `swiat_g.js` – niebo, słońce, cienie, jakość grafiki; `swiat_h.js` – drzewa, trawa, pola, drogi za miastem; `swiat_i.js` – samochody i sylwetki przechodniów.
 * `gra.js` – interfejs, sterowanie, zadania, milicja, konta, znajomi, ranking, multiplayer.
 * `silnik_wasm.js` – silnik gry (Rust → WebAssembly). Źródła i instrukcja budowania są w `zrodla_rust/`.
 * `tekstury.js` – tekstury fotograficzne z ambientCG.com (licencja CC0), w formacie WebP.

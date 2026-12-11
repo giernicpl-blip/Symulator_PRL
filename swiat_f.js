@@ -188,6 +188,7 @@ function ustawJakosc() {
     const t = performance.now(), dt = t - ost;
     // zasłonięta scena (arkusz, okno dialogowe) – wystarczy ~15 klatek/s
     if (!S.aktywny && !S.demo && ++pomin % 4) return;
+    if (window.PRL_RZADKO && ++pomin % window.PRL_RZADKO) return;      // testy automatyczne: rzadziej rysuj
     ost = t;
     if (dt < 250 && !document.hidden) { suma += dt; n++; }
     if (n >= 60 && S.aktywny) {

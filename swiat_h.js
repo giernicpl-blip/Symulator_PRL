@@ -665,6 +665,48 @@ S.poraKrajobrazu = function (st) {
   }
 };
 
+/* ------------------------------------------------------------ latarnie nocą: plamy światła na ziemi i poświata kloszy */
+let LAMPY = null;
+function zrobLampy() {
+  const B = S.latarnie; if (!B) return;
+  const glowa = new T.Vector3(), poz = [];
+  for (let i = 0; i < B.count; i++) {
+    B.getMatrixAt(i, _m);
+    glowa.set(0, 6.0, 0.35).applyMatrix4(_m);
+    poz.push([glowa.x, glowa.z]);
+  }
+  // plama: ciepły, miękki krąg światła (dodawany do koloru podłoża)
+  const tPl = tex(plotno(128, 128, (g, w) => {
+    const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(0.35, 'rgba(255,196,120,0.55)'); gr.addColorStop(0.7, 'rgba(255,180,100,0.16)'); gr.addColorStop(1, 'rgba(255,170,90,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, w);
+  }));
+  const mPl = new T.MeshBasicMaterial({ map: tPl, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -20 });
+  const gPl = new T.PlaneGeometry(15, 15); gPl.rotateX(-Math.PI / 2); gPl.translate(0, 0.04, 0);
+  const pl = wKomorkach(gPl, mPl, poz, 140, 8, (it, m4) => { _v.set(it[0], 0, it[1]); m4.makeTranslation(it[0], 0, it[1]); }, 'lampy_plamy');
+  for (const m of pl) { m.userData.bezCienia = true; m.renderOrder = 2; }
+  // poświata wokół klosza – jeden obiekt punktów dla wszystkich latarni
+  const tGl = tex(plotno(64, 64, (g, w) => {
+    const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    gr.addColorStop(0, 'rgba(255,240,205,1)'); gr.addColorStop(0.25, 'rgba(255,214,150,0.6)'); gr.addColorStop(1, 'rgba(255,190,110,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, w);
+  }));
+  const pk = []; for (const [x, z] of poz) pk.push(x, 5.9, z);
+  const gPk = new T.BufferGeometry(); gPk.setAttribute('position', new T.Float32BufferAttribute(pk, 3));
+  const mPk = new T.PointsMaterial({ map: tGl, size: 2.6, sizeAttenuation: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 });
+  const P = new T.Points(gPk, mPk); P.name = 'lampy_poswiata'; P.frustumCulled = false;
+  S.scena.add(P);
+  LAMPY = { plamy: pl, mPl, mPk, P };
+}
+S.nocneLampy = function (noc) {
+  if (!LAMPY) return;
+  const k = Math.max(0, Math.min(1, (noc - 0.35) / 0.4));
+  const wid = k > 0.01 && !S.wnetrze;
+  LAMPY.mPl.opacity = 0.8 * k; LAMPY.mPk.opacity = 0.9 * k;
+  for (const m of LAMPY.plamy) m.visible = wid;
+  LAMPY.P.visible = wid;
+};
+
 /* ------------------------------------------------------------ start, jakość, wiatr */
 S.zrobKrajobraz = function () {
   // grunt 3 × 3 km z plamami
@@ -679,6 +721,7 @@ S.zrobKrajobraz = function () {
     g.userData.bezCienia = true; g.userData.przyjmuje = true;
   }
   krajobraz();
+  zrobLampy();
   zrobTrawe(S.q().trawa);
   poraTrawy(poraT);
 };

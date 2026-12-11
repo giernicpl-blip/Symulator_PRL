@@ -136,10 +136,12 @@ const PAL = {
   dzien:   { zen: C('#2a66b4'), hor: C('#c7dbee'), dol: C('#7d8c78'), sl: C('#fff2d9'), chJ: C('#ffffff'), chC: C('#a2afbf'), mg: C('#c3d4e3') },
   pochm:   { zen: C('#7d8b9a'), hor: C('#bcc4cc'), dol: C('#7a8078'), sl: C('#e8e8e6'), chJ: C('#dfe3e8'), chC: C('#8d96a1'), mg: C('#b4bcc4') },
   zachod:  { zen: C('#3b5486'), hor: C('#f0a36a'), dol: C('#6a5a50'), sl: C('#ffb36b'), chJ: C('#ffcf9e'), chC: C('#8a6f7a'), mg: C('#d9a888') },
-  noc:     { zen: C('#05080f'), hor: C('#141c2c'), dol: C('#0c0f14'), sl: C('#4a5a7a'), chJ: C('#2a3040'), chC: C('#151922'), mg: C('#121826') },
+  noc:     { zen: C('#0c1736'), hor: C('#3a3f56'), dol: C('#1a1d26'), sl: C('#7d92c4'), chJ: C('#4a5470'), chC: C('#262c3e'), mg: C('#2a3450') },
   smog:    { zen: C('#8a8a7e'), hor: C('#b9b19a'), dol: C('#6e6a5c'), sl: C('#f0dcb0'), chJ: C('#d8d2c0'), chC: C('#8f897a'), mg: C('#aea68e') },
 };
 const CIEPLY = new T.Color('#fff4e4');
+const KSIEZYC = new T.Color('#a8bce8'), NIEBO_NOC = new T.Color('#8496c4'), ZIEMIA_NOC = new T.Color('#34363e');
+const KIER_KS = new T.Vector3(-0.35, 0.78, -0.5).normalize();
 const tmp = {}; for (const k of Object.keys(PAL.dzien)) tmp[k] = new T.Color();
 function mieszaj(wynik, a, b, t) { for (const k of Object.keys(wynik)) wynik[k].copy(a[k]).lerp(b[k], t); }
 const P1 = {}, P2 = {}; for (const k of Object.keys(PAL.dzien)) { P1[k] = new T.Color(); P2[k] = new T.Color(); }
@@ -182,19 +184,23 @@ function klatka(L) {
     // światła
     const nadHoryzontem = Math.max(0, Math.sin(el));
     const sila = Math.min(1, nadHoryzontem * 3.2) * (1 - pogoda.szary * 0.72);
-    sl.intensity = 0.05 + 2.0 * sila * L;
-    sl.color.copy(tmp.sl);
-    hemi.intensity = 0.1 + 0.72 * L + pogoda.szary * 0.3 * L;
-    hemi.color.copy(tmp.zen).lerp(tmp.mg, 0.8).lerp(CIEPLY, 0.45 * L);
+    // noc: księżyc (chłodne światło z cieniami) i poświata nieba – ciemno, ale widać drogę
+    const ksiezyc = noc * (1 - pogoda.szary * 0.55);
+    const dzienne = 0.05 + 2.0 * sila * L, nocne = 0.55 * ksiezyc;
+    const sloneczne = el > 0.02 && dzienne > nocne;
+    sl.intensity = Math.max(dzienne, nocne);
+    if (sloneczne) sl.color.copy(tmp.sl); else sl.color.copy(KSIEZYC);
+    hemi.intensity = 0.1 + 0.72 * L + pogoda.szary * 0.3 * L + 0.52 * noc;
+    hemi.color.copy(tmp.zen).lerp(tmp.mg, 0.8).lerp(CIEPLY, 0.45 * L).lerp(NIEBO_NOC, noc * 0.85);
     hemi.groundColor.set(pogoda.zima ? '#8e939a' : '#5e5a44');
-    hemi.groundColor.multiplyScalar(0.45 + 0.55 * L);
-    // słońce nisko lub noc – światło „księżyca” z góry
-    const kier = el > 0.02 ? kSlonce : new T.Vector3(0.3, 0.9, 0.2).normalize();
-    pozycjaCieni(kier);
-    R.toneMappingExposure = 1.0;
+    hemi.groundColor.multiplyScalar(0.45 + 0.55 * L).lerp(ZIEMIA_NOC, noc * 0.7);
+    pozycjaCieni(sloneczne ? kSlonce : KIER_KS);
+    R.toneMappingExposure = 1.0 + 0.18 * noc;
+    if (S.nocneLampy) S.nocneLampy(noc);
   } else {
     // wnętrza: dawne natężenia (sprzed nowego oświetlenia) razy współczynnik
-    hemi.intensity *= 1.9; sl.intensity *= 2.2;
+    hemi.intensity = Math.max(hemi.intensity * 1.9, 0.75); sl.intensity = Math.max(sl.intensity * 2.2, 0.35);
+    if (S.nocneLampy) S.nocneLampy(0);
     hemi.color.set('#f2efe6'); hemi.groundColor.set('#6b6152'); sl.color.set('#fff1dc');
     R.toneMappingExposure = 1.05;
     pozycjaCieni(new T.Vector3(0.3, 0.9, 0.2).normalize());

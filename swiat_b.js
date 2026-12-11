@@ -546,7 +546,7 @@ function aktualizujSwiatlo(dt) {
   const noc = 1 - L;
   for (const m of S.OKNA_MAT) m.emissiveIntensity = noc * 0.95;
   for (const s of S.SZYLDY) { const v = s.userData.neon ? 1 : 0.28 + 0.72 * L; s.material.color.setRGB(v, v, v); }
-  if (S.latarnie) S.latarnie.material.color.set(noc > 0.4 ? '#ffd98a' : '#8a8670');
+  if (S.latarnie) S.latarnie.material.color.set(noc > 0.4 ? '#fff0c4' : '#8a8670');
   if (S.swiatloWnetrza) S.swiatloWnetrza(L, cTmp);
 }
 

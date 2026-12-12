@@ -389,8 +389,8 @@ function otworzBudynek(p, wyrozniona) {
       for (const a of reszta) h += akcjaHTML(a, { wazna: wyrozniona && a.nazwa === wyrozniona });
       if (p.id === 'm_kuchnia') h += `<button class="akcja" data-cmd="lodowka"><span class="n">Zajrzyj do lodówki i spiżarni</span><span class="c">zapasy</span></button>`;
       if (p.id === 'm_drzwi') h += `<button class="akcja glowna" data-cmd="wyjdz_dom"><span class="n">Wyjdź na klatkę i na osiedle</span><span class="c">klucze, siatka, kartki</span></button>`;
-      if (/^[zgk]_brama$/.test(p.id)) h += `<button class="akcja glowna" data-cmd="wyjdz_zaklad"><span class="n">${p.id === 'g_brama' ? 'Pokaż przepustkę i wyjdź z jednostki' : p.id === 'k_brama' ? 'Wyjdź z komendy na miasto' : 'Odbij kartę i wyjdź z zakładu'}</span><span class="c">${p.id === 'g_brama' ? 'wartownia' : p.id === 'k_brama' ? 'dyżurka przy wejściu' : 'brama'}</span></button>`;
-      if (!akcje.length && !/^(blok|m_|[zgk]_brama|[zgk]_stanowisko|g_plac|g_koszary|k_izba)/.test(p.id)) h += '<p><i>Zamknięte na cztery spusty. „Nieczynne z przyczyn technicznych”.</i></p>';
+      if (/^(?:[zgkpo]|zc)_brama$/.test(p.id)) h += `<button class="akcja glowna" data-cmd="wyjdz_zaklad"><span class="n">${/^(p|zc|o)_brama$/.test(p.id) ? 'Podejdź do szlabanu i poproś o wyjście' : p.id === 'g_brama' ? 'Pokaż przepustkę i wyjdź z jednostki' : p.id === 'k_brama' ? 'Wyjdź z komendy na miasto' : 'Odbij kartę i wyjdź z zakładu'}</span><span class="c">${/^(p|zc|o)_brama$/.test(p.id) ? 'wartownik' : p.id === 'g_brama' ? 'wartownia' : p.id === 'k_brama' ? 'dyżurka przy wejściu' : 'brama'}</span></button>`;
+      if (!akcje.length && !/^(blok|m_|(?:[zgkpo]|zc)_|[zgk]_stanowisko|g_plac|g_koszary|k_izba)/.test(p.id)) h += '<p><i>Zamknięte na cztery spusty. „Nieczynne z przyczyn technicznych”.</i></p>';
       if (!akcje.length && p.id === 'z_stanowisko') h += '<p><i>Po szychcie nic tu po Tobie – chyba że nadgodziny albo fucha (gdy pracujesz).</i></p>';
       return h;
     },
@@ -420,6 +420,8 @@ $('ark-tresc').addEventListener('click', async (e) => {
   else if (c === 'wyjdz_dom') { zamknijArkusz(); Swiat.teleport('blok', true); toast('Schodzisz po schodach – winda znowu nieczynna.', 'info'); }
   else if (c === 'wyjdz_zaklad') {
     const skad = ark && ark.budynek ? ark.budynek.id : 'z_brama';
+    const blok = Swiat.wyjscieMozliwe ? Swiat.wyjscieMozliwe(skad, ST) : null;
+    if (blok) { zamknijArkusz(); okno('Wartownik', blok.tekst, ['OK']); return; }
     zamknijArkusz(); Swiat.teleport((Swiat.wyjscieZ && Swiat.wyjscieZ(skad)) || 'zaklad', true);
     toast(skad === 'g_brama' ? 'Wartownik sprawdza przepustkę i salutuje niedbale.' : skad === 'k_brama' ? 'Dyżurny kiwa głową zza szyby: „Do jutra”.' : 'Portier zagląda do torby: „Nic nie wynosimy?”.', 'info');
   }

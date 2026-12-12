@@ -34,7 +34,7 @@ pub fn wywolaj(zad: &str) -> (bool, String) {
     let pusty = vec![];
     let a = v.get("a").and_then(|x| x.as_array()).unwrap_or(&pusty);
     match f {
-        "nowa_gra" => match most::nowa_gra(&arg_s(a, 0), &arg_s(a, 1), &arg_s(a, 2), a.get(3).and_then(|x| x.as_bool()).unwrap_or(false), a.get(4).and_then(|x| x.as_f64()).unwrap_or(1.0) as u64, a.get(5).and_then(|x| x.as_bool()).unwrap_or(false)) {
+        "nowa_gra" => match most::nowa_gra(&arg_s(a, 0), &arg_s(a, 1), &arg_s(a, 2), a.get(3).and_then(|x| x.as_bool()).unwrap_or(false), a.get(4).and_then(|x| x.as_f64()).unwrap_or(1.0) as u64, a.get(5).and_then(|x| x.as_bool()).unwrap_or(false), a.get(6).and_then(|x| x.as_i64()).unwrap_or(0)) {
             Ok(x) => (true, x), Err(e) => (false, e) },
         "wczytaj" => match most::wczytaj(&arg_s(a, 0)) { Ok(()) => (true, "true".into()), Err(e) => (false, e) },
         "zapisz" => (true, most::zapisz()),

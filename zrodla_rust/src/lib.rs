@@ -13,6 +13,7 @@ pub mod podroze;
 pub mod milicja;
 pub mod zadania;
 pub mod fuchy;
+pub mod sluzba;
 pub mod wojsko;
 pub mod zadania_gen;
 pub mod most;

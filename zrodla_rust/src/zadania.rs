@@ -132,7 +132,15 @@ pub fn miejsce(id: &str) -> &'static str {
         "restauracja" => "Restauracja „Smakosz”", "urzad" => "Urząd Dzielnicy", "apteka" => "Apteka", "miesny" => "Sklep mięsny",
         "rybny" => "Sklep rybny", "monopolowy" => "Sklep monopolowy", "m_wersalka" => "wersalka w dużym pokoju",
         "z_kadry" => "kadry i płace w zakładzie", "z_magazyn" => "magazyn narzędziowy w zakładzie", "z_rada" => "Rada Zakładowa",
-        "z_brama" => "portiernia zakładu", _ => "",
+        "z_brama" => "portiernia zakładu",
+        // garnizon (tylko żołnierz) i komenda MO (tylko funkcjonariusz) – nazwy stałe, kontrakt dla wątków A–D
+        "g_kancelaria" => "kancelaria jednostki", "g_dowodca" => "gabinet dowódcy jednostki", "g_kwatermistrz" => "kwatermistrz jednostki",
+        "g_pop" => "komórka polityczna jednostki", "g_swietlica" => "świetlica żołnierska", "g_stolowka" => "stołówka jednostki",
+        "g_koszary" => "izba żołnierska w koszarach", "g_stanowisko" => "park sprzętu i warsztat jednostki", "g_plac" => "plac apelowy i poligon",
+        "g_brama" => "wartownia jednostki",
+        "k_dyzurka" => "dyżurka komendy MO", "k_naczelnik" => "gabinet naczelnika komendy", "k_izba" => "izba zatrzymań",
+        "k_bron" => "magazyn broni i sprzętu MO", "k_kancelaria" => "kancelaria komendy", "k_pop" => "POP PZPR w komendzie",
+        "k_stolowka" => "stołówka komendy", "k_brama" => "dyżurny przy wejściu do komendy", _ => "",
     }
 }
 
@@ -151,6 +159,12 @@ pub(crate) fn w_pracy(g: &Gra) -> String {
     if !g.zatrudniony { s("nie pracujesz w zakładzie") }
     else if !g.dzis_praca { s("tylko w dzień pracy") }
     else if g.godzina > 16.0 { s("po 16:00 wszyscy już wyszli") }
+    else { s("") }
+}
+/// Godziny otwarcia miejsc służbowych (garnizon / komenda): tylko w służbie.
+pub(crate) fn w_sluzbie(g: &Gra) -> String {
+    if !g.sluzba() { s("tylko dla służby") }
+    else if g.godzina > 22.0 || g.godzina < 5.0 { s("noc – tylko dyżurny") }
     else { s("") }
 }
 pub(crate) fn kw(g: &Gra, x: f64) -> f64 { Gra::zaokr(x * g.idx_cen()) }

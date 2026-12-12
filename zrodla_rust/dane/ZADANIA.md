@@ -44,9 +44,9 @@ Naraz czekają najwyżej 3 zlecenia, nowe pojawia się najwcześniej co 3 dni, a
 
 ## Słowniki
 
-* **Miejsca:** `blok blok2 lawka garaze park dzialki kosciol poczta pko spoldzielnia polmozbyt spozywczy miesny rybny monopolowy apteka kiosk bazar pewex dt bar restauracja kino domkultury urzad mo przychodnia pks gielda m_kuchnia m_lazienka m_drzwi m_tv m_meblosc m_wersalka z_kierownik z_pop z_swietlica z_stanowisko z_kadry z_magazyn z_rada z_brama` (miejsca `z_…` – tylko dla zatrudnionych).
+* **Miejsca:** `blok blok2 lawka garaze park dzialki kosciol poczta pko spoldzielnia polmozbyt spozywczy miesny rybny monopolowy apteka kiosk bazar pewex dt bar restauracja kino domkultury urzad mo przychodnia pks gielda m_kuchnia m_lazienka m_drzwi m_tv m_meblosc m_wersalka z_kierownik z_pop z_swietlica z_stanowisko z_kadry z_magazyn z_rada z_brama` (miejsca `z_…` – tylko dla cywila w pracy, żołnierz i milicjant wchodzą tam wyłącznie w misji z warunkiem `rozkaz_zaklad`). Miejsca garnizonu `g_kancelaria g_dowodca g_kwatermistrz g_pop g_swietlica g_stolowka g_koszary g_stanowisko g_plac g_brama` – tylko dla żołnierza; miejsca komendy MO `k_dyzurka k_naczelnik k_izba k_bron k_kancelaria k_pop k_stolowka k_brama` – tylko dla funkcjonariusza. Warunek `praca` oznacza teraz cywila w pracy.
 * **P:** `dniowki N`, `kolejka H` (godziny w kolejkach), `dni N`, `znajomosci X`, `reputacja X`, `ma TOWAR N`, `akcja FRAGMENT N | opis` (fragment nazwy akcji z gry, np. `Kino`, `Msza`, `Wolna Europa`). Po `|` można podać własny opis celu.
 * **D:** `towar TOWAR N`, `wodka N` (Czysta albo Wyborowa), `czas H`, `placi KWOTA` (zł z 1976 r.), `nic`.
 * **Efekty:** `n` nastrój, `zd` zdrowie, `r` reputacja, `z` znajomości, `o` opozycja, `sb` uwaga SB, `k` pieniądze (zł z 1976 r. – rosną z inflacją), `$` dolary, `t:TOWAR+N`. Np. `k+250 r+2 n-2 t:mieso+1`.
-* **Warunki (?):** `praca rodzice wlasne auto partia niepartia solidarnosc opozycja stan nietw malzonek dzialka telefon`.
+* **Warunki (?):** `cywil zolnierz mo sluzba rozkaz_zaklad praca rodzice wlasne auto partia niepartia solidarnosc opozycja stan nietw malzonek dzialka telefon`.
 * **Odmiana:** `{zrobił/zrobiła}` – forma dla mężczyzny/kobiety, `{imie}` – imię gracza. Działa w W:, K:, Q: i odpowiedziach.

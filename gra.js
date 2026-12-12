@@ -9,7 +9,9 @@ const F = {};
 let ST = null, zajety = false, DZ = [], nieprzeczytane = 0, czulosc = 0.0045;
 let ark = null;            // {typ, tytul, pod, render}
 let wynikiOstatnie = [];
-const ZAKLADKI = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy', 'Wyjazdy', 'Zadania'];
+const ZAKLADKI_BAZA = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy', 'Wyjazdy', 'Zadania'];
+/* zakładki „Układy” (droga do MO) i „Służba MO” pojawiają się tylko, gdy silnik ma w nich jakieś sprawy */
+const zakladki = () => { const l = ZAKLADKI_BAZA.slice(), ma = (z) => !!(ST && ST.akcje && ST.akcje.some(a => a.zak === z)); if (ma('Służba MO')) l.splice(3, 0, 'Służba MO'); if (ma('Układy')) l.splice(l.includes('Służba MO') ? 4 : 3, 0, 'Układy'); return l; };
 const KLUCZ = 'prl3d_zapis';
 const NAZWY = {};
 // skąd biblioteki: w Claude z CDN, na GitHub Pages z własnego folderu (konfig.js)
@@ -249,9 +251,9 @@ function hud() {
   $('m-nas').style.width = Math.max(0, Math.min(100, ST.paski.nastroj)) + '%';
   $('m-nas').style.background = ST.paski.nastroj < 30 ? 'var(--czer)' : 'var(--nieb)';
   const j = Math.max(0, Math.min(1, ST.jedzenie_dni / 7));
-  $('m-jedz').style.width = (j * 100) + '%'; $('m-jedz').style.background = ST.jedzenie_dni < 2 ? 'var(--czer)' : 'var(--zolty)';
+  $('m-jedz').style.width = (ST.wikt ? 100 : j * 100) + '%'; $('m-jedz').style.background = !ST.wikt && ST.jedzenie_dni < 2 ? 'var(--czer)' : 'var(--zolty)';
   $('h-kasa').innerHTML = `<b>${esc(ST.gotowka)}</b><br>${esc(ST.dolary)} • PKO ${esc(ST.pko)}` +
-    (ST.jedzenie_dni < 2 ? '<br><span class="zle">⚠ pusta spiżarnia!</span>' : `<br><span style="color:var(--szary)">jedzenie ~${Math.round(liczba(ST.jedzenie_dni))} dni</span>`);
+    (ST.wikt ? '<br><span style="color:var(--szary)">wikt jednostki</span>' : ST.jedzenie_dni < 2 ? '<br><span class="zle">⚠ pusta spiżarnia!</span>' : `<br><span style="color:var(--szary)">jedzenie ~${Math.round(liczba(ST.jedzenie_dni))} dni</span>`);
   const t = `<b>TRYBUNA LUDU</b>„${esc(ST.gazeta)}”  •  ${esc(ST.haslo)}  •  dolar u cinkciarza: ${esc(ST.kurs)}  •  kurs NBP: ${esc(ST.kurs_nbp)}`;
   if (t !== tickerTxt) { tickerTxt = t; const s = $('ticker-t'); s.innerHTML = t; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
   hudZadania();
@@ -343,6 +345,7 @@ function budynekAkcji0(a) {
   if (z === 'Urzędy') return R(/Paszport/, 'mo') || R(/pośrednictwa/, 'urzad') || R(/Giełda/, 'gielda') || R(/Lotk|Totalizator/, 'kiosk') ||
     R(/^PKO/, 'pko') || R(/Pewex/, 'pewex') || R(/Polmozbyt/, 'polmozbyt') || R(/Przychodnia|lekarz/, 'przychodnia') ||
     R(/Spółdzielnia|Wkład dewizowy|mieszkani/, 'spoldzielnia') || R(/Telekomunikacji|telefon/, 'poczta') || 'urzad';
+  if (z === 'Układy') return 'mo';
   if (z === 'Praca') return R(/urlop|Nie idź|bez pracy/, 'z_kadry') || R(/Nadgodziny|Fucha|kolegą|kolegę|Dodatkowa służba/, 'z_stanowisko') || R(/Wynieś/, 'z_magazyn') ||
     R(/kierownikiem|dowódcy/, 'z_kierownik') || R(/Rada Zakładowa|Kwatermistrz/, 'z_rada') || R(/PZPR/, 'z_pop') || R(/Solidarn/, 'z_swietlica') || 'z_kadry';
   if (z === 'Dom') return R(/działce/, 'dzialki') || R(/Flaszka z kolegami/, 'garaze') || R(/tysiąca/, 'lawka') || R(/wersalce/, 'm_wersalka') ||
@@ -565,7 +568,7 @@ function sprawy() {
     typ: 'sprawy', tytul: 'Sprawy do załatwienia', pod: () => `${ST.godz} • dotknij sprawy, a pojedziesz na miejsce`,
     render: () => {
       let h = `<div class="rzad-btn" style="margin:0 0 10px"><button class="btn czer" data-cmd="spij">Następny dzień</button><button class="btn" data-cmd="spij7">Przewiń 7 dni</button></div>`;
-      h += '<div class="zakl">' + ZAKLADKI.map(z => `<button data-cmd="zak" data-z="${esc(z)}" class="${z === zak ? 'on' : ''}">${esc(z)}</button>`).join('') + '</div>';
+      h += '<div class="zakl">' + zakladki().map(z => `<button data-cmd="zak" data-z="${esc(z)}" class="${z === zak ? 'on' : ''}">${esc(z)}</button>`).join('') + '</div>';
       for (const a of ST.akcje.filter(a => a.zak === zak)) {
         const bid = budynekAkcji(a);
         h += akcjaHTML(Object.assign({}, a), { dopisek: '📍 ' + (NAZWY[bid] || bid) }).replace('data-akcja=', `data-idz="${esc(bid)}" data-x=`);
@@ -702,7 +705,7 @@ function rzeczy(start) {
         h += `<table class="tab"><tr><td>Gotówka</td><td>${esc(ST.gotowka)}</td></tr><tr><td>Dolary</td><td>${esc(ST.dolary)}</td></tr><tr><td>Książeczka PKO</td><td>${esc(ST.pko)}</td></tr></table>`;
         const P = ST.paski;
         h += pasek('Zdrowie', P.zdrowie) + pasek('Nastrój', P.nastroj) + pasek(ST.wojsko ? 'Opinia u dowódców' : 'Opinia w zakładzie', P.reputacja) + pasek('Znajomości („układy”)', P.znajomosci) + pasek('Zaangażowanie w opozycję', P.opozycja, true) + pasek('Zainteresowanie SB', P.sb, true);
-        h += `<table class="tab"><tr><td>Zapasy jedzenia</td><td>~${Math.round(liczba(ST.jedzenie_dni))} dni${ST.jedzenie_dni < 2 ? ' ⚠' : ''}</td></tr><tr><td>Urlop</td><td>${esc(ST.urlop)} dni</td></tr>
+        h += `<table class="tab"><tr><td>Zapasy jedzenia</td><td>${ST.wikt ? 'wikt jednostki (stołówka)' : `~${Math.round(liczba(ST.jedzenie_dni))} dni${ST.jedzenie_dni < 2 ? ' ⚠' : ''}`}</td></tr><tr><td>Urlop</td><td>${esc(ST.urlop)} dni</td></tr>
           <tr><td>Dolar u cinkciarza</td><td>${esc(ST.kurs)}</td></tr><tr><td>Kurs NBP</td><td>${esc(ST.kurs_nbp)}</td></tr><tr><td>Średnia pensja w kraju</td><td>~${esc(ST.srednia)}</td></tr>
           <tr><td>Palisz</td><td>${ST.palacz ? 'tak' : 'nie'}</td></tr>${ST.partner ? `<tr><td>Partner(ka)</td><td>${esc(ST.partner)}</td></tr>` : ''}</table>`;
       } else if (zak === 'Spiżarnia') {

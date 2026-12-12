@@ -49,7 +49,7 @@ S.rola = function (st) {
 /* rozkaz wejścia do zakładu: aktywne lub oferowane zadanie z miejscem z_* (silnik pokazuje je służbie tylko z `rozkaz_zaklad`) */
 S.rozkazDoZakladu = function (st) {
   if (!st) return false;
-  if (st.wejscie_zaklad) return true;
+  if (typeof st.wejscie_zaklad === 'boolean') return st.wejscie_zaklad;   // silnik: rozkaz_zaklad_aktywny() – jedno źródło prawdy
   return (Array.isArray(st.zadania) ? st.zadania : []).some(z => z && (z.stan === 'aktywne' || z.stan === 'dostepne') && typeof z.gdzie === 'string' && z.gdzie.startsWith('z_'));
 };
 /* Reguła wejścia przez bramę (wywołuje ją gra.js w wejdz()).

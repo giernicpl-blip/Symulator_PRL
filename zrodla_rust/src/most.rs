@@ -444,6 +444,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
         "karp": g.ile("karp") > 0.0, "telefon": g.telefon, "bimber_ap": g.ile("aparatura") > 0.0, "choinka": g.ile("choinka") > 0.0,
         "stanowisko": g.stanowisko, "wojsko": g.zolnierz(), "stopien": if g.zolnierz() { g.stopien_txt() } else { "" },
         "sluzba": g.sluzba_txt(), "mo_stopien": if g.funkcjonariusz() { g.stopien_mo_txt() } else { "" }, "mo_uklady": g.mo_kar.uklady.round(), "mo_polityka": g.mo_kar.polityka.round(), "milicja": g.funkcjonariusz(), "garnizon": g.garnizon_nazwa(), "garnizon_id": g.garnizon, "wikt": g.zolnierz(), "pol": g.woj.pol, "stopien_nr": g.stopien, "deputat": g.zolnierz() && (g.malzonek || g.dzieci > 0), "malzonek": g.malzonek, "dzieci": g.dzieci,
+        "wejscie_zaklad": crate::zadania_gen::rozkaz_zaklad_aktywny(g),
         "zadania": g.zadania_json(),
         "sumienie": sumienie,
         "dziennik": dz,

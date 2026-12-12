@@ -11,7 +11,7 @@ fn main() {
     let ziarno: u64 = a[1].parse().unwrap();
     let miasto = a.get(2).cloned().unwrap_or_else(|| "Radom".into());
     let mut x = Lcg(ziarno * 31 + 7);
-    most::nowa_gra("Bot Zadaniowy", if ziarno % 2 == 0 { "M" } else { "K" }, &miasto, false, ziarno).unwrap();
+    most::nowa_gra("Bot Zadaniowy", if ziarno % 2 == 0 { "M" } else { "K" }, &miasto, false, ziarno, false).unwrap();
     let obsluz = |x: &mut Lcg, r: String| {
         let mut r: Value = serde_json::from_str(&r).unwrap();
         let mut n = 0;

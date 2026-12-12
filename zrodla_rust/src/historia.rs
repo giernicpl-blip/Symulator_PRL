@@ -147,7 +147,7 @@ impl Gra {
     }
 
     fn h_stocznia(&mut self) -> R {
-        if self.miasto == "Gdańsk" && !self.nieobecny {
+        if self.miasto == "Gdańsk" && !self.nieobecny && !self.zolnierz() {
             let i = self.wybor("Strajk w Stoczni!", "Rano na wydziałach staje praca – chodzi o zwolnioną suwnicową Annę Walentynowicz. Elektryk Lech Wałęsa przeskakuje przez płot i staje na czele strajku. Brama nr 2 zamknięta, na niej kwiaty i obraz Matki Boskiej.",
                 &sv(&["Zostaję w stoczni – strajk okupacyjny", "Wracam do domu"]))?;
             if i == 0 {
@@ -160,7 +160,7 @@ impl Gra {
     }
 
     fn h_strajk_solidarnosciowy(&mut self) -> R {
-        if self.miasto == "Gdańsk" || !self.zatrudniony { return Ok(()); }
+        if self.miasto == "Gdańsk" || !self.zatrudniony || self.zolnierz() { return Ok(()); }
         let t = format!("W Twoim zakładzie ({}) koledzy zakładają komitet strajkowy na wzór Wybrzeża. Zbierają podpisy pod poparciem dla stoczniowców.", self.zaklad);
         let i = self.pytaj("Strajk solidarnościowy", &t, &["Podpisuję i strajkuję", "Nie mieszam się"])?;
         if i == Some(0) { self.opozycja += 8.0; self.nastroj += 6.0; self.reputacja -= 3.0; self.sb += 3.0; }
@@ -170,7 +170,7 @@ impl Gra {
 
     fn h_solidarnosc(&mut self) -> R {
         self.news("NSZZ „Solidarność”", "Powstaje Niezależny Samorządny Związek Zawodowy „Solidarność”. W ciągu kilku miesięcy zapisze się do niego prawie 10 milionów ludzi.", 3.0, false)?;
-        if self.zatrudniony && !self.solidarnosc {
+        if self.zatrudniony && !self.solidarnosc && !self.zolnierz() {
             let i = self.pytaj("„Solidarność” w zakładzie", "W zakładzie powstaje komisja „Solidarności”. Zapisujesz się?", &["Zapisuję się!", "Jeszcze się zastanowię"])?;
             if i == Some(0) { self.zapisz_solidarnosc(); }
         }
@@ -183,6 +183,7 @@ impl Gra {
         let t = format!("★ Stan wojenny: {}", tekst);
         self.log(&t, "event");
         if self.nieobecny { return Ok(()); }
+        if self.zolnierz() { return self.stan_wojenny_zolnierz(tekst); }
         self.info("13 grudnia 1981 – STAN WOJENNY", tekst)?;
         let mut p = 0.0;
         if self.solidarnosc { p = 0.85f64.min(((self.opozycja - 15.0) / 50.0).max(0.0)); }
@@ -203,7 +204,7 @@ impl Gra {
     }
 
     fn h_strajk_wujek(&mut self) -> R {
-        if self.miasto != "Katowice" || !self.zatrudniony { return Ok(()); }
+        if self.miasto != "Katowice" || !self.zatrudniony || self.zolnierz() { return Ok(()); }
         let i = self.pytaj("Strajk w kopalni", "Po aresztowaniu przewodniczącego komisji zakładowej górnicy z „Wujka” ogłaszają strajk. Zostajesz w kopalni?", &["Zostaję z chłopakami", "Wracam do domu"])?;
         self.strajk_wujek = i == Some(0);
         if i == Some(0) { self.opozycja += 10.0; }

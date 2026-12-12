@@ -114,17 +114,24 @@ impl Gra {
             let cz = format!("zostało {} dni", self.urlop);
             l.a("Praca", "Weź dziś dzień urlopu", &cz, f(Gra::a_urlop),
                 &pierw(&[if rano { "" } else { "tylko rano w dzień pracy" }, if self.urlop > 0 { "" } else { "brak urlopu" }]));
-            l.a("Praca", "Nie idź dziś do pracy (nieobecność nieusprawiedliwiona)", "ryzykowne", f(Gra::a_wagary), if rano { "" } else { "tylko rano w dzień pracy" });
+            let wj = self.zolnierz();
+            l.a("Praca", if wj { "Nie stawiaj się dziś w jednostce (samowolka)" } else { "Nie idź dziś do pracy (nieobecność nieusprawiedliwiona)" }, "ryzykowne", f(Gra::a_wagary), if rano { "" } else { "tylko rano w dzień pracy" });
             let dz = |k: &str| self.akcje_dzis.iter().any(|x| x == k);
-            l.a("Praca", "Nadgodziny po szychcie", "3 h", f(Gra::a_nadgodziny),
+            l.a("Praca", if wj { "Dodatkowa służba (warta, dyżur w jednostce)" } else { "Nadgodziny po szychcie" }, "3 h", f(Gra::a_nadgodziny),
                 &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień pracy" }, if self.godzina <= 15.5 { "" } else { "tylko zaraz po zmianie" }, if dz("nadg") { "już dziś" } else { "" }]));
-            l.a("Praca", "Fucha na zakładowej maszynie", "3 h", f(Gra::a_fucha_zaklad),
+            l.a("Praca", if wj { "Fucha w warsztacie jednostki (auto oficera)" } else { "Fucha na zakładowej maszynie" }, "3 h", f(Gra::a_fucha_zaklad),
                 &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień pracy" }, if self.godzina <= 16.0 { "" } else { "za późno" }, if dz("fucha") { "już dziś" } else { "" }]));
-            l.a("Praca", "Wynieś coś z zakładu („czyje? – państwowe!”)", "ryzyko", f(Gra::a_wynies),
+            l.a("Praca", if wj { "Wynieś coś z jednostki (konserwy, paliwo)" } else { "Wynieś coś z zakładu („czyje? – państwowe!”)" }, "ryzyko", f(Gra::a_wynies),
                 &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień pracy" }, if dz("wynies") { "już dziś" } else { "" }]));
-            l.a("Praca", "Rozmowa z kierownikiem o podwyżce", "0,5 h", f(Gra::a_podwyzka),
-                &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień pracy" }, if self.cd("podwyzka") { "" } else { "za wcześnie – kierownik pamięta" }]));
-            l.a("Praca", "Rada Zakładowa – wnioski socjalne", "1 h", f(Gra::a_rada),
+            if wj {
+                let n = format!("Raport do dowódcy o awans (jesteś: {})", self.stopien_txt());
+                l.a("Praca", &n, "0,5 h", f(Gra::a_raport_awans),
+                    &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień służby" }, if self.cd("podwyzka") { "" } else { "za wcześnie – dowódca pamięta" }]));
+            } else {
+                l.a("Praca", "Rozmowa z kierownikiem o podwyżce", "0,5 h", f(Gra::a_podwyzka),
+                    &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień pracy" }, if self.cd("podwyzka") { "" } else { "za wcześnie – kierownik pamięta" }]));
+            }
+            l.a("Praca", if wj { "Kwatermistrz jednostki – kwatera, wczasy, talon" } else { "Rada Zakładowa – wnioski socjalne" }, "1 h", f(Gra::a_rada),
                 &pierw_s(&[s(if self.dzis_praca { "" } else { "tylko w dzień pracy" }), self.w_czas(1.0)]));
             if self.partia {
                 l.a("Praca", "Oddaj legitymację PZPR", "1 h", f(Gra::a_wystap), if self.dzis_praca { "" } else { "tylko w dzień pracy" });
@@ -133,11 +140,15 @@ impl Gra {
             }
             let okno_s = (D(1980, 9, 17) <= self.dzien && self.dzien < D(1981, 12, 13)) || self.dzien >= D(1989, 4, 17);
             l.a("Praca", "Zapisz się do NSZZ „Solidarność”", "1 h", Rc::new(|g: &mut Gra| { g.zapisz_solidarnosc(); Ok(()) }),
-                &pierw(&[if self.solidarnosc { "już jesteś" } else { "" }, if okno_s { "" } else { "związek nie działa legalnie" }]));
+                &pierw(&[if wj { "żołnierzom zawodowym nie wolno" } else { "" }, if self.solidarnosc { "już jesteś" } else { "" }, if okno_s { "" } else { "związek nie działa legalnie" }]));
             let podz = D(1982, 10, 8) <= self.dzien && self.dzien < D(1989, 4, 17);
             l.a("Praca", "Składka na podziemną „Solidarność”", "0,5 h", f(Gra::a_podziemie),
                 &pierw(&[if podz { "" } else { "tylko w czasach podziemia" }, if self.opozycja >= 10.0 { "" } else { "nie masz kontaktów" },
                     if !self.cd("podziemie") { "już w tym miesiącu" } else { "" }]));
+            if wj {
+                l.a("Praca", "Raport o przeniesienie do rezerwy (odejście z wojska)", "1 h", f(Gra::a_do_rezerwy),
+                    &pierw_s(&[s(if self.dzis_praca { "" } else { "tylko w dzień służby" }), self.w_czas(1.0)]));
+            }
         }
         self.akcje2(&mut l);
         self.akcje_podroze(&mut l);
@@ -433,7 +444,7 @@ impl Gra {
         let i = self.wybor("Biuro pośrednictwa pracy", "W PRL nie ma bezrobocia – urzędniczka od ręki ma kilka ofert:", &opcje)?;
         let (z, st, w) = oferty[(i.max(0) as usize).min(oferty.len() - 1)];
         self.zaklad = s(z); self.stanowisko = s(st); self.pensja_baza = bazowa * w;
-        self.gornik = false;
+        self.gornik = false; self.wojsko = false;
         self.zatrudniony = true; self.bezrobotny_od = None; self.reputacja = 50.0;
         let t = format!("Od jutra pracujesz: {}, {}.", z, st);
         self.log(&t, "dobry");
@@ -470,6 +481,17 @@ impl Gra {
         let dz = self.dzien;
         self.nieobecnosci.retain(|o| dz - o < 90);
         self.nieobecnosci.push(dz);
+        if self.zolnierz() {
+            self.reputacja -= 5.0;
+            if self.nieobecnosci.len() >= 2 {
+                self.nieobecnosci = vec![];
+                self.info("Samowolne oddalenie się", "Drugi raz w kwartale nie stawiasz się w jednostce. Żandarmeria Wojskowa przyjeżdża pod blok, dowódca kieruje sprawę do prokuratora wojskowego.")?;
+                self.wydal_z_wojska("Samowolne oddalenie się z jednostki.");
+            } else {
+                self.log("Nie stawiasz się w jednostce. Dyżurny wpisuje „samowolne oddalenie” – drugi raz i koniec z mundurem.", "zly");
+            }
+            return Ok(());
+        }
         if self.nieobecnosci.len() >= 3 {
             self.zatrudniony = false; self.bezrobotny_od = Some(self.dzien);
             self.nieobecnosci = vec![];
@@ -487,7 +509,8 @@ impl Gra {
         let k = self.pensja_teraz() / 168.0 * 3.0 * 1.5;
         self.uplyw(3.0); self.gotowka_zmien(py_round_n(k, 2));
         self.reputacja += 1.0; self.zdrowie -= 1.5; self.nastroj -= 2.0;
-        let t = format!("Trzy godziny nadliczbowe – plan trzeba wykonać. Dostajesz {}.", zl(k));
+        let t = if self.zolnierz() { format!("Trzy godziny dodatkowej służby – warta przy magazynie, potem dyżur w sztabie. Dostajesz {}.", zl(k)) }
+            else { format!("Trzy godziny nadliczbowe – plan trzeba wykonać. Dostajesz {}.", zl(k)) };
         self.log(&t, "info");
         Ok(())
     }
@@ -502,7 +525,8 @@ impl Gra {
         }
         let k = Gra::zaokr(self.los.uniform(250.0, 700.0) * self.idx_plac());
         self.gotowka_zmien(k); self.znajomosci += 1.0;
-        let t = format!("Fucha po godzinach: dorabiasz klucz, toczysz wałek, spawasz bramę sąsiadowi. {} w kieszeni.", zl(k));
+        let t = if self.zolnierz() { format!("Fucha w warsztacie jednostki: wymieniasz sprzęgło w prywatnym Fiacie majora i spawasz bramę sąsiadowi. {} w kieszeni.", zl(k)) }
+            else { format!("Fucha po godzinach: dorabiasz klucz, toczysz wałek, spawasz bramę sąsiadowi. {} w kieszeni.", zl(k)) };
         self.log(&t, "dobry");
         Ok(())
     }
@@ -512,12 +536,22 @@ impl Gra {
         let p = if self.stan_wojenny() { 0.15 } else { 0.08 };
         if self.los.random() < p {
             self.reputacja -= 25.0; self.nastroj -= 10.0;
+            if self.zolnierz() {
+                if self.los.random() < 0.5 { self.wydal_z_wojska("Wartownik zatrzymuje Cię z kanistrem paliwa. Prokurator wojskowy, sąd – kradzież mienia wojskowego."); }
+                else { self.log("Wartownik zatrzymuje Cię z kanistrem paliwa! Raport, nagana dowódcy i koniec z premią.", "zly"); }
+                return Ok(());
+            }
             if self.los.random() < 0.3 {
                 self.zatrudniony = false; self.bezrobotny_od = Some(self.dzien);
                 self.log("Portier na bramie każe otworzyć torbę… Kradzież mienia społecznego – zwolnienie dyscyplinarne!", "zly");
                 return Ok(());
             }
             self.log("Portier na bramie każe otworzyć torbę! Protokół, nagana, koniec premii.", "zly");
+            return Ok(());
+        }
+        if self.zolnierz() {
+            self.dodaj("konserwa", 2.0); self.nastroj += 1.0;
+            self.log("Dwie konserwy turystyczne z magazynu mundurowo-żywnościowego lądują w torbie. Kwatermistrz i tak „spisze na straty”.", "info");
             return Ok(());
         }
         self.dodaj("material", 1.0); self.nastroj += 1.0;
@@ -551,10 +585,12 @@ impl Gra {
         if self.mieszkanie == "rodzice" && self.cd("mieszk") { opcje.push(s("Przydział mieszkania zakładowego")); klucze.push("mieszk"); }
         if !self.dzialka && self.cd("dzialka") { opcje.push(s("Działka w Rodzinnych Ogrodach Działkowych")); klucze.push("dzialka"); }
         if self.cd("zapomoga") { opcje.push(s("Zapomoga z funduszu socjalnego")); klucze.push("zapomoga"); }
-        if opcje.is_empty() { self.log("Przewodniczący Rady Zakładowej: „W tym roku już składaliście wszystko, co się da”.", "info"); return Ok(()); }
+        let wj = self.zolnierz();
+        if opcje.is_empty() { self.log(if wj { "Kwatermistrz: „W tym roku już składaliście wszystko, co się da”." } else { "Przewodniczący Rady Zakładowej: „W tym roku już składaliście wszystko, co się da”." }, "info"); return Ok(()); }
         let n = opcje.len();
         opcje.push(s("Wychodzę"));
-        let i = self.wybor("Rada Zakładowa", "Przewodniczący Rady przegląda segregator. W jakiej sprawie?", &opcje)?;
+        let i = if wj { self.wybor("Kwatermistrz jednostki", "Kwatermistrz przegląda segregator. Kadra zawodowa ma pierwszeństwo do kwater. W jakiej sprawie?", &opcje)? }
+            else { self.wybor("Rada Zakładowa", "Przewodniczący Rady przegląda segregator. W jakiej sprawie?", &opcje)? };
         if i < 0 || i as usize >= n { return Ok(()); }
         let k = klucze[i as usize];
         self.uplyw(1.0);
@@ -584,11 +620,13 @@ impl Gra {
                 self.ustaw_cd("mieszk", 365);
                 let mut p = (self.reputacja - 70.0).max(0.0) / 100.0 + (if self.malzonek { 0.15 } else { 0.0 }) + 0.1 * 1.min(self.dzieci) as f64 + bon;
                 if !self.malzonek { p *= 0.2; }
+                if wj { p += 0.15; }
                 if self.los.random() < p {
                     let nowy = self.dzien + self.los.randint(60, 300);
                     let mt = match self.mieszk_termin { Some(x) if x != 0 => x.min(nowy), _ => nowy };
                     self.mieszk_termin = Some(mt);
-                    let t = format!("Rada przyznaje Ci mieszkanie zakładowe! Klucze około {}.", krotka_data(mt));
+                    let t = if wj { format!("Kwatermistrz przydziela Ci kwaterę wojskową! Klucze około {}.", krotka_data(mt)) }
+                        else { format!("Rada przyznaje Ci mieszkanie zakładowe! Klucze około {}.", krotka_data(mt)) };
                     self.log(&t, "dobry");
                     return Ok(());
                 }
@@ -627,6 +665,7 @@ impl Gra {
         self.reputacja += 8.0; self.znajomosci += 10.0;
         if self.opozycja > 10.0 { self.nastroj -= 6.0; }
         self.przyspiesz_mieszkanie(365);
+        if self.zolnierz() { self.reputacja += 5.0; }
         self.log("Zostajesz członkiem PZPR. Czerwona legitymacja otwiera wiele drzwi… a koledzy przy piwie milkną.", "info");
         Ok(())
     }
@@ -657,6 +696,7 @@ impl Gra {
             let b = self.ile("bibula");
             self.zabierz("bibula", b); self.sb += 10.0; self.nastroj -= 5.0;
             self.log("Rewizja SB w mieszkaniu! Przewracają wszystko do góry nogami, zabierają bibułę.", "zly");
+            if self.zolnierz() { self.wydal_z_wojska("Wojskowa Służba Wewnętrzna dowiaduje się o kontaktach z podziemiem."); }
             return Ok(());
         }
         let t = format!("Przekazujesz {} składki na podziemie. W zamian dostajesz cegiełkę podziemnego wydawnictwa.", zl(k));

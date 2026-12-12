@@ -316,10 +316,12 @@ textarea.zapis{width:100%;height:90px;font-family:monospace;font-size:11px}
     <input type="text" id="n-imie" value="Jan Kowalski" maxlength="40" autocomplete="off">
     <label class="l">Płeć</label>
     <div class="wybor-pl"><label><input type="radio" name="plec" value="M" checked> mężczyzna</label><label><input type="radio" name="plec" value="K"> kobieta</label></div>
-    <label class="l">Miasto i zakład pracy</label>
+    <label class="l">Po zasadniczej służbie wojskowej</label>
+    <div class="wybor-pl"><label><input type="radio" name="sciezka" value="cywil" checked> wracam do cywila – praca w zakładzie</label><label><input type="radio" name="sciezka" value="wojsko"> zostaję w wojsku – żołnierz zawodowy</label></div>
+    <label class="l" id="n-miasto-l">Miasto i zakład pracy</label>
     <div id="n-miasta"></div>
     <label style="display:block;margin-top:8px"><input type="checkbox" id="n-palacz" checked> Palę papierosy (jak 60% dorosłych mężczyzn w PRL)</label>
-    <p class="wstep">Styczeń 1976. Masz 24 lata, jesteś po wojsku i zaczynasz pracę. Mieszkasz z rodzicami.<br>Przed Tobą 14 lat Polski Ludowej – kolejki, kartki, Pewex, Sierpień, stan wojenny i rok 1989.</p>
+    <p class="wstep" id="n-wstep">Styczeń 1976. Masz 24 lata, jesteś po wojsku i zaczynasz pracę. Mieszkasz z rodzicami.<br>Przed Tobą 14 lat Polski Ludowej – kolejki, kartki, Pewex, Sierpień, stan wojenny i rok 1989.</p>
     <button type="submit" class="start">ZACZYNAMY!</button>
   </form>
 </div></div>

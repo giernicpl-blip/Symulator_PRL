@@ -56,7 +56,7 @@ async function silnikPadl() {
 }
 const losowe = (n) => { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const x of a) s += String.fromCharCode(x); return btoa(s); };
 const ziarno = () => { const a = crypto.getRandomValues(new Uint32Array(2)); return (a[0] & 0x1fffff) * 4294967296 + a[1]; };
-F.nowa_gra = (imie, plec, miasto, palacz, wojsko) => wywolaj('nowa_gra', [imie, plec, miasto, !!palacz, ziarno(), !!wojsko]);
+F.nowa_gra = (imie, plec, miasto, palacz, wojsko, garnizon) => wywolaj('nowa_gra', [imie, plec, miasto, !!palacz, ziarno(), !!wojsko, garnizon | 0]);
 for (const n of ['wczytaj', 'zapisz', 'start', 'odpowiedz', 'stan', 'sklep_kup', 'sklep_spod_lady', 'sklep_lista', 'sklep_wyjdz',
   'podsumowanie', 'pomoc', 'miasta', 'majatek', 'konto_utworz', 'konto_zaloguj', 'konto_wyloguj', 'konto_zmien_haslo', 'szyfruj',
   'odszyfruj', 'podpisz', 'kod', 'zadanie_porzuc']) F[n] = (...a) => wywolaj(n, a);
@@ -111,9 +111,7 @@ async function uruchom() {
 
 /* ------------------------------------------------------------------ nowa gra */
 function pokazNowa() {
-  const M = JSON.parse(F.miasta());
-  $('n-miasta').innerHTML = Object.entries(M).map(([m, d], i) =>
-    `<label class="miasto"><input type="radio" name="miasto" value="${esc(m)}" ${i === 0 ? 'checked' : ''}> <b>${esc(m)}</b> – ${esc(d.zaklad)}<small>${esc(d.stanowisko)}, ${esc(d.pensja)} • ${esc(d.opis)}</small></label>`).join('');
+  renderujMiasta();
   const zapis = ls(true), uszk = !zapis && (() => { try { return !!localStorage.getItem(kluczZapisu()); } catch (e) { return false; } })();
   $('kontynuuj').style.display = zapis ? 'block' : 'none';
   if (KONTO && $('n-imie').value === 'Jan Kowalski') $('n-imie').value = KONTO.imie;
@@ -124,9 +122,23 @@ function pokazNowa() {
 }
 const WSTEP_CYWIL = 'Styczeń 1976. Masz 24 lata, jesteś po wojsku i zaczynasz pracę. Mieszkasz z rodzicami.',
   WSTEP_WOJSKO = 'Styczeń 1976. Masz 24 lata, kończysz zasadniczą służbę i podpisujesz kontrakt: zostajesz w wojsku jako kapral zawodowy. Lepsze uposażenie, awanse i kwatera – ale rozkaz to rozkaz, a o związkach zawodowych zapomnij. Mieszkasz z rodzicami.';
+/* Cywil: miasto + zakład pracy. Wojsko: miasto + jeden z 3 garnizonów (opis jednostki, uposażenie), bez fabryk i cywilnych płac. */
+function renderujMiasta() {
+  const M = JSON.parse(F.miasta());
+  const wj = document.querySelector('input[name=sciezka]:checked').value === 'wojsko';
+  if (!wj) {
+    $('n-miasta').innerHTML = Object.entries(M).map(([m, d], i) =>
+      `<label class="miasto"><input type="radio" name="miasto" value="${esc(m)}" ${i === 0 ? 'checked' : ''}> <b>${esc(m)}</b> – ${esc(d.zaklad)}<small>${esc(d.stanowisko)}, ${esc(d.pensja)} • ${esc(d.opis)}</small></label>`).join('');
+    return;
+  }
+  $('n-miasta').innerHTML = Object.entries(M).map(([m, d], i) =>
+    `<div class="miasto-gar"><b>${esc(m)}</b><small>${esc(d.opis_wojsko || d.opis)}</small>` +
+    (d.garnizony || []).map((g, j) => `<label class="miasto"><input type="radio" name="garnizon" value="${esc(m)}|${j}" ${i === 0 && j === 0 ? 'checked' : ''}> <b>${esc(g.rodzaj)}</b><small>${esc(g.opis)} • uposażenie ×${Number(g.uposazenie).toFixed(2)}</small></label>`).join('') + '</div>').join('');
+}
 function pokazSciezke() {
   const wj = document.querySelector('input[name=sciezka]:checked').value === 'wojsko';
-  $('n-miasto-l').textContent = wj ? 'Miasto (garnizon)' : 'Miasto i zakład pracy';
+  renderujMiasta();
+  $('n-miasto-l').textContent = wj ? 'Garnizon (miasto i jednostka)' : 'Miasto i zakład pracy';
   const w = $('n-wstep'); w.firstChild.textContent = wj ? WSTEP_WOJSKO : WSTEP_CYWIL;
 }
 document.querySelectorAll('input[name=sciezka]').forEach(r => r.addEventListener('change', pokazSciezke));
@@ -134,14 +146,14 @@ $('nowa-f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const imie = $('n-imie').value.trim() || 'Jan Kowalski';
   const plec = document.querySelector('input[name=plec]:checked').value;
-  const miasto = document.querySelector('input[name=miasto]:checked').value;
   const wojsko = document.querySelector('input[name=sciezka]:checked').value === 'wojsko';
-  const opis = F.nowa_gra(imie, plec, miasto, $('n-palacz').checked, wojsko);
+  const [miasto, garnizon] = wojsko ? document.querySelector('input[name=garnizon]:checked').value.split('|') : [document.querySelector('input[name=miasto]:checked').value, 0];
+  const opis = F.nowa_gra(imie, plec, miasto, $('n-palacz').checked, wojsko, +garnizon);
   DZ = []; nieprzeczytane = 0;
   $('nowa').style.display = 'none';
   nowaWojsko = wojsko;
   wejdzDoGry();
-  await okno('Witaj w PRL!', `${opis}\n\nNajważniejsze: pilnuj zapasów jedzenia (stań w kolejce!), czytaj w gazecie plotki, „co rzucili”, oszczędzaj na mieszkanie i samochód. Urzędy działają do 15:00 – weź wtedy dzień urlopu (brama ${wojsko ? 'jednostki' : 'zakładu'}).\n\nChodzisz lewą stroną ekranu (albo W A S D), rozglądasz się, przeciągając po prawej stronie. Podejdź do drzwi i naciśnij „WEJDŹ” (lub E). ${wojsko ? 'Zaczynasz dzień w jednostce, w wartowni przy wyjściu z hali. Spać idziesz w swoim bloku – klatka B (jesteś jeszcze u rodziców).' : 'Spać idziesz w swoim bloku – klatka B.'} Wszystkie sprawy masz też pod przyciskiem „Sprawy”, a „Mapa” przewiezie Cię autobusem MZK.`, ['Do roboty!']);
+  await okno('Witaj w PRL!', `${opis}\n\nNajważniejsze: ${wojsko ? 'jednostka karmi Cię w stołówce (zakupy w kolejkach zostają dla rodziny, gdy ją założysz – wtedy dostajesz też deputat), awansuj raportami, zadbaj o układy i legitymację PZPR' : 'pilnuj zapasów jedzenia (stań w kolejce!)'}, czytaj w gazecie plotki, „co rzucili”, oszczędzaj na mieszkanie i samochód. Urzędy działają do 15:00 – weź wtedy dzień urlopu (brama ${wojsko ? 'jednostki' : 'zakładu'}).\n\nChodzisz lewą stroną ekranu (albo W A S D), rozglądasz się, przeciągając po prawej stronie. Podejdź do drzwi i naciśnij „WEJDŹ” (lub E). ${wojsko ? 'Zaczynasz dzień w jednostce, w wartowni przy wyjściu z hali. Spać idziesz w swoim bloku – klatka B (jesteś jeszcze u rodziców).' : 'Spać idziesz w swoim bloku – klatka B.'} Wszystkie sprawy masz też pod przyciskiem „Sprawy”, a „Mapa” przewiezie Cię autobusem MZK.`, ['Do roboty!']);
 });
 $('kontynuuj').addEventListener('click', () => {
   const z = ls(true); if (!z) return;

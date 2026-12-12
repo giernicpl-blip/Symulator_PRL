@@ -163,6 +163,7 @@ impl Gra {
 
     fn jedzenie(&mut self) {
         let dd = self.data();
+        self.deputat_wojsko();
         let lodowka = self.trwale_ma("lodowka") || self.mieszkanie == "rodzice";
         let mut zepsute = 0.0;
         let klucze: Vec<String> = self.ekw.keys().cloned().collect();
@@ -178,7 +179,7 @@ impl Gra {
             }
         }
         if zepsute > 0.3 { self.log("Bez lodówki w upale część jedzenia się psuje (mięso za oknem latem to zły pomysł).", "zly"); }
-        let mut pokrycie = self.zjedzone_dzis + (if self.mieszkanie == "rodzice" { 0.45 } else { 0.0 }) + (if self.malzonek { 0.35 } else { 0.0 });
+        let mut pokrycie = self.zjedzone_dzis + (if self.mieszkanie == "rodzice" { 0.45 } else { 0.0 }) + (if self.malzonek { 0.35 } else { 0.0 }) + self.wikt_jednostki();
         if self.malzonek && self.los.random() < 0.5 {
             let ile = self.los.uniform(0.5, 1.3);
             let koszt = Gra::zaokr(45.0 * ile * self.idx_cen());

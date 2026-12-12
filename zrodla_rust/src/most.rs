@@ -37,11 +37,11 @@ pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64,
         let g = Gra::nowa(&imie, plec, miasto, palacz, Los::nowy(ziarno), ui).map_err(|_| s_("pytanie przy starcie"))?;
         let mut g = g;
         g.web_sesja = None;
-        if wojsko { g.wstap_do_wojska(); g.garnizon = garnizon.clamp(0, crate::sluzba::garnizony(miasto).len() as i64 - 1); }
+        if wojsko { g.garnizon = garnizon.clamp(0, crate::sluzba::garnizony(miasto).len() as i64 - 1); g.wstap_do_wojska(); }
         g.zadania_sprawdz();
         sl.g = Some(g);
         sl.dziennik.clear();
-        Ok(if wojsko { format!("{} Służysz w garnizonie jako żołnierz zawodowy.", d().MIASTA[miasto].opis) } else { d().MIASTA[miasto].opis.clone() })
+        Ok(if wojsko { format!("{} Służysz w garnizonie jako żołnierz zawodowy.", crate::wojsko::opis_miasta_wojsko(miasto)) } else { d().MIASTA[miasto].opis.clone() })
     })
 }
 fn s_(x: &str) -> String { x.to_string() }
@@ -443,7 +443,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
         "trwale": g.trwale, "gornik": g.gornik, "partia": g.partia, "solidarnosc": g.solidarnosc,
         "karp": g.ile("karp") > 0.0, "telefon": g.telefon, "bimber_ap": g.ile("aparatura") > 0.0, "choinka": g.ile("choinka") > 0.0,
         "stanowisko": g.stanowisko, "wojsko": g.zolnierz(), "stopien": if g.zolnierz() { g.stopien_txt() } else { "" },
-        "sluzba": g.sluzba_txt(), "milicja": g.funkcjonariusz(), "garnizon": g.garnizon_nazwa(), "garnizon_id": g.garnizon, "malzonek": g.malzonek, "dzieci": g.dzieci,
+        "sluzba": g.sluzba_txt(), "milicja": g.funkcjonariusz(), "garnizon": g.garnizon_nazwa(), "garnizon_id": g.garnizon, "wikt": g.zolnierz(), "pol": g.woj.pol, "stopien_nr": g.stopien, "deputat": g.zolnierz() && (g.malzonek || g.dzieci > 0), "malzonek": g.malzonek, "dzieci": g.dzieci,
         "zadania": g.zadania_json(),
         "sumienie": sumienie,
         "dziennik": dz,
@@ -458,7 +458,7 @@ pub fn pomoc() -> String { d().POMOC_TXT.clone() }
 
 pub fn miasta() -> String {
     let mut m = serde_json::Map::new();
-    for (k, v) in &d().MIASTA { m.insert(k.clone(), json!({"garnizony": crate::sluzba::garnizony_json(k), "zaklad": v.zaklad, "stanowisko": v.stanowisko, "pensja": zl(v.pensja), "opis": v.opis})); }
+    for (k, v) in &d().MIASTA { m.insert(k.clone(), json!({"opis_wojsko": crate::wojsko::opis_miasta_wojsko(k), "garnizony": crate::sluzba::garnizony_json(k), "zaklad": v.zaklad, "stanowisko": v.stanowisko, "pensja": zl(v.pensja), "opis": v.opis})); }
     Value::Object(m).to_string()
 }
 

@@ -429,7 +429,7 @@ S.init = async function (k) {
   } catch (e) { console.error('fx init', e); }
 };
 const _um = S.ustawMiasto;
-S.ustawMiasto = function (m, z) { const r = _um(m, z); try { ulepsz(); } catch (e) { console.error(e); } return r; };
+S.ustawMiasto = function (m, z, w) { const r = _um(m, z, w); try { ulepsz(); } catch (e) { console.error(e); } return r; };
 const _stan = S.stan;
 let ileDyn = -1;
 S.stan = function (st) {

@@ -170,8 +170,8 @@ S.init = async function (k) {
   ustawJakosc();
 };
 const _um = S.ustawMiasto;
-S.ustawMiasto = function (m, z) {
-  const r = _um(m, z);
+S.ustawMiasto = function (m, z, w) {
+  const r = _um(m, z, w);
   if (S.scena && S.renderer) { try { S.scal(); } catch (e) { console.error('scalanie', e); } }
   return r;
 };

@@ -15,6 +15,7 @@ pub mod zadania;
 pub mod fuchy;
 pub mod sluzba;
 pub mod wojsko;
+pub mod poligon;
 pub mod akcje_woj;
 pub mod milicja_sluzba;
 pub mod milicja_akcje;

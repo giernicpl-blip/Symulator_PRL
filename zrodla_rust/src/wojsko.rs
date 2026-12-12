@@ -133,6 +133,8 @@ impl Gra {
         let n = self.stopien + 1;
         if n as usize >= STOPNIE.len() { return "to szczyt – wyżej nie ma stopni"; }
         if !self.partia && self.stopien >= STOPIEN_BEZ_PARTII { return "bez legitymacji PZPR dalej nie awansujesz"; }
+        if self.po_orzyszu() { return "po pobycie w jednostce karnej awansu nie będzie"; }
+        if self.poligon_wplyw_awans() == Some(true) { return "słaba ocena z poligonu – dowódca nie podpisze awansu"; }
         if n == STOPIEN_OFICER { return "na oficera tylko przez kurs oficerski"; }
         if n >= STOPIEN_OFICER && self.woj.pol < Gra::pol_wymagane(n) { return "brak rekomendacji politycznej (zampolit)"; }
         if n >= STOPIEN_PULKOWNIK && !self.woj.akademia { return "potrzebna Akademia Sztabu Generalnego"; }
@@ -171,6 +173,8 @@ impl Gra {
                 "na oficera tylko przez kurs oficerski" => s("Dowódca: „Chorążowie i podoficerowie na oficerów idą przez szkołę oficerską. Złóżcie podanie na kurs”."),
                 "brak rekomendacji politycznej (zampolit)" => s("Zampolit odkłada Twoje papiery: „Brak aktywności w pracy politycznej. Zgłoście się na szkolenie, towarzyszu”."),
                 "potrzebna Akademia Sztabu Generalnego" => s("Szef kadr: „Stopień pułkownika i wyżej – tylko po Akademii Sztabu Generalnego. Złóżcie raport o skierowanie”."),
+                "po pobycie w jednostce karnej awansu nie będzie" => s("Dowódca: „Po Orzyszu awansów nie ma. Za dwa lata, jak wszyscy zapomną”."),
+                "słaba ocena z poligonu – dowódca nie podpisze awansu" => s("Dowódca: „Z poligonu wróciliście ze słabą oceną. Najpierw poprawcie się na następnych ćwiczeniach”."),
                 "nominację generalską dostają ludzie z układami" => s("Szef kadr rozkłada ręce: „Nominacje podpisuje się na górze. Wy macie zasługi, ale brak Wam protektorów”."),
                 _ => s("Dowódca odkłada raport: „Dalej już się nie da”."),
             };
@@ -179,6 +183,7 @@ impl Gra {
         }
         let (_, bonus) = profil(self.garnizon_rodzaj());
         let mut p = (self.reputacja - 45.0) / 60.0 + (if self.partia { 0.2 } else { -0.05 }) + bonus;
+        if self.poligon_wplyw_awans() == Some(false) { p += 0.15; }
         if self.stopien + 1 >= STOPIEN_OFICER { p += (self.woj.pol - 40.0) / 250.0; }
         if self.stopien + 1 >= STOPIEN_GENERAL { p = p.min(0.3); }
         if self.los.random() < p && self.awans_wojsko() { return Ok(()); }

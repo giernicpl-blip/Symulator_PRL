@@ -126,6 +126,7 @@ pub struct Gra {
     /// Stan kariery wojskowej (polityka, deputat, kursy) – wojsko.rs.
     #[serde(default)] pub woj: crate::wojsko::WojskoStan,
     /// Gracz jest funkcjonariuszem MO (wykluczające się z `wojsko`; patrz sluzba.rs).
+    #[serde(default)] pub poz: crate::poligon::PoligonStan,
     #[serde(default)] pub milicja: bool,
     #[serde(default)] pub stopien_mo: i64,
     #[serde(default)] pub mo_kar: crate::milicja_sluzba::MoKar,
@@ -167,7 +168,7 @@ impl Gra {
             flagi: vec![], kupony: 0, kredyt: 0.0, zjedzone_dzis: 0.0, dni_bez_miesa: 0, glod_dni: 0,
             wczasy_termin: None, akcje_dzis: vec![], strajk_wujek: false, nieobecny: false, nieobecny_typ: None,
             przerwij: false, stat, koniec: None, w_podrozy: None, nocleg_rodzina: false,
-            mo_poszukiwany: 0, mo_wypil: 0, mo_notowany: 0, mo_donosy: 0, wojsko: false, garnizon: 0, woj: Default::default(), milicja: false, stopien_mo: 0, mo_kar: Default::default(), stopien: 0, zadania: IndexMap::new(), web_sesja: None,
+            mo_poszukiwany: 0, mo_wypil: 0, mo_notowany: 0, mo_donosy: 0, wojsko: false, garnizon: 0, woj: Default::default(), milicja: false, poz: Default::default(), stopien_mo: 0, mo_kar: Default::default(), stopien: 0, zadania: IndexMap::new(), web_sesja: None,
             kolega: crate::fuchy::Kolega { imie: crate::fuchy::imie_kolegi(imie), ..Default::default() },
             ui, los, dziennik_nowe: vec![],
         };

@@ -53,7 +53,7 @@ impl Gra {
     /// Zwykły pracownik zakładu (nie służba mundurowa).
     pub fn cywil_w_pracy(&self) -> bool { self.zatrudniony && !self.sluzba() }
     /// Zdjęcie munduru – bez ruszania `zatrudniony` (to robi wywołujący).
-    pub fn wyjdz_ze_sluzby(&mut self) { self.wojsko = false; self.milicja = false; }
+    pub fn wyjdz_ze_sluzby(&mut self) { self.wojsko = false; self.milicja = false; self.poz.lok.clear(); self.poz.przepustka = 0; }
 
     pub fn sluzba_txt(&self) -> &'static str {
         if self.zolnierz() { "wojsko" } else if self.funkcjonariusz() { "mo" } else { "cywil" }

@@ -69,6 +69,7 @@ impl Gra {
     pub fn mo_wymog_awansu(&self) -> String {
         let n = self.stopien_mo + 1;
         if n as usize >= STOPNIE_MO.len() { return s("masz najwyższy stopień – generał brygady"); }
+        if self.poligon_wplyw_awans() == Some(true) { return s("słaba ocena z ćwiczeń ZOMO – komendant wstrzymuje awans"); }
         let wait = 150 + 30 * n;
         if self.dzien - self.mo_kar.od < wait { return format!("za wcześnie – staż na obecnym stopniu min. {} dni", wait); }
         if n >= MO_PARTIA_OD && !self.partia { return s("od sierżanta sztabowego bez legitymacji PZPR się nie awansuje"); }
@@ -84,6 +85,7 @@ impl Gra {
     pub fn awans_mo(&mut self) -> bool {
         let n = self.stopien_mo + 1;
         if n as usize >= STOPNIE_MO.len() { return false; }
+        if self.poligon_wplyw_awans() == Some(true) { return false; }
         if n >= MO_PARTIA_OD && !self.partia { return false; }
         if n >= MO_OFICER_OD && !self.mo_kar.oficer { return false; }
         if n >= 9 && self.mo_kar.polityka < 35.0 { return false; }

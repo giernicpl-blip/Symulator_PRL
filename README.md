@@ -51,6 +51,14 @@ Przycisk **Zadania** (gwiazdka) otwiera listę misji i zleceń.
 * **Komenda MO** (przy Biurze Paszportowym, punkt `mo`): niebieski pas, kogut, Nysa MO i wnętrze (`k_*`): dyżurka, komendant, izba zatrzymań, zbrojownia, kancelaria, komitet PZPR, stołówka i wyjście. Cywil nadal załatwia tu paszport przy okienku (menu).
 * **Zasady wejścia** (`Swiat.wejscieHook`, wywoływane z `wejdz()` w `gra.js`): żołnierz wchodzi do garnizonu, a do zakładu tylko gdy ma rozkaz (aktywne albo oferowane zadanie z miejscem `z_*`, albo flaga `wejscie_zaklad` w stanie); milicjant wchodzi do komendy, a do zakładu i garnizonu nie; cywil – do zakładu, a do garnizonu go nie wpuszczą.
 
+## Poligon, plac ćwiczeń ZOMO i jednostka karna w Orzyszu (`swiat_poligon.js`)
+
+Osobne, otwarte miejsca 3D, do których świat przenosi gracza, gdy silnik ustawi `lokacja_sluzby` ("poligon", "poligon_zomo", "karna"; powrót – przed bramę garnizonu albo komendy):
+* **Poligon** (`p_*`): strzelnica z sylwetkami i wałem, obóz namiotowy (letni – większy), kuchnia polowa, namiot dowództwa, teren z okopami i lasem, brama z szlabanem.
+* **Plac ćwiczeń ZOMO** (`zc_*`): szereg z tarczami, barykada, armatka wodna, manekiny, koszary odwodów.
+* **Jednostka karna** (`o_*`): mur z wieżyczkami, blok cel, apel, kamieniołom, dowództwo.
+* **Bez przepustki** (`st.przepustka`) brama poligonu i placu ZOMO nie puszcza; areszt i gotowość (`st.zamkniecie`) blokują wyjście z garnizonu.
+
 ## Konta graczy
 
 Przy pierwszym uruchomieniu gra proponuje założenie konta (login + hasło). Można też grać jako gość.

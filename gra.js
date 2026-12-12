@@ -9,7 +9,9 @@ const F = {};
 let ST = null, zajety = false, DZ = [], nieprzeczytane = 0, czulosc = 0.0045;
 let ark = null;            // {typ, tytul, pod, render}
 let wynikiOstatnie = [];
-const ZAKLADKI = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy', 'Wyjazdy', 'Zadania'];
+const ZAKLADKI_BAZA = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy', 'Wyjazdy', 'Zadania'];
+/* zakładki „Układy” (droga do MO) i „Służba MO” pojawiają się tylko, gdy silnik ma w nich jakieś sprawy */
+const zakladki = () => { const l = ZAKLADKI_BAZA.slice(), ma = (z) => !!(ST && ST.akcje && ST.akcje.some(a => a.zak === z)); if (ma('Służba MO')) l.splice(3, 0, 'Służba MO'); if (ma('Układy')) l.splice(l.includes('Służba MO') ? 4 : 3, 0, 'Układy'); return l; };
 const KLUCZ = 'prl3d_zapis';
 const NAZWY = {};
 // skąd biblioteki: w Claude z CDN, na GitHub Pages z własnego folderu (konfig.js)
@@ -178,7 +180,7 @@ function wejdzDoGry() {
   odswiez();
   ustawWidokMiasta();
   Swiat.demo = false;
-  if (ST.w_podrozy) Swiat.teleport('pks', true); else if (nowaWojsko && ST.wojsko) Swiat.teleport('z_brama', true); else Swiat.teleport('m_wersalka');
+  if (ST.w_podrozy) Swiat.teleport('pks', true); else if (nowaWojsko && Swiat.miejsceStartu && Swiat.miejsceStartu(ST)) Swiat.teleport(Swiat.miejsceStartu(ST), true); else Swiat.teleport('m_wersalka');
   nowaWojsko = false;
   Swiat.stan(ST);
   $('hud').style.display = 'block';
@@ -249,9 +251,9 @@ function hud() {
   $('m-nas').style.width = Math.max(0, Math.min(100, ST.paski.nastroj)) + '%';
   $('m-nas').style.background = ST.paski.nastroj < 30 ? 'var(--czer)' : 'var(--nieb)';
   const j = Math.max(0, Math.min(1, ST.jedzenie_dni / 7));
-  $('m-jedz').style.width = (j * 100) + '%'; $('m-jedz').style.background = ST.jedzenie_dni < 2 ? 'var(--czer)' : 'var(--zolty)';
+  $('m-jedz').style.width = (ST.wikt ? 100 : j * 100) + '%'; $('m-jedz').style.background = !ST.wikt && ST.jedzenie_dni < 2 ? 'var(--czer)' : 'var(--zolty)';
   $('h-kasa').innerHTML = `<b>${esc(ST.gotowka)}</b><br>${esc(ST.dolary)} • PKO ${esc(ST.pko)}` +
-    (ST.jedzenie_dni < 2 ? '<br><span class="zle">⚠ pusta spiżarnia!</span>' : `<br><span style="color:var(--szary)">jedzenie ~${Math.round(liczba(ST.jedzenie_dni))} dni</span>`);
+    (ST.wikt ? '<br><span style="color:var(--szary)">wikt jednostki</span>' : ST.jedzenie_dni < 2 ? '<br><span class="zle">⚠ pusta spiżarnia!</span>' : `<br><span style="color:var(--szary)">jedzenie ~${Math.round(liczba(ST.jedzenie_dni))} dni</span>`);
   const t = `<b>TRYBUNA LUDU</b>„${esc(ST.gazeta)}”  •  ${esc(ST.haslo)}  •  dolar u cinkciarza: ${esc(ST.kurs)}  •  kurs NBP: ${esc(ST.kurs_nbp)}`;
   if (t !== tickerTxt) { tickerTxt = t; const s = $('ticker-t'); s.innerHTML = t; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
   hudZadania();
@@ -331,6 +333,10 @@ $('zaslona').onclick = zamknijArkusz;
 /* ------------------------------------------------------------------ budynki i akcje */
 function budynekAkcji(a) {
   if (a.gdzie) return a.gdzie;
+  const id = budynekAkcji0(a);
+  return Swiat.miejsceRoli ? Swiat.miejsceRoli(id, ST) : id;      // te same sprawy w garnizonie / komendzie, gdy gracz jest w służbie
+}
+function budynekAkcji0(a) {
   const n = a.nazwa, z = a.zak;
   const R = (re, id) => re.test(n) ? id : null;
   if (z === 'Zakupy') return R(/spożywczy/, 'spozywczy') || R(/mięsny/, 'miesny') || R(/rybny/, 'rybny') || R(/monopolowy/, 'monopolowy') ||
@@ -339,6 +345,7 @@ function budynekAkcji(a) {
   if (z === 'Urzędy') return R(/Paszport/, 'mo') || R(/pośrednictwa/, 'urzad') || R(/Giełda/, 'gielda') || R(/Lotk|Totalizator/, 'kiosk') ||
     R(/^PKO/, 'pko') || R(/Pewex/, 'pewex') || R(/Polmozbyt/, 'polmozbyt') || R(/Przychodnia|lekarz/, 'przychodnia') ||
     R(/Spółdzielnia|Wkład dewizowy|mieszkani/, 'spoldzielnia') || R(/Telekomunikacji|telefon/, 'poczta') || 'urzad';
+  if (z === 'Układy') return 'mo';
   if (z === 'Praca') return R(/urlop|Nie idź|bez pracy/, 'z_kadry') || R(/Nadgodziny|Fucha|kolegą|kolegę|Dodatkowa służba/, 'z_stanowisko') || R(/Wynieś/, 'z_magazyn') ||
     R(/kierownikiem|dowódcy/, 'z_kierownik') || R(/Rada Zakładowa|Kwatermistrz/, 'z_rada') || R(/PZPR/, 'z_pop') || R(/Solidarn/, 'z_swietlica') || 'z_kadry';
   if (z === 'Dom') return R(/działce/, 'dzialki') || R(/Flaszka z kolegami/, 'garaze') || R(/tysiąca/, 'lawka') || R(/wersalce/, 'm_wersalka') ||
@@ -368,6 +375,7 @@ function otworzBudynek(p, wyrozniona) {
       let h = '';
       if (wynikiOstatnie.length) h += `<div class="wynik">${wynikiOstatnie.map(w => `<p class="wpis ${esc(w[2])}">${esc(w[1])}</p>`).join('')}</div>`;
       if (OPISY[p.id]) h += `<p class="klimat"><i>${esc(OPISY[p.id]())}</i></p>`;
+      else if (Swiat.opisMiejsca && Swiat.opisMiejsca(p.id, ST)) h += `<p class="klimat"><i>${esc(Swiat.opisMiejsca(p.id, ST))}</i></p>`;
       if (p.id === 'm_wersalka' || (p.id === 'blok' && ST.w_podrozy)) {
         h += `<button class="akcja glowna" data-cmd="spij"><span class="n">Idź spać – następny dzień</span><span class="c">${esc(ST.w_podrozy ? 'hotel / kuzyn' : ST.mieszkanie === 'wlasne' ? 'własne M-3' : 'wersalka u rodziców')}</span></button>`;
         h += `<button class="akcja" data-cmd="spij7"><span class="n">Przewiń 7 dni</span><span class="c">tydzień z życia</span></button>`;
@@ -381,8 +389,8 @@ function otworzBudynek(p, wyrozniona) {
       for (const a of reszta) h += akcjaHTML(a, { wazna: wyrozniona && a.nazwa === wyrozniona });
       if (p.id === 'm_kuchnia') h += `<button class="akcja" data-cmd="lodowka"><span class="n">Zajrzyj do lodówki i spiżarni</span><span class="c">zapasy</span></button>`;
       if (p.id === 'm_drzwi') h += `<button class="akcja glowna" data-cmd="wyjdz_dom"><span class="n">Wyjdź na klatkę i na osiedle</span><span class="c">klucze, siatka, kartki</span></button>`;
-      if (p.id === 'z_brama') h += `<button class="akcja glowna" data-cmd="wyjdz_zaklad"><span class="n">${ST.wojsko ? 'Pokaż przepustkę i wyjdź z jednostki' : 'Odbij kartę i wyjdź z zakładu'}</span><span class="c">${ST.wojsko ? 'wartownia' : 'brama'}</span></button>`;
-      if (!akcje.length && !/^(blok|m_|z_brama|z_stanowisko)/.test(p.id)) h += '<p><i>Zamknięte na cztery spusty. „Nieczynne z przyczyn technicznych”.</i></p>';
+      if (/^[zgk]_brama$/.test(p.id)) h += `<button class="akcja glowna" data-cmd="wyjdz_zaklad"><span class="n">${p.id === 'g_brama' ? 'Pokaż przepustkę i wyjdź z jednostki' : p.id === 'k_brama' ? 'Wyjdź z komendy na miasto' : 'Odbij kartę i wyjdź z zakładu'}</span><span class="c">${p.id === 'g_brama' ? 'wartownia' : p.id === 'k_brama' ? 'dyżurka przy wejściu' : 'brama'}</span></button>`;
+      if (!akcje.length && !/^(blok|m_|[zgk]_brama|[zgk]_stanowisko|g_plac|g_koszary|k_izba)/.test(p.id)) h += '<p><i>Zamknięte na cztery spusty. „Nieczynne z przyczyn technicznych”.</i></p>';
       if (!akcje.length && p.id === 'z_stanowisko') h += '<p><i>Po szychcie nic tu po Tobie – chyba że nadgodziny albo fucha (gdy pracujesz).</i></p>';
       return h;
     },
@@ -410,7 +418,11 @@ $('ark-tresc').addEventListener('click', async (e) => {
   else if (c === 'spij7') { zamknijArkusz(); nastepny(7); }
   else if (c === 'lodowka') { zamknijArkusz(); rzeczy('Spiżarnia'); }
   else if (c === 'wyjdz_dom') { zamknijArkusz(); Swiat.teleport('blok', true); toast('Schodzisz po schodach – winda znowu nieczynna.', 'info'); }
-  else if (c === 'wyjdz_zaklad') { zamknijArkusz(); Swiat.teleport('zaklad', true); toast(ST.wojsko ? 'Wartownik sprawdza przepustkę i salutuje niedbale.' : 'Portier zagląda do torby: „Nic nie wynosimy?”.', 'info'); }
+  else if (c === 'wyjdz_zaklad') {
+    const skad = ark && ark.budynek ? ark.budynek.id : 'z_brama';
+    zamknijArkusz(); Swiat.teleport((Swiat.wyjscieZ && Swiat.wyjscieZ(skad)) || 'zaklad', true);
+    toast(skad === 'g_brama' ? 'Wartownik sprawdza przepustkę i salutuje niedbale.' : skad === 'k_brama' ? 'Dyżurny kiwa głową zza szyby: „Do jutra”.' : 'Portier zagląda do torby: „Nic nie wynosimy?”.', 'info');
+  }
   else if (ark && ark.cmd) ark.cmd(c, b);
 });
 
@@ -556,7 +568,7 @@ function sprawy() {
     typ: 'sprawy', tytul: 'Sprawy do załatwienia', pod: () => `${ST.godz} • dotknij sprawy, a pojedziesz na miejsce`,
     render: () => {
       let h = `<div class="rzad-btn" style="margin:0 0 10px"><button class="btn czer" data-cmd="spij">Następny dzień</button><button class="btn" data-cmd="spij7">Przewiń 7 dni</button></div>`;
-      h += '<div class="zakl">' + ZAKLADKI.map(z => `<button data-cmd="zak" data-z="${esc(z)}" class="${z === zak ? 'on' : ''}">${esc(z)}</button>`).join('') + '</div>';
+      h += '<div class="zakl">' + zakladki().map(z => `<button data-cmd="zak" data-z="${esc(z)}" class="${z === zak ? 'on' : ''}">${esc(z)}</button>`).join('') + '</div>';
       for (const a of ST.akcje.filter(a => a.zak === zak)) {
         const bid = budynekAkcji(a);
         h += akcjaHTML(Object.assign({}, a), { dopisek: '📍 ' + (NAZWY[bid] || bid) }).replace('data-akcja=', `data-idz="${esc(bid)}" data-x=`);
@@ -693,7 +705,7 @@ function rzeczy(start) {
         h += `<table class="tab"><tr><td>Gotówka</td><td>${esc(ST.gotowka)}</td></tr><tr><td>Dolary</td><td>${esc(ST.dolary)}</td></tr><tr><td>Książeczka PKO</td><td>${esc(ST.pko)}</td></tr></table>`;
         const P = ST.paski;
         h += pasek('Zdrowie', P.zdrowie) + pasek('Nastrój', P.nastroj) + pasek(ST.wojsko ? 'Opinia u dowódców' : 'Opinia w zakładzie', P.reputacja) + pasek('Znajomości („układy”)', P.znajomosci) + pasek('Zaangażowanie w opozycję', P.opozycja, true) + pasek('Zainteresowanie SB', P.sb, true);
-        h += `<table class="tab"><tr><td>Zapasy jedzenia</td><td>~${Math.round(liczba(ST.jedzenie_dni))} dni${ST.jedzenie_dni < 2 ? ' ⚠' : ''}</td></tr><tr><td>Urlop</td><td>${esc(ST.urlop)} dni</td></tr>
+        h += `<table class="tab"><tr><td>Zapasy jedzenia</td><td>${ST.wikt ? 'wikt jednostki (stołówka)' : `~${Math.round(liczba(ST.jedzenie_dni))} dni${ST.jedzenie_dni < 2 ? ' ⚠' : ''}`}</td></tr><tr><td>Urlop</td><td>${esc(ST.urlop)} dni</td></tr>
           <tr><td>Dolar u cinkciarza</td><td>${esc(ST.kurs)}</td></tr><tr><td>Kurs NBP</td><td>${esc(ST.kurs_nbp)}</td></tr><tr><td>Średnia pensja w kraju</td><td>~${esc(ST.srednia)}</td></tr>
           <tr><td>Palisz</td><td>${ST.palacz ? 'tak' : 'nie'}</td></tr>${ST.partner ? `<tr><td>Partner(ka)</td><td>${esc(ST.partner)}</td></tr>` : ''}</table>`;
       } else if (zak === 'Spiżarnia') {
@@ -1543,6 +1555,12 @@ function wejdz() {
   wynikiOstatnie = [];
   const p = blisko;
   if (p.id === 'patrol') { milicja('rozmowa'); return; }
+  const regula = Swiat.wejscieHook ? Swiat.wejscieHook(p, ST) : null;      // swiat_garnizon.js: garnizon, komenda MO, zakład tylko z rozkazu
+  if (regula) {
+    if (regula.okno) okno(regula.okno[0], regula.okno[1], ['OK']);
+    else if (regula.teleport) { Swiat.teleport(regula.teleport, true); if (regula.toast) toast(regula.toast, 'info'); }
+    return;
+  }
   if (p.wejscie === 'mieszkanie' && !ST.w_podrozy) {
     Swiat.teleport('m_drzwi', true);
     toast(ST.mieszkanie === 'wlasne' ? 'Przekręcasz klucz w drzwiach własnego M-3.' : 'Wchodzisz do mieszkania rodziców. Z kuchni pachnie kapustą.', 'info');

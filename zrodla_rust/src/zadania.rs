@@ -187,7 +187,7 @@ fn definicje_reczne() -> Vec<Zad> {
         Zad {
             id: "m_start", glowna: true, tytul: "Nowy w zakładzie", kto: "Kierownik wydziału", gdzie: "z_kierownik",
             wstep: fw(|g| format!("Kierownik wita Cię w zakładzie {}: „Najpierw pokaż, że umiesz robić, potem pogadamy o premii”.", g.zaklad)),
-            po: "", dostepne: fd(|_| true), termin: ft(bez_terminu), co_ile: 0,
+            po: "", dostepne: fd(|g| !g.sluzba()), termin: ft(bez_terminu), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Przepracuj 5 dniówek w zakładzie (zmiana 6:00–14:00)"), "z_stanowisko", |_, z| z.licz >= 5)
                     .l("dniowka").p(|_, z| Some((i(z.licz), 5.0))),
@@ -199,6 +199,41 @@ fn definicje_reczne() -> Vec<Zad> {
                 }),
             ],
             nagroda_txt: fs(|g, _| format!("premia {} i +5 reputacji", zl(kw_p(g, 400.0)))),
+            nagroda: fnag(|g, _| { let k = kw_p(g, 400.0); g.gotowka_zmien(k); g.reputacja += 5.0; }),
+        },
+        // To samo „pierwsze dni w pracy” dla żołnierza i funkcjonariusza – liczy się jak m_start (patrz `zrobione`).
+        Zad {
+            id: "g_start", glowna: true, tytul: "Nowy w jednostce", kto: "Dowódca jednostki", gdzie: "g_dowodca",
+            wstep: fw(|g| format!("Dowódca przyjmuje Cię w jednostce: „{}, {} – najpierw pokażcie, że znacie regulamin, potem pogadamy o awansie i kwaterze”.", g.stopien_txt(), g.imie.split_whitespace().next().unwrap_or(&g.imie))),
+            po: "", dostepne: fd(|g| g.zolnierz()), termin: ft(bez_terminu), co_ile: 0,
+            etapy: vec![
+                auto(|_, _| s("Odbądź 5 dni służby (zajęcia, wartownia, park sprzętu)"), "g_stanowisko", |_, z| z.licz >= 5)
+                    .l("dniowka").p(|_, z| Some((i(z.licz), 5.0))),
+                oddaj(|_, _| s("Zgłoś się do dowódcy po ocenę"), "g_dowodca", "Zgłoś się do dowódcy", |g, _| w_sluzbie(g), |g, _| {
+                    let t = format!("„No, {}, dowódca kompanii mówi, że służba Wam idzie. Macie tu dodatek – i pamiętajcie: w wojsku liczy się dobra opinia u przełożonych i w komórce politycznej.”\n\nDowódca wyciąga z sejfu kopertę i paczkę „Sportów”.", g.stopien_txt());
+                    g.info("Rozmowa z dowódcą", &t)?;
+                    g.uplyw(0.5);
+                    Ok(())
+                }),
+            ],
+            nagroda_txt: fs(|g, _| format!("dodatek {} i +5 reputacji", zl(kw_p(g, 400.0)))),
+            nagroda: fnag(|g, _| { let k = kw_p(g, 400.0); g.gotowka_zmien(k); g.reputacja += 5.0; }),
+        },
+        Zad {
+            id: "k_start", glowna: true, tytul: "Nowy w komendzie", kto: "Naczelnik komendy", gdzie: "k_naczelnik",
+            wstep: fw(|g| format!("Naczelnik wita Cię w komendzie: „{}, najpierw pokaż, że znasz teren i ludzi, potem pogadamy o awansie i mieszkaniu służbowym”.", g.imie.split_whitespace().next().unwrap_or(&g.imie))),
+            po: "", dostepne: fd(|g| g.funkcjonariusz()), termin: ft(bez_terminu), co_ile: 0,
+            etapy: vec![
+                auto(|_, _| s("Odbądź 5 dni służby (dyżurka, patrol, dokumenty)"), "k_dyzurka", |_, z| z.licz >= 5)
+                    .l("dniowka").p(|_, z| Some((i(z.licz), 5.0))),
+                oddaj(|_, _| s("Zgłoś się do naczelnika po ocenę"), "k_naczelnik", "Zgłoś się do naczelnika", |g, _| w_sluzbie(g), |g, _| {
+                    let t = "„No, towarzyszu, ludzie mówią, że się nie oszczędzacie. Macie tu dodatek – i pamiętajcie: w komendzie liczy się lojalność i dobre stosunki z oficerem politycznym.”\n\nNaczelnik wyciąga z szuflady kopertę i paczkę „Carmenów”.";
+                    g.info("Rozmowa z naczelnikiem", t)?;
+                    g.uplyw(0.5);
+                    Ok(())
+                }),
+            ],
+            nagroda_txt: fs(|g, _| format!("dodatek {} i +5 reputacji", zl(kw_p(g, 400.0)))),
             nagroda: fnag(|g, _| { let k = kw_p(g, 400.0); g.gotowka_zmien(k); g.reputacja += 5.0; }),
         },
         Zad {
@@ -256,7 +291,7 @@ fn definicje_reczne() -> Vec<Zad> {
         Zad {
             id: "h_sierpien", glowna: true, tytul: "Sierpień ’80", kto: "Koledzy z wydziału", gdzie: "z_swietlica",
             wstep: fw(|_| s("Strajkuje Stocznia Gdańska, w zakładach w całym kraju stają maszyny. Na Twojej świetlicy zbierają się ludzie…")),
-            po: "", dostepne: fd(|g| g.dzien >= data_d(1980, 8, 14) && g.dzien <= data_d(1981, 12, 12) && g.zatrudniony),
+            po: "", dostepne: fd(|g| g.dzien >= data_d(1980, 8, 14) && g.dzien <= data_d(1981, 12, 12) && g.cywil_w_pracy()),
             termin: ft(|_, _| data_d(1981, 12, 12)), co_ile: 0,
             etapy: vec![
                 oddaj(|_, _| s("Idź na zebranie na świetlicy zakładowej"), "z_swietlica", "Idź na zebranie na świetlicy", |g, _| w_pracy(g), |g, z| {
@@ -363,7 +398,7 @@ fn definicje_reczne() -> Vec<Zad> {
         Zad {
             id: "s_kawa", glowna: false, tytul: "Kawa dla kierownika", kto: "Pani Bożenka, sekretarka", gdzie: "z_kierownik",
             wstep: fw(|g| format!("„Szef od miesiąca pije Inkę i jest nie do wytrzymania. Jakby {} zdobył{} prawdziwą kawę…” – mruga pani Bożenka.", g.p("pan", "pani"), g.p("", "a"))),
-            po: "", dostepne: fd(|g| od_startu(g, 40) && g.zatrudniony), termin: ft(|_, z| z.przyjete + 14), co_ile: 180,
+            po: "", dostepne: fd(|g| od_startu(g, 40) && g.cywil_w_pracy()), termin: ft(|_, z| z.przyjete + 14), co_ile: 180,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś kierownikowi paczkę prawdziwej kawy"), "z_kierownik", "Postaw kierownikowi kawę",
                     |g, _| { let w = w_pracy(g); if !w.is_empty() { w } else if g.ile("kawa") >= 1.0 || g.ile("p_kawa") >= 1.0 { s("") } else { s("potrzeba kawy naturalnej (albo Jacobsa z Peweksu)") } },
@@ -523,7 +558,7 @@ fn definicje_reczne() -> Vec<Zad> {
         Zad {
             id: "s_czyn", glowna: false, tytul: "Czyn społeczny", kto: "Sekretarz POP", gdzie: "z_pop",
             wstep: fw(|_| s("Sekretarz POP wiesza na tablicy plakat: „Zakład pracy wzorowej!”. „Plan trzeba dowieźć, towarzyszu. Trzy razy zostańcie po szychcie – pójdzie w sprawozdaniu do KW.”")),
-            po: "", dostepne: fd(|g| od_startu(g, 30) && g.zatrudniony), termin: ft(|_, z| z.przyjete + 21), co_ile: 200,
+            po: "", dostepne: fd(|g| od_startu(g, 30) && g.cywil_w_pracy()), termin: ft(|_, z| z.przyjete + 21), co_ile: 200,
             etapy: vec![
                 auto(|_, _| s("Zostań 3 razy na nadgodzinach po szychcie"), "z_stanowisko", |_, z| z.licz >= 3)
                     .l("Nadgodziny").p(|_, z| Some((i(z.licz), 3.0))),
@@ -538,7 +573,7 @@ fn definicje_reczne() -> Vec<Zad> {
         Zad {
             id: "s_walkman", glowna: false, tytul: "Walkman dla syna dyrektora", kto: "Dyrektor zakładu", gdzie: "z_kierownik",
             wstep: fw(|_| s("Dyrektor zagląda do pokoju kierownika i mówi jakby od niechcenia: „Syn ma osiemnastkę, marzy o walkmanie. Gdyby ktoś pomógł… zapamiętam to przy regulacji płac.”")),
-            po: "", dostepne: fd(|g| g.towar_w_epoce("p_walkman") && g.zatrudniony && g.reputacja >= 40.0), termin: ft(|_, z| z.przyjete + 45), co_ile: 0,
+            po: "", dostepne: fd(|g| g.towar_w_epoce("p_walkman") && g.cywil_w_pracy() && g.reputacja >= 40.0), termin: ft(|_, z| z.przyjete + 45), co_ile: 0,
             etapy: vec![
                 oddaj(|_, _| s("Kup walkmana Sony w Peweksie i podaruj dyrektorowi"), "z_kierownik", "Podaruj dyrektorowi walkmana",
                     |g, _| { let w = w_pracy(g); if !w.is_empty() { w } else if g.trwale_ma("p_walkman") { s("") } else { s("potrzebny walkman Sony (Pewex)") } },
@@ -552,7 +587,7 @@ fn definicje_reczne() -> Vec<Zad> {
         Zad {
             id: "s_farba", glowna: false, tytul: "Farba dla taty", kto: "Tata", gdzie: "m_drzwi",
             wstep: fw(|_| s("„Piwnica się sypie, a farby w sklepie nie ma od pół roku. U was w zakładzie farby pełno, co?” – tata puszcza oko.")),
-            po: "", dostepne: fd(|g| od_startu(g, 35) && g.zatrudniony && rodzice(g)), termin: ft(|_, z| z.przyjete + 21), co_ile: 240,
+            po: "", dostepne: fd(|g| od_startu(g, 35) && g.cywil_w_pracy() && rodzice(g)), termin: ft(|_, z| z.przyjete + 21), co_ile: 240,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś tacie 2 × materiał „wyniesiony” z zakładu"), "m_drzwi", "Daj tacie materiał z zakładu",
                     |g, _| brak(g, "material", 2.0, "2 × materiał z zakładu („Wynieś coś z zakładu”)"), |g, _| {
@@ -618,7 +653,11 @@ fn definicje_reczne() -> Vec<Zad> {
 
 // ------------------------------------------------------------------ silnik zadań
 impl Gra {
-    pub fn zrobione(&self, id: &str) -> bool { self.zadania.get(id).map(|z| z.stan == "zrobione" || z.razy > 0).unwrap_or(false) }
+    pub fn zrobione(&self, id: &str) -> bool {
+        let ok = |i: &str| self.zadania.get(i).map(|z| z.stan == "zrobione" || z.razy > 0).unwrap_or(false);
+        // pierwsze dni w pracy żołnierza i milicjanta zastępują „Nowy w zakładzie”
+        ok(id) || (id == "m_start" && (ok("g_start") || ok("k_start")))
+    }
 
     fn zad_ustaw(&mut self, id: &str, st: StanZad) {
         if let Some(e) = self.zadania.get_mut(id) { *e = st; } else { self.zadania.insert(id.to_string(), st); }

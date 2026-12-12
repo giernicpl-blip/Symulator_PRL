@@ -116,7 +116,7 @@ K: Setki ludzi spacerują w milczeniu. Telewizory gadają do pustych pokojów.
 N: n+3 sb+1
 
 # p217 | Pani Krysia z ławki | lawka | Godzina milicyjna | 1982 | 1-6 | 7 | 30
-W: „Wnuczka wraca z dworca po godzinie milicyjnej. Wyjdziesz po nią, jak masz przepustkę z zakładu?”
+W: „Wnuczka wraca z dworca po godzinie milicyjnej. Wyjdziesz po nią, jak masz przepustkę {@z zakładu/z jednostki/z komendy}?”
 D: czas 1
 A: Odprowadź wnuczkę pani Krysi
 K: Patrol ZOMO sprawdza Twoją przepustkę długo i podejrzliwie. Wnuczka dociera do domu.

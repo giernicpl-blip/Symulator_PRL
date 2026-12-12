@@ -138,6 +138,7 @@ impl Gra {
     }
 
     pub fn koniec_dnia(&mut self) -> R {
+        if !self.zatrudniony && (self.wojsko || self.milicja) { self.wyjdz_ze_sluzby(); }   // stara flaga po zwolnieniu (bez wydalenia ze służby)
         if self.nieobecny {
             let zm = match self.nieobecny_typ.as_deref() {
                 Some("internowanie") => (-0.6, -0.25), Some("wiezienie") => (-0.8, -0.3), Some("wczasy") => (2.0, 1.0),
@@ -356,7 +357,7 @@ impl Gra {
         let premia = baza * (self.reputacja - 50.0).max(0.0) / 200.0 * wsp;
         let mut linie: Vec<String> = vec![];
         let mut netto = pensja + premia;
-        if pensja > 0.0 { linie.push(format!("{} {}", if self.zolnierz() { "uposażenie" } else { "pensja" }, zl(pensja))); }
+        if pensja > 0.0 { linie.push(format!("{} {}", if self.sluzba() { "uposażenie" } else { "pensja" }, zl(pensja))); }
         if premia > 1.0 { linie.push(format!("premia {}", zl(premia))); }
         if self.data().m == 2 && pensja > 0.0 { let t13 = baza * 0.9; netto += t13; linie.push(format!("„trzynastka” {}", zl(t13))); }
         if self.gornik && self.data().m == 1 && pensja > 0.0 { linie.push(s("deputat węglowy (na zimę)")); }

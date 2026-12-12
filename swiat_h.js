@@ -299,7 +299,7 @@ function zrobMaske() {
 function wolne(x, z, marg) {
   const { N, Z, dane } = MASKA; if (!dane) return false;
   if (Math.abs(x) > Z - 1 || Math.abs(z) > Z - 1) return true;
-  if (x > -76 && x < 32 && z < -68) return false;          // teren zakładu – w każdym mieście inny
+  if (x > -76 && x < 42 && z < -68) return false;          // teren zakładu i dojazd do garnizonu (swiat_garnizon.js)
   if ((Math.abs(x) > 124 || Math.abs(z) > 124) && (Math.abs(x) < 10 || Math.abs(z) < 10)) return false;   // drogi wylotowe
   if (Math.abs(x) > 140 || Math.abs(z) > 140) return false;  // dalej są pola
   const k = N / (2 * Z), m = Math.ceil((marg || 0) * k);

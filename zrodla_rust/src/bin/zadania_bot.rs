@@ -11,7 +11,9 @@ fn main() {
     let ziarno: u64 = a[1].parse().unwrap();
     let miasto = a.get(2).cloned().unwrap_or_else(|| "Radom".into());
     let mut x = Lcg(ziarno * 31 + 7);
-    most::nowa_gra("Bot Zadaniowy", if ziarno % 2 == 0 { "M" } else { "K" }, &miasto, false, ziarno, false, 0).unwrap();
+    // BOT_WOJSKO=1 – gra żołnierzem zawodowym (garnizon 0) zamiast cywilem
+    let wojsko = std::env::var("BOT_WOJSKO").is_ok();
+    most::nowa_gra("Bot Zadaniowy", if ziarno % 2 == 0 { "M" } else { "K" }, &miasto, false, ziarno, wojsko, 0).unwrap();
     let obsluz = |x: &mut Lcg, r: String| {
         let mut r: Value = serde_json::from_str(&r).unwrap();
         let mut n = 0;
@@ -59,7 +61,7 @@ fn main() {
         }
         if dzis != ostatni_dzien { ostatni_dzien = dzis; akcje_dzis = 0; } else { akcje_dzis += 1; }
         let akcje = st["akcje"].as_array().unwrap();
-        let ok: Vec<&Value> = akcje.iter().filter(|a| a["ok"] == true && !["Nie idź", "Saksy", "Wynieś", "Flaszka", "Kolportaż", "Pociąg", "Nocny", "Wyjazd", "Wycieczka", "Piesza", "Sprzedaj", "Cinkciarz"].iter().any(|p| a["nazwa"].as_str().unwrap().starts_with(p))).collect();
+        let ok: Vec<&Value> = akcje.iter().filter(|a| a["ok"] == true && !["Nie idź", "Saksy", "Wynieś", "Flaszka", "Kolportaż", "Pociąg", "Nocny", "Wyjazd", "Wycieczka", "Piesza", "Sprzedaj", "Cinkciarz", "Raport o przeniesienie", "Nie stawiaj się"].iter().any(|p| a["nazwa"].as_str().unwrap().starts_with(p))).collect();
         let zad: Vec<&&Value> = ok.iter().filter(|a| a["zak"] == "Zadania").collect();
         let powrot: Vec<&&Value> = ok.iter().filter(|a| a["nazwa"].as_str().unwrap().starts_with("Powrót")).collect();
         let glod = st["jedzenie_dni"].as_f64().unwrap() < 6.0;

@@ -23,7 +23,7 @@ impl Gra {
                 l.a("Praca", "Skierowanie do Akademii Sztabu Generalnego (6 miesięcy)", "6 mies.", f(Gra::a_akademia),
                     &pierw_s(&[s(sluz), s(if self.woj.pol >= 40.0 { "" } else { "wymagana rekomendacja polityczna" }), s(if self.cd("akademia") { "" } else { "komisja już Cię rozpatrzyła" })]));
             }
-        } else if !self.zatrudniony && !self.wojsko {
+        } else if !self.zatrudniony && !self.zolnierz() {
             l.a("Urzędy", "Wojskowa Komenda Uzupełnień – kontrakt zawodowy", "2 h", f(Gra::a_wku),
                 &pierw_s(&[s(if self.woj.wydalony { "wydalonych ze służby WKU nie przyjmuje" } else { "" }), s(if self.cd("wku") { "" } else { "komisja już Cię oglądała" }), self.w_urzad(8, 15, false)]));
         }

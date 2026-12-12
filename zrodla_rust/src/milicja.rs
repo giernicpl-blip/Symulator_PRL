@@ -266,7 +266,7 @@ impl Gra {
     }
 
     pub fn mo_legitymowanie(&mut self, skad: &str) -> R {
-        if self.nieobecny { return Ok(()); }
+        if self.nieobecny || self.funkcjonariusz() { return Ok(()); }
         let pij = self.mo_pijany();
         let godz = self.mo_godz_milicyjna();
         let obyw = self.p("Obywatelu", "Obywatelko");
@@ -361,6 +361,7 @@ impl Gra {
     }
 
     pub fn mo_rozmowa(&mut self) -> R {
+        if self.funkcjonariusz() { return Ok(()); }
         if self.mo_pijany() || self.mo_godz_milicyjna() { return self.mo_legitymowanie("patrol"); }
         let i = self.wybor("Rozmowa z milicjantem", "Dwóch milicjantów stoi przy krawężniku. Sierżant wsadził kciuki za pas, kapral żuje zapałkę. „Słucham, obywatelu?”",
             &sv(&["Pytam o drogę", "Pytam, co słychać na mieście", "Opowiadam dowcip o milicjantach", "Zgłaszam, że sąsiad pędzi bimber (donos)", "Pytam, czy przyjmują do milicji", "Nic, tylko mówię „dzień dobry”"]))?;
@@ -407,7 +408,7 @@ impl Gra {
                     self.log("„No to po co zawracacie głowę?” – milicjant chowa notes.", "info");
                 }
             }
-            4 => self.log("„Do milicji zawsze przyjmiemy! Mieszkanie służbowe, przydział na mięso, mundur za darmo. Tylko po wojsku i z dobrą opinią z zakładu” – zachęca sierżant.", "info"),
+            4 => self.log("„Do milicji zawsze przyjmiemy! Mieszkanie służbowe, przydział na mięso, mundur za darmo. Ale bez polecenia z Komendy czy partii papierów nie przyjmą. Zadbajcie o układy, obywatelu – flaszka dla dyżurnego, list z POP, przysługa dla kogoś z kadr” – zachęca sierżant. (Podanie złożysz w Urzędach.)", "info"),
             _ => self.log("„Dzień dobry, panie władzo”. Milicjant dotyka daszka czapki. Idziesz dalej.", "info"),
         }
         Ok(())

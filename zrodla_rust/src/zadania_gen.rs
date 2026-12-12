@@ -11,12 +11,28 @@ use crate::narz::*;
 use crate::zadania::*;
 use std::sync::OnceLock;
 
-const FABULA: &str = include_str!("../dane/fabula.txt");
-const POBOCZNE: [&str; 3] = [
-    include_str!("../dane/poboczne_1.txt"),
-    include_str!("../dane/poboczne_2.txt"),
-    include_str!("../dane/poboczne_3.txt"),
+/// Misje Kroniki: wspólne (cywil + służba), potem osobne dla żołnierza i dla funkcjonariusza MO.
+/// Kolejność w grze wynika wyłącznie z dat – patrz `wczytaj`.
+const FABULA: [(&str, &str); 3] = [
+    ("fabula.txt", include_str!("../dane/fabula.txt")),
+    ("wojsko_fabula.txt", include_str!("../dane/wojsko_fabula.txt")),
+    ("mo_fabula.txt", include_str!("../dane/mo_fabula.txt")),
 ];
+/// Zlecenia z puli: zlecenia wojska i MO są pierwsze, bo pula bierze pierwsze pasujące w kolejności (patrz `zadania_sprawdz`) –
+/// dzięki temu żołnierz i milicjant widzą głównie zlecenia swojej służby, a cywil niczego nie zauważa (te są dla niego niedostępne).
+const POBOCZNE: [(&str, &str); 5] = [
+    ("wojsko_poboczne.txt", include_str!("../dane/wojsko_poboczne.txt")),
+    ("mo_poboczne.txt", include_str!("../dane/mo_poboczne.txt")),
+    ("poboczne_1.txt", include_str!("../dane/poboczne_1.txt")),
+    ("poboczne_2.txt", include_str!("../dane/poboczne_2.txt")),
+    ("poboczne_3.txt", include_str!("../dane/poboczne_3.txt")),
+];
+
+/// Ścieżki gracza, z których każda ma własny łańcuch misji Kroniki.
+pub const TOR_CYWIL: usize = 0;
+pub const TOR_WOJSKO: usize = 1;
+pub const TOR_MO: usize = 2;
+const WSZYSTKIE_TORY: u8 = 0b111;
 
 /// Ile zleceń z puli może jednocześnie czekać „do wzięcia” (żeby nie zasypać gracza ogłoszeniami).
 pub const MAX_ZLECEN: usize = 3;
@@ -147,8 +163,13 @@ pub struct Opis {
     pub wstep: &'static str,
     /// misje: od kiedy i do kiedy (okno historyczne)
     pub od: i64,
+    /// największy z końców okna (po torach) – do testów i kolejności
     pub do_: i64,
-    pub poprz: Option<(&'static str, i64)>,
+    /// tory (bity: 1 cywil, 2 wojsko, 4 MO), na których misja w ogóle się pojawia
+    pub tory: u8,
+    /// koniec okna misji i poprzednik w łańcuchu – osobno dla każdej ścieżki gracza
+    pub do_t: [i64; 3],
+    pub poprz: [Option<(&'static str, i64)>; 3],
     /// zadania poboczne: lata, miesiące, termin (dni), co ile wraca
     pub lata: (i64, i64),
     pub mies: (i64, i64),
@@ -165,7 +186,7 @@ pub struct Opis {
     pub zlo: Option<Opcja>,
 }
 
-pub const WARUNKI: [&str; 18] = ["cywil", "zolnierz", "mo", "sluzba", "rozkaz_zaklad", "praca", "rodzice", "wlasne", "auto", "partia", "niepartia", "solidarnosc", "opozycja", "stan", "nietw", "malzonek", "dzialka", "telefon"];
+pub const WARUNKI: [&str; 19] = ["cywil", "zolnierz", "mo", "nie_mo", "sluzba", "rozkaz_zaklad", "praca", "rodzice", "wlasne", "auto", "partia", "niepartia", "solidarnosc", "opozycja", "stan", "nietw", "malzonek", "dzialka", "telefon"];
 
 fn warunek(g: &Gra, w: &str) -> bool {
     match w {
@@ -173,6 +194,7 @@ fn warunek(g: &Gra, w: &str) -> bool {
         "cywil" => !g.sluzba(),
         "zolnierz" => g.zolnierz(),
         "mo" => g.funkcjonariusz(),
+        "nie_mo" => !g.funkcjonariusz(),
         "sluzba" | "rozkaz_zaklad" => g.sluzba(),
         "rodzice" => g.mieszkanie == "rodzice",
         "wlasne" => g.mieszkanie != "rodzice",
@@ -190,6 +212,23 @@ fn warunek(g: &Gra, w: &str) -> bool {
     }
 }
 
+/// Na której ścieżce jest gracz (indeks do `Opis::do_t` / `Opis::poprz`).
+pub fn tor_gracza(g: &Gra) -> usize {
+    if g.zolnierz() { TOR_WOJSKO } else if g.funkcjonariusz() { TOR_MO } else { TOR_CYWIL }
+}
+
+/// Dla których ścieżek misja/zlecenie w ogóle może się pojawić – wynika z warunków i miejsca.
+fn tory_opisu(gdzie: &str, war: &[&str]) -> u8 {
+    let mut m = WSZYSTKIE_TORY;
+    for w in war {
+        m &= match *w { "cywil" | "praca" => 0b001, "zolnierz" => 0b010, "mo" => 0b100, "nie_mo" => 0b011, "sluzba" | "rozkaz_zaklad" => 0b110, _ => WSZYSTKIE_TORY };
+    }
+    if gdzie.starts_with("z_") && !war.contains(&"rozkaz_zaklad") { m &= 0b001; }
+    if gdzie.starts_with("g_") { m &= 0b010; }
+    if gdzie.starts_with("k_") { m &= 0b100; }
+    m
+}
+
 /// Tekst z odmianą: {imie}, {on/ona} – forma dla mężczyzny|kobiety.
 pub fn tekst(g: &Gra, t: &str) -> String {
     let mut w = String::with_capacity(t.len() + 16);
@@ -201,6 +240,11 @@ pub fn tekst(g: &Gra, t: &str) -> String {
             Some(b) => {
                 let x = &reszta[..b];
                 if x == "imie" { w.push_str(g.imie.split_whitespace().next().unwrap_or(&g.imie)); }
+                // {@dla cywila/dla żołnierza/dla milicjanta} – wariant tekstu zależny od ścieżki gracza
+                else if let Some(r) = x.strip_prefix('@') {
+                    let v: Vec<&str> = r.split('/').collect();
+                    w.push_str(v.get(tor_gracza(g)).or(v.first()).copied().unwrap_or(""));
+                }
                 else if let Some((m, k)) = x.split_once('/') { w.push_str(g.p(m, k)); }
                 else { w.push_str(x); }
                 r = &reszta[b + 1..];
@@ -274,7 +318,7 @@ fn opcja_parse(t: &'static str) -> Result<Opcja, String> {
 }
 
 fn pusty_opis(glowna: bool) -> Opis {
-    Opis { id: "", glowna, nr: 0, kto: "", gdzie: "", tytul: "", wstep: "", od: 0, do_: 0, poprz: None, lata: (1976, 1989), mies: (1, 12),
+    Opis { id: "", glowna, nr: 0, kto: "", gdzie: "", tytul: "", wstep: "", od: 0, do_: 0, tory: WSZYSTKIE_TORY, do_t: [0; 3], poprz: [None; 3], lata: (1976, 1989), mies: (1, 12),
         termin: 0, powtorz: 0, war: vec![], wym: None, daj: Daj::Nic, akcja: "", koniec: "", nagroda: Efekt::default(), pytanie: "", dobro: None, zlo: None }
 }
 
@@ -333,7 +377,11 @@ fn czytaj(tekst: &'static str, glowna: bool, plik: &str) -> Result<Vec<Opis>, St
         if o.akcja.chars().count() > 60 { return Err(b("za długa nazwa akcji")); }
         if o.akcja.contains('{') || o.tytul.contains('{') || o.kto.contains('{') { return Err(b("odmiana {…/…} tylko w W:, K:, Q: i odpowiedziach")); }
         if o.id.len() != 4 || !(o.id.starts_with(if glowna { 'f' } else { 'p' })) { return Err(b("identyfikator: f001… dla misji, p001… dla zadań")); }
+        if o.war.contains(&"rozkaz_zaklad") && !o.gdzie.starts_with("z_") { return Err(b("„rozkaz_zaklad” ma sens tylko w miejscu z_…")); }
+        if o.gdzie.starts_with("z_") && o.war.iter().any(|w| *w == "cywil" || *w == "praca") && o.war.contains(&"rozkaz_zaklad") { return Err(b("misja z rozkazu nie może być „cywil”")); }
+        if o.gdzie.starts_with("z_") && !o.war.iter().any(|w| ["cywil", "praca", "rozkaz_zaklad"].contains(w)) { return Err(b("miejsce z_… wymaga jawnego „?: cywil” (albo „?: sluzba rozkaz_zaklad”)")); }
     }
+    for o in v.iter_mut() { o.tory = tory_opisu(o.gdzie, &o.war); if o.tory == 0 { return Err(format!("{}: {}: warunki wykluczają każdą ścieżkę", plik, o.id)); } }
     Ok(v)
 }
 
@@ -343,21 +391,30 @@ pub fn opisy() -> &'static [Opis] {
 }
 
 pub fn wczytaj() -> Result<Vec<Opis>, String> {
-    let mut fab = czytaj(FABULA, true, "fabula.txt")?;
-    // okna historyczne: misja trwa najdłużej do początku misji o dwie dalej (min. 60 dni)
-    let n = fab.len();
-    for i in 0..n {
-        if i > 0 && fab[i].od <= fab[i - 1].od { return Err(format!("fabula.txt: {}: daty misji muszą rosnąć", fab[i].id)); }
-        let koniec = if i + 2 < n { fab[i + 2].od - 1 } else { D(1989, 12, 30) };
-        fab[i].do_ = koniec.max(fab[i].od + 60).min(D(1989, 12, 30));
-        fab[i].nr = i + 1;
+    let mut fab: Vec<Opis> = vec![];
+    for (plik, tekst) in FABULA { fab.append(&mut czytaj(tekst, true, plik)?); }
+    // kolejność w grze – po datach (przy tej samej dacie po identyfikatorze); pliki wojska i MO wplatają się między wspólne misje
+    fab.sort_by(|x, y| (x.od, x.id).cmp(&(y.od, y.id)));
+    // każda ścieżka ma własny łańcuch: misja trwa najdłużej do początku misji o dwie dalej na TEJ ścieżce (min. 60 dni),
+    // a poprzednikiem jest poprzednia misja tej ścieżki – dzięki temu misje zakładowe nie blokują wojska i MO
+    for tor in 0..3 {
+        let idx: Vec<usize> = (0..fab.len()).filter(|&i| fab[i].tory & (1 << tor) != 0).collect();
+        for (k, &i) in idx.iter().enumerate() {
+            if k > 0 && fab[i].od <= fab[idx[k - 1]].od { return Err(format!("fabula: {}: daty misji jednej ścieżki muszą rosnąć (po {})", fab[i].id, fab[idx[k - 1]].id)); }
+            let koniec = if k + 2 < idx.len() { fab[idx[k + 2]].od - 1 } else { D(1989, 12, 30) };
+            fab[i].do_t[tor] = koniec.max(fab[i].od + 60).min(D(1989, 12, 30));
+        }
+        for (k, &i) in idx.iter().enumerate().skip(1) {
+            let p = idx[k - 1];
+            fab[i].poprz[tor] = Some((fab[p].id, fab[p].do_t[tor]));
+        }
     }
-    for i in 1..n { fab[i].poprz = Some((fab[i - 1].id, fab[i - 1].do_)); }
+    for (i, o) in fab.iter_mut().enumerate() {
+        o.nr = i + 1;
+        o.do_ = (0..3).filter(|t| o.tory & (1 << t) != 0).map(|t| o.do_t[t]).max().unwrap_or(0);
+    }
     let mut v = fab;
-    for (i, t) in POBOCZNE.iter().enumerate() {
-        let mut p = czytaj(t, false, &format!("poboczne_{}.txt", i + 1))?;
-        v.append(&mut p);
-    }
+    for (plik, tekst) in POBOCZNE { v.append(&mut czytaj(tekst, false, plik)?); }
     let mut ids: Vec<&str> = v.iter().map(|o| o.id).collect();
     ids.sort();
     for w in ids.windows(2) { if w[0] == w[1] { return Err(format!("powtórzony identyfikator {}", w[0])); } }
@@ -367,6 +424,16 @@ pub fn wczytaj() -> Result<Vec<Opis>, String> {
 // ------------------------------------------------------------------ zachowanie w grze
 /// Czy to zlecenie z puli (podlega limitowi ogłoszeń).
 pub fn z_puli(id: &str) -> bool { id.len() == 4 && id.starts_with('p') }
+/// Czy żołnierz / funkcjonariusz ma teraz przyjętą misję „z rozkazu” w zakładzie (`?: rozkaz_zaklad`).
+/// Dla świata 3D: wtedy portier wpuszcza go do fabryki, a po wykonaniu misji brama znów jest zamknięta.
+pub fn rozkaz_zaklad_aktywny(g: &Gra) -> bool { !rozkazy_zaklad(g).is_empty() }
+/// Miejsca `z_…`, do których prowadzą teraz przyjęte misje z rozkazu (np. `z_kierownik`).
+pub fn rozkazy_zaklad(g: &Gra) -> Vec<&'static str> {
+    if !g.sluzba() { return vec![]; }
+    g.zadania.iter().filter(|(_, st)| st.stan == "aktywne")
+        .filter_map(|(id, _)| opis(id)).filter(|o| o.war.contains(&"rozkaz_zaklad")).map(|o| o.gdzie).collect()
+}
+
 /// Czy to misja fabularna z wyborem.
 pub fn kronika(id: &str) -> bool { id.len() == 4 && id.starts_with('f') }
 
@@ -471,14 +538,22 @@ fn rok_ok(g: &Gra, o: &Opis) -> bool {
     o.lata.0 <= d.y && d.y <= o.lata.1 && m_ok
 }
 
-fn dostepne(g: &Gra, o: &Opis) -> bool {
+/// Warunki i miejsce – czy ta ścieżka gracza w ogóle może dostać to zadanie (bez dat i kolejki).
+fn dla_sciezki(g: &Gra, o: &Opis) -> bool {
     if !o.war.iter().all(|w| warunek(g, w)) { return false; }
     if o.gdzie.starts_with("z_") && !(g.cywil_w_pracy() || (g.sluzba() && o.war.contains(&"rozkaz_zaklad"))) { return false; }
     if o.gdzie.starts_with("g_") && !g.zolnierz() { return false; }
     if o.gdzie.starts_with("k_") && !g.funkcjonariusz() { return false; }
+    true
+}
+
+fn dostepne(g: &Gra, o: &Opis) -> bool {
+    if !dla_sciezki(g, o) { return false; }
     if o.glowna {
-        if g.dzien < o.od || g.dzien > o.do_ - 10 { return false; }
-        match o.poprz {
+        let tor = tor_gracza(g);
+        if o.tory & (1 << tor) == 0 { return false; }
+        if g.dzien < o.od || g.dzien > o.do_t[tor] - 10 { return false; }
+        match o.poprz[tor] {
             None => true,
             Some((p, p_do)) => match g.zadania.get(p) {
                 Some(st) if st.stan == "zrobione" || st.stan == "nieudane" => true,
@@ -574,7 +649,7 @@ pub fn definicje() -> Vec<Zad> {
             id: o.id, glowna: o.glowna, tytul: o.tytul, kto: o.kto, gdzie: o.gdzie,
             wstep: fw(move |g| tekst(g, o.wstep)), po: "",
             dostepne: fd(move |g| dostepne(g, o)),
-            termin: ft(move |_, z| if o.glowna { o.do_ } else if o.termin > 0 { z.przyjete + o.termin } else { 0 }),
+            termin: ft(move |g, z| if o.glowna { o.do_t[tor_gracza(g)] } else if o.termin > 0 { z.przyjete + o.termin } else { 0 }),
             co_ile: o.powtorz, etapy,
             nagroda_txt: fs(move |g, z| nagroda_txt(g, o, z)),
             nagroda: fnag(move |g, z| nagroda(g, o, z)),
@@ -601,6 +676,121 @@ mod testy {
             for t in [o.wstep, o.koniec, o.pytanie] { assert_eq!(t.matches('{').count(), t.matches('}').count(), "{}: nawiasy {{}}", o.id); }
             if !o.glowna { assert!(o.lata.0 >= 1976 && o.lata.1 <= 1989 && o.lata.0 <= o.lata.1, "{}: lata", o.id); }
             if o.glowna { assert!(o.do_ - o.od >= 14, "{}: okno misji", o.id); }
+        }
+    }
+
+    fn gra_sciezki(tor: usize) -> Gra {
+        use crate::los::Los;
+        let mut g = Gra::nowa("Jan Testowy", "M", "Radom", false, Los::nowy(3), Ui { bot: true, ..Default::default() }).unwrap();
+        match tor {
+            TOR_WOJSKO => g.wstap_do_wojska(),
+            TOR_MO => { g.wyjdz_ze_sluzby(); g.milicja = true; }
+            _ => {}
+        }
+        g
+    }
+
+    #[test]
+    fn sciezki_dostaja_swoje_zadania() {
+        let v = wczytaj().unwrap();
+        for tor in [TOR_CYWIL, TOR_WOJSKO, TOR_MO] {
+            let g = gra_sciezki(tor);
+            assert_eq!(tor_gracza(&g), tor);
+            for o in &v {
+                // maska ścieżek wyliczona z warunków musi zgadzać się z tym, co naprawdę przepuszcza gra
+                assert_eq!(dla_sciezki(&g, o), o.tory & (1 << tor) != 0, "{}: ścieżka {} a maska {:03b}", o.id, tor, o.tory);
+            }
+        }
+    }
+
+    #[test]
+    fn zadania_zakladowe_tylko_dla_cywila_albo_z_rozkazu() {
+        let v = wczytaj().unwrap();
+        let (mut woj, mut mo) = (0, 0);
+        for o in v.iter().filter(|o| o.gdzie.starts_with("z_")) {
+            if o.war.contains(&"rozkaz_zaklad") {
+                assert!(o.tory & 1 == 0, "{}: misja z rozkazu nie może trafić do cywila", o.id);
+                if o.tory & 2 != 0 { woj += 1; }
+                if o.tory & 4 != 0 { mo += 1; }
+            } else {
+                assert_eq!(o.tory, 1, "{}: zakładowe zadanie bez rozkazu tylko dla cywila", o.id);
+            }
+        }
+        assert!(woj >= 4 && mo >= 4, "za mało misji z rozkazu do fabryki: wojsko {}, MO {}", woj, mo);
+    }
+
+    #[test]
+    fn kronika_ma_komplet_dla_kazdej_sciezki() {
+        let v = wczytaj().unwrap();
+        let fab: Vec<&Opis> = v.iter().filter(|o| o.glowna).collect();
+        for (tor, nazwa, min) in [(TOR_CYWIL, "cywil", 90), (TOR_WOJSKO, "wojsko", 70), (TOR_MO, "MO", 70)] {
+            let moje: Vec<&&Opis> = fab.iter().filter(|o| o.tory & (1 << tor) != 0).collect();
+            println!("Kronika – {}: {} misji", nazwa, moje.len());
+            assert!(moje.len() >= min, "{}: tylko {} misji Kroniki", nazwa, moje.len());
+            // żadnych dziur: okno każdej misji ma sensowną długość, a następna zaczyna się, zanim poprzednia się skończy
+            for (k, o) in moje.iter().enumerate() {
+                assert!(o.do_t[tor] - o.od >= 14, "{}: okno misji ({})", o.id, nazwa);
+                if let Some(n) = moje.get(k + 1) { assert!(n.od <= o.do_t[tor], "{} → {}: dziura w Kronice ({})", o.id, n.id, nazwa); }
+            }
+            // ostatnia misja Kroniki jest wspólna dla wszystkich (bilans sumienia)
+            assert_eq!(moje.last().unwrap().id, "f100");
+        }
+        let last = fab.last().unwrap();
+        assert_eq!((last.id, last.tory), ("f100", WSZYSTKIE_TORY));
+    }
+
+    #[test]
+    fn warianty_tekstu_maja_trzy_formy() {
+        for (plik, t) in FABULA.iter().chain(POBOCZNE.iter()) {
+            let mut r: &str = t;
+            while let Some(a) = r.find("{@") {
+                let reszta = &r[a + 2..];
+                let b = reszta.find('}').unwrap_or_else(|| panic!("{}: niezamknięte {{@", plik));
+                assert_eq!(reszta[..b].split('/').count(), 3, "{}: wariant {{@{}}} musi mieć 3 formy (cywil/żołnierz/MO)", plik, &reszta[..b]);
+                r = &reszta[b..];
+            }
+        }
+        let mut g = gra_sciezki(TOR_WOJSKO);
+        assert_eq!(tekst(&g, "w {@zakładzie/jednostce/komendzie}"), "w jednostce");
+        g = gra_sciezki(TOR_MO);
+        assert_eq!(tekst(&g, "w {@zakładzie/jednostce/komendzie}"), "w komendzie");
+        g = gra_sciezki(TOR_CYWIL);
+        assert_eq!(tekst(&g, "w {@zakładzie/jednostce/komendzie}"), "w zakładzie");
+    }
+
+    #[test]
+    fn misja_z_rozkazu_otwiera_zaklad_tylko_w_trakcie() {
+        let mut g = gra_sciezki(TOR_WOJSKO);
+        assert!(!rozkaz_zaklad_aktywny(&g));
+        g.zadania.insert("f111".to_string(), crate::zadania::StanZad { stan: "aktywne".to_string(), ..Default::default() });
+        assert_eq!(rozkazy_zaklad(&g), vec!["z_kierownik"]);
+        g.zadania.get_mut("f111").unwrap().stan = "zrobione".to_string();
+        assert!(!rozkaz_zaklad_aktywny(&g));
+        // cywil nigdy nie dostaje „przepustki” z rozkazu
+        let mut c = gra_sciezki(TOR_CYWIL);
+        c.zadania.insert("f111".to_string(), crate::zadania::StanZad { stan: "aktywne".to_string(), ..Default::default() });
+        assert!(!rozkaz_zaklad_aktywny(&c));
+    }
+
+    #[test]
+    fn kronika_startuje_na_kazdej_sciezce() {
+        for tor in [TOR_CYWIL, TOR_WOJSKO, TOR_MO] {
+            let mut g = gra_sciezki(tor);
+            g.zadania_sprawdz();
+            // bez gry w gracza: sama Kronika ma się sama rozpoczynać i wygasać w swoich oknach
+            let mut widziane: std::collections::BTreeSet<String> = Default::default();
+            while g.dzien < D(1989, 12, 29) && g.koniec.is_none() {
+                // test nie gra o przeżycie: jedzenie i zdrowie z urzędu
+                g.dodaj("konserwa", 1.0); g.dodaj("chleb", 1.0); g.zdrowie = 80.0; g.nastroj = 60.0;
+                g.zadania_dniowka();
+                if g.nastepny_dzien().is_err() { break; }
+                g.ogranicz(); g.zadania_sprawdz();
+                for (id, _) in g.zadania.iter().filter(|(k, _)| kronika(k)) { widziane.insert(id.clone()); }
+            }
+            let ma = opisy().iter().filter(|o| o.glowna && o.tory & (1 << tor) != 0).count();
+            println!("ścieżka {}: Kronika wystartowała {} / {} misji", tor, widziane.len(), ma);
+            for id in &widziane { assert!(opis(id).unwrap().tory & (1 << tor) != 0, "{}: obca misja na ścieżce {}", id, tor); }
+            assert!(widziane.len() * 100 >= ma * 60, "ścieżka {}: wystartowało tylko {} z {} misji", tor, widziane.len(), ma);
         }
     }
 }

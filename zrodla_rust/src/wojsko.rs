@@ -444,4 +444,16 @@ mod testy {
         g.historyczne().unwrap();
         assert!(g.zolnierz());
     }
+
+    #[test]
+    fn czerwiec_76_nie_zwalnia_zolnierza() {
+        let mut g = gra();
+        g.dzien = D(1976, 6, 25);
+        g.historyczne().unwrap();
+        assert!(g.zolnierz(), "żołnierz w Radomiu nie jest zwalniany dyscyplinarnie");
+        // stara flaga wojska po zwolnieniu zostaje wyczyszczona
+        g.zatrudniony = false;
+        g.koniec_dnia().unwrap();
+        assert!(!g.wojsko);
+    }
 }

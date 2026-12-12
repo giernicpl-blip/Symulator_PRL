@@ -152,6 +152,7 @@ impl Gra {
             }
         }
         self.akcje2(&mut l);
+        self.akcje_wojsko(&mut l);
         self.akcje_podroze(&mut l);
         self.akcje_zadan(&mut l);
         l.l

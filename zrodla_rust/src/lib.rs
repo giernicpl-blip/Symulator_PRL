@@ -15,6 +15,7 @@ pub mod zadania;
 pub mod fuchy;
 pub mod sluzba;
 pub mod wojsko;
+pub mod akcje_woj;
 pub mod zadania_gen;
 pub mod most;
 pub mod konta;

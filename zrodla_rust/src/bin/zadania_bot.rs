@@ -25,6 +25,12 @@ fn main() {
             r = serde_json::from_str(&most::odpowiedz(v)).unwrap();
         }
     };
+    // BOT_LOG=1 – wypisuje dziennik gry (do szukania przyczyn końca gry)
+    let gadaj = std::env::var("BOT_LOG").is_ok();
+    // BOT_KASA=1 – bilans pieniędzy według akcji
+    let kasa = std::env::var("BOT_KASA").is_ok();
+    let mut wydatki: std::collections::HashMap<String, f64> = Default::default();
+    fn s_(x: &str) -> String { x.to_string() }
     let mut ostatni_rok = 0;
     let mut ostatni_czas = String::new();
     let mut stoi = 0;
@@ -47,6 +53,10 @@ fn main() {
         let czas = format!("{} {}", st["data"], st["godz"]);
         if czas == ostatni_czas { stoi += 1; } else { stoi = 0; ostatni_czas = czas; }
         let dzis = st["data"].as_str().unwrap().to_string();
+        if gadaj {
+            if dzis != ostatni_dzien { println!("== {} zdrowie {:.0} nastrój {:.0} opozycja {:.0} sb {:.0} jedzenie {} gotówka {} praca {}", dzis, st["paski"]["zdrowie"].as_f64().unwrap_or(0.0), st["paski"]["nastroj"].as_f64().unwrap_or(0.0), st["paski"]["opozycja"].as_f64().unwrap_or(0.0), st["paski"]["sb"].as_f64().unwrap_or(0.0), st["jedzenie_dni"], st["gotowka"], st["zatrudniony"]); }
+            for w in st["dziennik"].as_array().into_iter().flatten() { println!("   {}", w); }
+        }
         if dzis != ostatni_dzien { ostatni_dzien = dzis; akcje_dzis = 0; } else { akcje_dzis += 1; }
         let akcje = st["akcje"].as_array().unwrap();
         let ok: Vec<&Value> = akcje.iter().filter(|a| a["ok"] == true && !["Nie idź", "Saksy", "Wynieś", "Flaszka", "Kolportaż", "Pociąg", "Nocny", "Wyjazd", "Wycieczka", "Piesza", "Sprzedaj", "Cinkciarz"].iter().any(|p| a["nazwa"].as_str().unwrap().starts_with(p))).collect();
@@ -56,16 +66,23 @@ fn main() {
         let chory = st["paski"]["zdrowie"].as_f64().unwrap() < 60.0;
         let wybor: Option<&Value> = if stoi >= 3 || akcje_dzis > 10 { None }
             else if !powrot.is_empty() { Some(powrot[0]) }
+            // najpierw jedzenie i zdrowie – przy 400 zadaniach bot inaczej zapomina o sobie
+            else if glod && ok.iter().any(|a| a["zak"] == "Zakupy") { let z: Vec<&&Value> = ok.iter().filter(|a| a["zak"] == "Zakupy").collect(); Some(*z[(x.n() % z.len() as u64) as usize]) }
+            else if chory && ok.iter().any(|a| a["nazwa"].as_str().unwrap().starts_with("Odpoczynek")) { ok.iter().find(|a| a["nazwa"].as_str().unwrap().starts_with("Odpoczynek")).copied() }
             else if !zad.is_empty() && x.n() % 2 == 0 { akcje_zad += 1; Some(zad[(x.n() % zad.len() as u64) as usize]) }
-            else if glod { let z: Vec<&&Value> = ok.iter().filter(|a| a["zak"] == "Zakupy").collect(); if z.is_empty() { None } else { Some(*z[(x.n() % z.len() as u64) as usize]) } }
-            else if chory { ok.iter().find(|a| a["nazwa"].as_str().unwrap().starts_with("Odpoczynek")).copied() }
             else if x.n() % 10 < 2 && !ok.is_empty() { Some(ok[(x.n() % ok.len() as u64) as usize]) }
             else { None };
         match wybor {
             Some(a) => {
                 *licznik.entry(a["nazwa"].as_str().unwrap().chars().take(50).collect()).or_default() += 1;
+                let przed = st["gotowka_n"].as_f64().unwrap_or(0.0);
                 let w = most::start("akcja", a["i"].as_i64().unwrap(), a["nazwa"].as_str().unwrap());
                 obsluz(&mut x, w);
+                if kasa {
+                    let po: Value = serde_json::from_str(&most::stan()).unwrap();
+                    let k: String = a["nazwa"].as_str().unwrap().chars().take(28).collect();
+                    *wydatki.entry(if a["zak"] == "Zadania" { s_("Zadania") } else { k }).or_default() += po["gotowka_n"].as_f64().unwrap_or(0.0) - przed;
+                }
                 let s2: Value = serde_json::from_str(&most::stan()).unwrap();
                 if !s2["sklep"].is_null() {
                     for t in s2["sklep"]["towary"].as_array().unwrap() {
@@ -77,6 +94,7 @@ fn main() {
             None => { let w = most::start("dzien", -1, ""); obsluz(&mut x, w); }
         }
     }
+    if kasa { let mut v: Vec<_> = wydatki.iter().collect(); v.sort_by(|a, b| a.1.partial_cmp(b.1).unwrap()); for (k, w) in v.iter().take(12).chain(v.iter().rev().take(6)) { println!("{:>12.0}  {}", w, k); } }
     let st: Value = serde_json::from_str(&most::stan()).unwrap();
     let z = st["zadania"].as_array().unwrap();
     let ile = |s: &str| z.iter().filter(|q| q["stan"] == s).count();

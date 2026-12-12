@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::rc::Rc;
 use std::sync::OnceLock;
+use crate::zadania_gen::{z_puli, wybor_txt, MAX_ZLECEN, ODSTEP_ZLECEN, WAZNOSC_ZLECENIA, POWROT_ZLECENIA};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
@@ -37,10 +38,21 @@ pub struct StanZad {
 
 pub const STANY: [&str; 5] = ["dostepne", "aktywne", "zrobione", "nieudane", "porzucone"];
 
-type FS = fn(&Gra, &StanZad) -> String;
-type FB = fn(&Gra, &StanZad) -> bool;
-type FW = fn(&mut Gra, &mut StanZad) -> R;
-type FP = fn(&Gra, &StanZad) -> Option<(f64, f64)>;
+pub type FS = Box<dyn Fn(&Gra, &StanZad) -> String + Send + Sync>;
+pub type FB = Box<dyn Fn(&Gra, &StanZad) -> bool + Send + Sync>;
+pub type FW = Box<dyn Fn(&mut Gra, &mut StanZad) -> R + Send + Sync>;
+pub type FP = Box<dyn Fn(&Gra, &StanZad) -> Option<(f64, f64)> + Send + Sync>;
+pub type FG = Box<dyn Fn(&Gra) -> String + Send + Sync>;
+pub type FD = Box<dyn Fn(&Gra) -> bool + Send + Sync>;
+pub type FT = Box<dyn Fn(&Gra, &StanZad) -> i64 + Send + Sync>;
+pub type FN = Box<dyn Fn(&mut Gra, &StanZad) + Send + Sync>;
+pub type FBZ = Box<dyn Fn(&Gra) -> f64 + Send + Sync>;
+
+pub fn fs(f: impl Fn(&Gra, &StanZad) -> String + Send + Sync + 'static) -> FS { Box::new(f) }
+pub fn fw(f: impl Fn(&Gra) -> String + Send + Sync + 'static) -> FG { Box::new(f) }
+pub fn fd(f: impl Fn(&Gra) -> bool + Send + Sync + 'static) -> FD { Box::new(f) }
+pub fn ft(f: impl Fn(&Gra, &StanZad) -> i64 + Send + Sync + 'static) -> FT { Box::new(f) }
+pub fn fnag(f: impl Fn(&mut Gra, &StanZad) + Send + Sync + 'static) -> FN { Box::new(f) }
 
 pub struct Etap {
     pub cel: FS,
@@ -54,7 +66,7 @@ pub struct Etap {
     pub wykonaj: FW,
     /// "" | "dniowka" | fragment nazwy akcji, którą liczymy
     pub licz: &'static str,
-    pub baza: fn(&Gra) -> f64,
+    pub baza: FBZ,
     pub postep: FP,
 }
 
@@ -65,16 +77,18 @@ fn zero(_: &Gra) -> f64 { 0.0 }
 fn bez(_: &Gra, _: &StanZad) -> Option<(f64, f64)> { None }
 fn bez_terminu(_: &Gra, _: &StanZad) -> i64 { 0 }
 
-fn auto(cel: FS, gdzie: &'static str, warunek: FB) -> Etap {
-    Etap { cel, gdzie, akcja: "", warunek, powod: pusty, wykonaj: nic, licz: "", baza: zero, postep: bez }
+pub fn auto(cel: impl Fn(&Gra, &StanZad) -> String + Send + Sync + 'static, gdzie: &'static str,
+    warunek: impl Fn(&Gra, &StanZad) -> bool + Send + Sync + 'static) -> Etap {
+    Etap { cel: Box::new(cel), gdzie, akcja: "", warunek: Box::new(warunek), powod: Box::new(pusty), wykonaj: Box::new(nic), licz: "", baza: Box::new(zero), postep: Box::new(bez) }
 }
-fn oddaj(cel: FS, gdzie: &'static str, akcja: &'static str, powod: FS, wykonaj: FW) -> Etap {
-    Etap { cel, gdzie, akcja, warunek: nie, powod, wykonaj, licz: "", baza: zero, postep: bez }
+pub fn oddaj(cel: impl Fn(&Gra, &StanZad) -> String + Send + Sync + 'static, gdzie: &'static str, akcja: &'static str,
+    powod: impl Fn(&Gra, &StanZad) -> String + Send + Sync + 'static, wykonaj: impl Fn(&mut Gra, &mut StanZad) -> R + Send + Sync + 'static) -> Etap {
+    Etap { cel: Box::new(cel), gdzie, akcja, warunek: Box::new(nie), powod: Box::new(powod), wykonaj: Box::new(wykonaj), licz: "", baza: Box::new(zero), postep: Box::new(bez) }
 }
 impl Etap {
-    fn p(mut self, f: FP) -> Self { self.postep = f; self }
-    fn l(mut self, l: &'static str) -> Self { self.licz = l; self }
-    fn b(mut self, f: fn(&Gra) -> f64) -> Self { self.baza = f; self }
+    pub fn p(mut self, f: impl Fn(&Gra, &StanZad) -> Option<(f64, f64)> + Send + Sync + 'static) -> Self { self.postep = Box::new(f); self }
+    pub fn l(mut self, l: &'static str) -> Self { self.licz = l; self }
+    pub fn b(mut self, f: impl Fn(&Gra) -> f64 + Send + Sync + 'static) -> Self { self.baza = Box::new(f); self }
 }
 
 pub struct Zad {
@@ -84,17 +98,17 @@ pub struct Zad {
     pub kto: &'static str,
     /// gdzie przyjąć zlecenie (zadania poboczne)
     pub gdzie: &'static str,
-    pub wstep: fn(&Gra) -> String,
+    pub wstep: FG,
     /// wymagane wcześniej wykonane zadanie
     pub po: &'static str,
-    pub dostepne: fn(&Gra) -> bool,
+    pub dostepne: FD,
     /// ostatni dzień na wykonanie (0 – bez terminu)
-    pub termin: fn(&Gra, &StanZad) -> i64,
+    pub termin: FT,
     /// powtarzalne: przerwa w dniach (0 – jednorazowe)
     pub co_ile: i64,
     pub etapy: Vec<Etap>,
     pub nagroda_txt: FS,
-    pub nagroda: fn(&mut Gra, &StanZad),
+    pub nagroda: FN,
 }
 
 pub fn zad() -> &'static [Zad] {
@@ -112,13 +126,19 @@ pub fn miejsce(id: &str) -> &'static str {
         "m_kuchnia" => "kuchnia w mieszkaniu", "m_lazienka" => "łazienka w mieszkaniu", "m_drzwi" => "przedpokój (zejście do piwnicy)",
         "m_tv" => "telewizor w dużym pokoju", "m_meblosc" => "meblościanka z radiem", "z_kierownik" => "pokój kierownika w zakładzie",
         "z_pop" => "POP PZPR w zakładzie", "z_swietlica" => "świetlica zakładowa", "z_stanowisko" => "Twoje stanowisko w zakładzie",
-        "kino" => "Kino", "domkultury" => "Dom Kultury", _ => "",
+        "kino" => "Kino", "domkultury" => "Dom Kultury",
+        "bar" => "Bar mleczny", "bazar" => "Bazar", "dt" => "Dom Towarowy „Centrum”", "gielda" => "Giełda samochodowa",
+        "kiosk" => "Kiosk „Ruch”", "mo" => "Komenda MO", "pewex" => "Pewex", "pks" => "Dworzec PKS", "przychodnia" => "Przychodnia rejonowa",
+        "restauracja" => "Restauracja „Smakosz”", "urzad" => "Urząd Dzielnicy", "apteka" => "Apteka", "miesny" => "Sklep mięsny",
+        "rybny" => "Sklep rybny", "monopolowy" => "Sklep monopolowy", "m_wersalka" => "wersalka w dużym pokoju",
+        "z_kadry" => "kadry i płace w zakładzie", "z_magazyn" => "magazyn narzędziowy w zakładzie", "z_rada" => "Rada Zakładowa",
+        "z_brama" => "portiernia zakładu", _ => "",
     }
 }
 
 // ------------------------------------------------------------------ pomocnicze
-fn wodki(g: &Gra) -> f64 { g.ile("wodka") + g.ile("wyborowa") }
-fn zabierz_wodki(g: &mut Gra, n: f64) {
+pub(crate) fn wodki(g: &Gra) -> f64 { g.ile("wodka") + g.ile("wyborowa") }
+pub(crate) fn zabierz_wodki(g: &mut Gra, n: f64) {
     let a = g.ile("wodka").min(n);
     g.zabierz("wodka", a);
     if n - a > 1e-9 { g.zabierz("wyborowa", n - a); }
@@ -127,13 +147,13 @@ fn czekolady(g: &Gra) -> f64 { g.ile("czekolada") + g.ile("p_czekolada") }
 fn brak(g: &Gra, tid: &str, n: f64, co: &str) -> String {
     if g.ile(tid) + 1e-9 >= n { s("") } else { format!("potrzeba: {} (masz {})", co, py_g(py_round_n(g.ile(tid), 1))) }
 }
-fn w_pracy(g: &Gra) -> String {
+pub(crate) fn w_pracy(g: &Gra) -> String {
     if !g.zatrudniony { s("nie pracujesz w zakładzie") }
     else if !g.dzis_praca { s("tylko w dzień pracy") }
     else if g.godzina > 16.0 { s("po 16:00 wszyscy już wyszli") }
     else { s("") }
 }
-fn kw(g: &Gra, x: f64) -> f64 { Gra::zaokr(x * g.idx_cen()) }
+pub(crate) fn kw(g: &Gra, x: f64) -> f64 { Gra::zaokr(x * g.idx_cen()) }
 fn kw_p(g: &Gra, x: f64) -> f64 { Gra::zaokr(x * g.idx_plac()) }
 fn data_d(y: i64, m: i64, d: i64) -> i64 { D(y, m, d) }
 fn i(x: i64) -> f64 { x as f64 }
@@ -142,12 +162,18 @@ fn od_startu(g: &Gra, dni: i64) -> bool { g.dzien >= start_dzien() + dni }
 
 // ------------------------------------------------------------------ definicje
 fn definicje() -> Vec<Zad> {
+    let mut v = definicje_reczne();
+    v.extend(crate::zadania_gen::definicje());
+    v
+}
+
+fn definicje_reczne() -> Vec<Zad> {
     vec![
         // ============================================================ MISJE GŁÓWNE – życie
         Zad {
             id: "m_start", glowna: true, tytul: "Nowy w zakładzie", kto: "Kierownik wydziału", gdzie: "z_kierownik",
-            wstep: |g| format!("Kierownik wita Cię w zakładzie {}: „Najpierw pokaż, że umiesz robić, potem pogadamy o premii”.", g.zaklad),
-            po: "", dostepne: |_| true, termin: bez_terminu, co_ile: 0,
+            wstep: fw(|g| format!("Kierownik wita Cię w zakładzie {}: „Najpierw pokaż, że umiesz robić, potem pogadamy o premii”.", g.zaklad)),
+            po: "", dostepne: fd(|_| true), termin: ft(bez_terminu), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Przepracuj 5 dniówek w zakładzie (zmiana 6:00–14:00)"), "z_stanowisko", |_, z| z.licz >= 5)
                     .l("dniowka").p(|_, z| Some((i(z.licz), 5.0))),
@@ -158,25 +184,25 @@ fn definicje() -> Vec<Zad> {
                     Ok(())
                 }),
             ],
-            nagroda_txt: |g, _| format!("premia {} i +5 reputacji", zl(kw_p(g, 400.0))),
-            nagroda: |g, _| { let k = kw_p(g, 400.0); g.gotowka_zmien(k); g.reputacja += 5.0; },
+            nagroda_txt: fs(|g, _| format!("premia {} i +5 reputacji", zl(kw_p(g, 400.0)))),
+            nagroda: fnag(|g, _| { let k = kw_p(g, 400.0); g.gotowka_zmien(k); g.reputacja += 5.0; }),
         },
         Zad {
             id: "m_ksiazeczka", glowna: true, tytul: "Własny kąt – książeczka mieszkaniowa", kto: "Mama", gdzie: "pko",
-            wstep: |g| format!("Mama przy kolacji: „{}, ty już dorosły człowiek. Załóż wreszcie książeczkę mieszkaniową, bo na M-3 czeka się latami!”", g.imie),
-            po: "m_start", dostepne: |_| true, termin: bez_terminu, co_ile: 0,
+            wstep: fw(|g| format!("Mama przy kolacji: „{}, ty już dorosły człowiek. Załóż wreszcie książeczkę mieszkaniową, bo na M-3 czeka się latami!”", g.imie)),
+            po: "m_start", dostepne: fd(|_| true), termin: ft(bez_terminu), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Załóż książeczkę mieszkaniową w PKO"), "pko", |g, _| g.ksiazeczka || !rodzice(g)),
                 auto(|_, z| format!("Wpłać na wkład mieszkaniowy co najmniej {}", zl(z.baza)), "pko", |g, z| g.wklad + 1e-6 >= z.baza || !rodzice(g))
                     .b(|g| kw(g, 3000.0)).p(|g, z| Some((g.wklad, z.baza))),
             ],
-            nagroda_txt: |g, _| format!("babcia dokłada {} do wkładu, +5 nastroju", zl(kw(g, 1500.0))),
-            nagroda: |g, _| { if rodzice(g) { let k = kw(g, 1500.0); g.wklad += k; } g.nastroj += 5.0; },
+            nagroda_txt: fs(|g, _| format!("babcia dokłada {} do wkładu, +5 nastroju", zl(kw(g, 1500.0)))),
+            nagroda: fnag(|g, _| { if rodzice(g) { let k = kw(g, 1500.0); g.wklad += k; } g.nastroj += 5.0; }),
         },
         Zad {
             id: "m_mieszkanie", glowna: true, tytul: "Na swoim", kto: "Spółdzielnia Mieszkaniowa", gdzie: "spoldzielnia",
-            wstep: |_| s("Wkład to dopiero początek. Prezes spółdzielni rozkłada ręce: „Kolejka jest długa, obywatelu. Ale wszystko się da załatwić…”."),
-            po: "m_ksiazeczka", dostepne: |_| true, termin: bez_terminu, co_ile: 0,
+            wstep: fw(|_| s("Wkład to dopiero początek. Prezes spółdzielni rozkłada ręce: „Kolejka jest długa, obywatelu. Ale wszystko się da załatwić…”.")),
+            po: "m_ksiazeczka", dostepne: fd(|_| true), termin: ft(bez_terminu), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Zbierz cały wymagany wkład mieszkaniowy"), "pko", |g, _| (g.ksiazeczka && g.wklad + 1e-6 >= g.wklad_wym) || !rodzice(g))
                     .p(|g, _| Some((g.wklad, g.wklad_wym.max(1.0)))),
@@ -184,40 +210,40 @@ fn definicje() -> Vec<Zad> {
                     _ => s("Doczekaj przydziału mieszkania") }, "spoldzielnia", |g, _| !rodzice(g))
                     .p(|g, z| match g.mieszk_termin { Some(t) if t > z.od => Some((i(g.dzien - z.od), i(t - z.od))), _ => None }),
             ],
-            nagroda_txt: |g, _| format!("rodzice dają {} na urządzenie mieszkania, +15 nastroju", zl(kw(g, 2000.0))),
-            nagroda: |g, _| { let k = kw(g, 2000.0); g.gotowka_zmien(k); g.nastroj += 15.0;
-                g.log("Parapetówka! Sąsiedzi przynoszą sól i chleb, wujek – „Wyborową”. Pierwszy raz zamykasz drzwi na własny klucz.", "dobry"); },
+            nagroda_txt: fs(|g, _| format!("rodzice dają {} na urządzenie mieszkania, +15 nastroju", zl(kw(g, 2000.0)))),
+            nagroda: fnag(|g, _| { let k = kw(g, 2000.0); g.gotowka_zmien(k); g.nastroj += 15.0;
+                g.log("Parapetówka! Sąsiedzi przynoszą sól i chleb, wujek – „Wyborową”. Pierwszy raz zamykasz drzwi na własny klucz.", "dobry"); }),
         },
         Zad {
             id: "m_auto", glowna: true, tytul: "Cztery kółka", kto: "Szwagier", gdzie: "polmozbyt",
-            wstep: |_| s("Szwagier pokazuje zdjęcie swojego malucha: „Bez auta to jak bez ręki. Złóż przedpłatę, a nuż przed emeryturą odbierzesz!”."),
-            po: "m_start", dostepne: |g| od_startu(g, 30), termin: bez_terminu, co_ile: 0,
+            wstep: fw(|_| s("Szwagier pokazuje zdjęcie swojego malucha: „Bez auta to jak bez ręki. Złóż przedpłatę, a nuż przed emeryturą odbierzesz!”.")),
+            po: "m_start", dostepne: fd(|g| od_startu(g, 30)), termin: ft(bez_terminu), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Złóż przedpłatę w Polmozbycie (albo zdobądź talon)"), "polmozbyt", |g, _| g.przedplata.is_some() || g.talon_do != 0 || g.samochod.is_some()),
                 auto(|_, _| s("Zdobądź samochód – z przedpłaty, na talon, w Peweksie albo na giełdzie"), "polmozbyt", |g, _| g.samochod.is_some()),
             ],
-            nagroda_txt: |_, _| s("+10 nastroju, +3 reputacji, +3 znajomości"),
-            nagroda: |g, _| { g.nastroj += 10.0; g.reputacja += 3.0; g.znajomosci += 3.0;
-                g.log("Pierwsza przejażdżka po osiedlu – sąsiedzi wyglądają zza firanek. Auto trzeba będzie „opić” w garażach.", "dobry"); },
+            nagroda_txt: fs(|_, _| s("+10 nastroju, +3 reputacji, +3 znajomości")),
+            nagroda: fnag(|g, _| { g.nastroj += 10.0; g.reputacja += 3.0; g.znajomosci += 3.0;
+                g.log("Pierwsza przejażdżka po osiedlu – sąsiedzi wyglądają zza firanek. Auto trzeba będzie „opić” w garażach.", "dobry"); }),
         },
         Zad {
             id: "m_uklady", glowna: true, tytul: "Bez układów ani rusz", kto: "Wujek Zenek", gdzie: "blok2",
-            wstep: |_| s("Wujek Zenek przy imieninach: „W tym kraju nie ma rzeczy nie do załatwienia. Trzeba tylko znać ludzi – i wiedzieć, komu co zanieść.”"),
-            po: "m_start", dostepne: |g| od_startu(g, 14), termin: bez_terminu, co_ile: 0,
+            wstep: fw(|_| s("Wujek Zenek przy imieninach: „W tym kraju nie ma rzeczy nie do załatwienia. Trzeba tylko znać ludzi – i wiedzieć, komu co zanieść.”")),
+            po: "m_start", dostepne: fd(|g| od_startu(g, 14)), termin: ft(bez_terminu), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Odwiedź znajomych z prezentem (2 razy)"), "blok2", |_, z| z.licz >= 2)
                     .l("Odwiedź znajomych").p(|_, z| Some((i(z.licz), 2.0))),
                 auto(|_, _| s("Zbuduj znajomości do poziomu 30"), "", |g, _| g.znajomosci >= 30.0).p(|g, _| Some((g.znajomosci, 30.0))),
             ],
-            nagroda_txt: |_, _| s("wujek załatwia 2 kg mięsa „spod lady”, +5 znajomości"),
-            nagroda: |g, _| { g.dodaj("mieso", 2.0); g.znajomosci += 5.0; },
+            nagroda_txt: fs(|_, _| s("wujek załatwia 2 kg mięsa „spod lady”, +5 znajomości")),
+            nagroda: fnag(|g, _| { g.dodaj("mieso", 2.0); g.znajomosci += 5.0; }),
         },
         // ============================================================ MISJE GŁÓWNE – historia
         Zad {
             id: "h_sierpien", glowna: true, tytul: "Sierpień ’80", kto: "Koledzy z wydziału", gdzie: "z_swietlica",
-            wstep: |_| s("Strajkuje Stocznia Gdańska, w zakładach w całym kraju stają maszyny. Na Twojej świetlicy zbierają się ludzie…"),
-            po: "", dostepne: |g| g.dzien >= data_d(1980, 8, 14) && g.dzien <= data_d(1981, 12, 12) && g.zatrudniony,
-            termin: |_, _| data_d(1981, 12, 12), co_ile: 0,
+            wstep: fw(|_| s("Strajkuje Stocznia Gdańska, w zakładach w całym kraju stają maszyny. Na Twojej świetlicy zbierają się ludzie…")),
+            po: "", dostepne: fd(|g| g.dzien >= data_d(1980, 8, 14) && g.dzien <= data_d(1981, 12, 12) && g.zatrudniony),
+            termin: ft(|_, _| data_d(1981, 12, 12)), co_ile: 0,
             etapy: vec![
                 oddaj(|_, _| s("Idź na zebranie na świetlicy zakładowej"), "z_swietlica", "Idź na zebranie na świetlicy", |g, _| w_pracy(g), |g, z| {
                     let i = g.wybor("Zebranie na świetlicy", "Na stole lista 21 postulatów z Gdańska. Ktoś z komitetu strajkowego pyta, czy się podpiszesz. Sekretarz POP stoi w drzwiach i notuje nazwiska.",
@@ -235,17 +261,17 @@ fn definicje() -> Vec<Zad> {
                     2 => s("Zapisz się do PZPR (albo w niej zostań)"), _ => s("Przetrwaj „karnawał Solidarności” do czerwca 1981") },
                     "z_swietlica", |g, z| match z.wybor { 1 => g.solidarnosc, 2 => g.partia, _ => g.dzien >= data_d(1981, 6, 1) }),
             ],
-            nagroda_txt: |_, z| match z.wybor { 1 => s("+10 nastroju, +5 opozycji"), 2 => s("+6 reputacji, szybszy przydział mieszkania"), 3 => s("+4 nastroju"), _ => s("zależy od Twojego wyboru") },
-            nagroda: |g, z| match z.wybor {
+            nagroda_txt: fs(|_, z| match z.wybor { 1 => s("+10 nastroju, +5 opozycji"), 2 => s("+6 reputacji, szybszy przydział mieszkania"), 3 => s("+4 nastroju"), _ => s("zależy od Twojego wyboru") }),
+            nagroda: fnag(|g, z| match z.wybor {
                 1 => { g.nastroj += 10.0; g.opozycja += 5.0; g.log("Pierwszy raz od lat czujesz, że coś od Ciebie zależy.", "dobry"); }
                 2 => { g.reputacja += 6.0; g.przyspiesz_mieszkanie(90); g.log("Sekretarz klepie Cię po ramieniu: „Przy przydziałach będziemy pamiętać”.", "info"); }
                 _ => { g.nastroj += 4.0; }
-            },
+            }),
         },
         Zad {
             id: "h_stan", glowna: true, tytul: "Zima wasza, wiosna nasza", kto: "Stan wojenny", gdzie: "m_meblosc",
-            wstep: |_| s("13 grudnia 1981. Telefony głuche, na ulicach czołgi i koksowniki. Trzeba jakoś przetrwać."),
-            po: "", dostepne: |g| g.dzien >= data_d(1981, 12, 13) && g.dzien < data_d(1983, 7, 22), termin: bez_terminu, co_ile: 0,
+            wstep: fw(|_| s("13 grudnia 1981. Telefony głuche, na ulicach czołgi i koksowniki. Trzeba jakoś przetrwać.")),
+            po: "", dostepne: fd(|g| g.dzien >= data_d(1981, 12, 13) && g.dzien < data_d(1983, 7, 22)), termin: ft(bez_terminu), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Zrób zapasy: 3 konserwy i 2 kg kaszy"), "spozywczy", |g, _| g.ile("konserwa") >= 3.0 && g.ile("kasza") >= 2.0)
                     .p(|g, _| Some((g.ile("konserwa").min(3.0) + g.ile("kasza").min(2.0), 5.0))),
@@ -254,27 +280,27 @@ fn definicje() -> Vec<Zad> {
                 auto(|_, _| s("Przetrwaj do zniesienia stanu wojennego (22 lipca 1983)"), "", |g, _| g.dzien >= data_d(1983, 7, 22))
                     .p(|g, _| Some((i(g.dzien - data_d(1981, 12, 13)), i(data_d(1983, 7, 22) - data_d(1981, 12, 13))))),
             ],
-            nagroda_txt: |_, _| s("+10 nastroju, +5 zdrowia"),
-            nagroda: |g, _| { g.nastroj += 10.0; g.zdrowie += 5.0; g.log("Stan wojenny zniesiony. Internowani wracają do domów, ale kartki zostają.", "event"); },
+            nagroda_txt: fs(|_, _| s("+10 nastroju, +5 zdrowia")),
+            nagroda: fnag(|g, _| { g.nastroj += 10.0; g.zdrowie += 5.0; g.log("Stan wojenny zniesiony. Internowani wracają do domów, ale kartki zostają.", "event"); }),
         },
         Zad {
             id: "h_1989", glowna: true, tytul: "Okrągły Stół", kto: "Rok 1989", gdzie: "m_tv",
-            wstep: |_| s("W Magdalence i w Pałacu Namiestnikowskim władza siada do rozmów z opozycją. Coś się kończy – albo zaczyna."),
-            po: "", dostepne: |g| g.dzien >= data_d(1989, 2, 6), termin: bez_terminu, co_ile: 0,
+            wstep: fw(|_| s("W Magdalence i w Pałacu Namiestnikowskim władza siada do rozmów z opozycją. Coś się kończy – albo zaczyna.")),
+            po: "", dostepne: fd(|g| g.dzien >= data_d(1989, 2, 6)), termin: ft(bez_terminu), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Obejrzyj w telewizji relację z obrad Okrągłego Stołu"), "m_tv", |g, z| z.licz >= 1 || g.dzien > data_d(1989, 6, 3)).l("telewizj"),
                 auto(|_, _| s("Idź na wybory 4 czerwca 1989"), "", |g, _| g.flaga("glosowal_89") || g.dzien > data_d(1989, 6, 4)),
                 auto(|_, _| s("Dotrwaj do końca 1989 roku"), "", |g, _| g.dzien >= data_d(1989, 12, 31))
                     .p(|g, z| Some((i(g.dzien - z.od), i((data_d(1989, 12, 31) - z.od).max(1))))),
             ],
-            nagroda_txt: |_, _| s("+10 nastroju – i nowa Polska"),
-            nagroda: |g, _| { g.nastroj += 10.0; },
+            nagroda_txt: fs(|_, _| s("+10 nastroju – i nowa Polska")),
+            nagroda: fnag(|g, _| { g.nastroj += 10.0; }),
         },
         // ============================================================ ZADANIA POBOCZNE
         Zad {
             id: "s_papier", glowna: false, tytul: "Papier dla pani Haliny", kto: "Pani Halina z parteru", gdzie: "blok",
-            wstep: |g| format!("„{}, złotko, w spożywczym znowu nie ma papieru, a ja z moim biodrem w kolejce nie postoję. Przyniesiesz mi cztery rolki? Oddam pieniądze i coś dołożę.”", g.imie),
-            po: "", dostepne: |g| od_startu(g, 3), termin: |_, z| z.przyjete + 14, co_ile: 120,
+            wstep: fw(|g| format!("„{}, złotko, w spożywczym znowu nie ma papieru, a ja z moim biodrem w kolejce nie postoję. Przyniesiesz mi cztery rolki? Oddam pieniądze i coś dołożę.”", g.imie)),
+            po: "", dostepne: fd(|g| od_startu(g, 3)), termin: ft(|_, z| z.przyjete + 14), co_ile: 120,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś pani Halinie 4 rolki papieru toaletowego"), "blok", "Zanieś papier pani Halinie",
                     |g, _| brak(g, "papier", 4.0, "4 rolki papieru"), |g, _| {
@@ -285,14 +311,14 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }).p(|g, _| Some((g.ile("papier"), 4.0))),
             ],
-            nagroda_txt: |_, _| s("zwrot pieniędzy, 2 słoiki przetworów, +3 znajomości"),
-            nagroda: |g, _| { g.dodaj("przetwory", 2.0); g.znajomosci += 3.0; g.nastroj += 2.0; },
+            nagroda_txt: fs(|_, _| s("zwrot pieniędzy, 2 słoiki przetworów, +3 znajomości")),
+            nagroda: fnag(|g, _| { g.dodaj("przetwory", 2.0); g.znajomosci += 3.0; g.nastroj += 2.0; }),
         },
         Zad {
             id: "s_pomarancze", glowna: false, tytul: "Pomarańcze na Wigilię", kto: "Mama", gdzie: "m_kuchnia",
-            wstep: |_| s("„Na Wigilię muszą być pomarańcze, jak co roku. Rzucają je tylko przed świętami – postaraj się, dziecko. Dwa kilo wystarczą.”"),
-            po: "", dostepne: |g| { let d = g.data(); d.m == 12 && d.d <= 20 },
-            termin: |g, _| data_d(g.data().y, 12, 24), co_ile: 300,
+            wstep: fw(|_| s("„Na Wigilię muszą być pomarańcze, jak co roku. Rzucają je tylko przed świętami – postaraj się, dziecko. Dwa kilo wystarczą.”")),
+            po: "", dostepne: fd(|g| { let d = g.data(); d.m == 12 && d.d <= 20 }),
+            termin: ft(|g, _| data_d(g.data().y, 12, 24)), co_ile: 300,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś mamie 2 kg pomarańczy"), "m_kuchnia", "Daj mamie pomarańcze",
                     |g, _| brak(g, "pomarancze", 2.0, "2 kg pomarańczy"), |g, _| {
@@ -301,13 +327,13 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }).p(|g, _| Some((g.ile("pomarancze"), 2.0))),
             ],
-            nagroda_txt: |_, _| s("+8 nastroju, +2 zdrowia, makowiec od mamy"),
-            nagroda: |g, _| { g.nastroj += 8.0; g.zdrowie += 2.0; },
+            nagroda_txt: fs(|_, _| s("+8 nastroju, +2 zdrowia, makowiec od mamy")),
+            nagroda: fnag(|g, _| { g.nastroj += 8.0; g.zdrowie += 2.0; }),
         },
         Zad {
             id: "s_hydraulik", glowna: false, tytul: "Cieknący kran", kto: "Tata", gdzie: "m_lazienka",
-            wstep: |_| s("„Kran w łazience cieknie od tygodnia. Pan Zdzisio ze spółdzielni przyjdzie, ale wiesz… bez flaszki nawet nie spojrzy. Załatw jakąś porządną.”"),
-            po: "", dostepne: |g| od_startu(g, 20) && rodzice(g), termin: |_, z| z.przyjete + 21, co_ile: 0,
+            wstep: fw(|_| s("„Kran w łazience cieknie od tygodnia. Pan Zdzisio ze spółdzielni przyjdzie, ale wiesz… bez flaszki nawet nie spojrzy. Załatw jakąś porządną.”")),
+            po: "", dostepne: fd(|g| od_startu(g, 20) && rodzice(g)), termin: ft(|_, z| z.przyjete + 21), co_ile: 0,
             etapy: vec![
                 oddaj(|_, _| s("Postaw flaszkę hydraulikowi"), "m_lazienka", "Daj flaszkę hydraulikowi",
                     |g, _| if wodki(g) >= 1.0 { s("") } else { s("potrzeba butelki wódki") }, |g, _| {
@@ -317,13 +343,13 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }).p(|g, _| Some((wodki(g).min(1.0), 1.0))),
             ],
-            nagroda_txt: |_, _| s("+5 nastroju, +3 znajomości (hydraulik „swój”)"),
-            nagroda: |g, _| { g.nastroj += 5.0; g.znajomosci += 3.0; },
+            nagroda_txt: fs(|_, _| s("+5 nastroju, +3 znajomości (hydraulik „swój”)")),
+            nagroda: fnag(|g, _| { g.nastroj += 5.0; g.znajomosci += 3.0; }),
         },
         Zad {
             id: "s_kawa", glowna: false, tytul: "Kawa dla kierownika", kto: "Pani Bożenka, sekretarka", gdzie: "z_kierownik",
-            wstep: |g| format!("„Szef od miesiąca pije Inkę i jest nie do wytrzymania. Jakby {} zdobył{} prawdziwą kawę…” – mruga pani Bożenka.", g.p("pan", "pani"), g.p("", "a")),
-            po: "", dostepne: |g| od_startu(g, 40) && g.zatrudniony, termin: |_, z| z.przyjete + 14, co_ile: 180,
+            wstep: fw(|g| format!("„Szef od miesiąca pije Inkę i jest nie do wytrzymania. Jakby {} zdobył{} prawdziwą kawę…” – mruga pani Bożenka.", g.p("pan", "pani"), g.p("", "a"))),
+            po: "", dostepne: fd(|g| od_startu(g, 40) && g.zatrudniony), termin: ft(|_, z| z.przyjete + 14), co_ile: 180,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś kierownikowi paczkę prawdziwej kawy"), "z_kierownik", "Postaw kierownikowi kawę",
                     |g, _| { let w = w_pracy(g); if !w.is_empty() { w } else if g.ile("kawa") >= 1.0 || g.ile("p_kawa") >= 1.0 { s("") } else { s("potrzeba kawy naturalnej (albo Jacobsa z Peweksu)") } },
@@ -333,13 +359,13 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }),
             ],
-            nagroda_txt: |_, _| s("+8 reputacji, kierownik chętniej porozmawia o podwyżce"),
-            nagroda: |g, _| { g.reputacja += 8.0; g.cooldown.shift_remove("podwyzka"); },
+            nagroda_txt: fs(|_, _| s("+8 reputacji, kierownik chętniej porozmawia o podwyżce")),
+            nagroda: fnag(|g, _| { g.reputacja += 8.0; g.cooldown.shift_remove("podwyzka"); }),
         },
         Zad {
             id: "s_babcia", glowna: false, tytul: "Lekarstwa dla babci", kto: "Babcia Stasia", gdzie: "blok2",
-            wstep: |_| s("Babcia Stasia z drugiego bloku łapie Cię za rękaw: „Ciśnienie mi skacze, a w aptece pustki. Kup mi dwie Polopiryny i Rutinoscorbin, dobrze?”"),
-            po: "", dostepne: |g| od_startu(g, 10), termin: |_, z| z.przyjete + 10, co_ile: 150,
+            wstep: fw(|_| s("Babcia Stasia z drugiego bloku łapie Cię za rękaw: „Ciśnienie mi skacze, a w aptece pustki. Kup mi dwie Polopiryny i Rutinoscorbin, dobrze?”")),
+            po: "", dostepne: fd(|g| od_startu(g, 10)), termin: ft(|_, z| z.przyjete + 10), co_ile: 150,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś babci 2 × Polopirynę i 1 × Rutinoscorbin"), "blok2", "Zanieś babci lekarstwa",
                     |g, _| { let a = brak(g, "leki", 2.0, "2 × Polopiryna"); if !a.is_empty() { a } else { brak(g, "witaminy", 1.0, "Rutinoscorbin") } },
@@ -347,13 +373,13 @@ fn definicje() -> Vec<Zad> {
                         g.log("Babcia wciska Ci do kieszeni zwinięty banknot: „Bierz, bierz, na lody”.", "info"); Ok(()) })
                     .p(|g, _| Some((g.ile("leki").min(2.0) + g.ile("witaminy").min(1.0), 3.0))),
             ],
-            nagroda_txt: |g, _| format!("{} od babci, +4 nastroju", zl(kw(g, 300.0))),
-            nagroda: |g, _| { let k = kw(g, 300.0); g.gotowka_zmien(k); g.nastroj += 4.0; },
+            nagroda_txt: fs(|g, _| format!("{} od babci, +4 nastroju", zl(kw(g, 300.0)))),
+            nagroda: fnag(|g, _| { let k = kw(g, 300.0); g.gotowka_zmien(k); g.nastroj += 4.0; }),
         },
         Zad {
             id: "s_kolejka", glowna: false, tytul: "Szkoła kolejkowa", kto: "Pani Krysia z ławki", gdzie: "lawka",
-            wstep: |_| s("„Do kolejki trzeba mieć nosa i cierpliwość, młody człowieku. Postój swoje – osiem godzin – to pogadamy. Powiem ci, gdzie i kiedy co rzucają.”"),
-            po: "", dostepne: |g| od_startu(g, 5), termin: |_, z| z.przyjete + 30, co_ile: 0,
+            wstep: fw(|_| s("„Do kolejki trzeba mieć nosa i cierpliwość, młody człowieku. Postój swoje – osiem godzin – to pogadamy. Powiem ci, gdzie i kiedy co rzucają.”")),
+            po: "", dostepne: fd(|g| od_startu(g, 5)), termin: ft(|_, z| z.przyjete + 30), co_ile: 0,
             etapy: vec![
                 auto(|_, _| s("Postój w kolejkach łącznie 8 godzin"), "spozywczy", |g, z| g.stat_v("kolejki_h") - z.baza >= 8.0)
                     .b(|g| g.stat_v("kolejki_h")).p(|g, z| Some((g.stat_v("kolejki_h") - z.baza, 8.0))),
@@ -362,15 +388,15 @@ fn definicje() -> Vec<Zad> {
                     Ok(())
                 }),
             ],
-            nagroda_txt: |_, _| s("+6 znajomości, 1 kg cukru i rolka papieru z jej zapasów"),
-            nagroda: |g, _| { g.znajomosci += 6.0; g.dodaj("cukier", 1.0); g.dodaj("papier", 1.0); },
+            nagroda_txt: fs(|_, _| s("+6 znajomości, 1 kg cukru i rolka papieru z jej zapasów")),
+            nagroda: fnag(|g, _| { g.znajomosci += 6.0; g.dodaj("cukier", 1.0); g.dodaj("papier", 1.0); }),
         },
         Zad {
             id: "s_mecz", glowna: false, tytul: "Mundial w telewizji", kto: "Koledzy z garaży", gdzie: "garaze",
-            wstep: |g| format!("„Mundial {}! Oglądamy u Heńka w garażu na „Neptunie”. Ty stawiasz piwo – sześć butelek, bo nas sporo.”", g.data().y),
-            po: "", dostepne: |g| { let d = g.data(); match d.y { 1978 => (d.m == 5 && d.d >= 25) || (d.m == 6 && d.d <= 20),
-                1982 => d.m == 6 || (d.m == 7 && d.d <= 8), 1986 => (d.m == 5 && d.d >= 25) || (d.m == 6 && d.d <= 25), _ => false } },
-            termin: |g, _| { let y = g.data().y; if y == 1982 { data_d(1982, 7, 11) } else { data_d(y, 6, 28) } }, co_ile: 200,
+            wstep: fw(|g| format!("„Mundial {}! Oglądamy u Heńka w garażu na „Neptunie”. Ty stawiasz piwo – sześć butelek, bo nas sporo.”", g.data().y)),
+            po: "", dostepne: fd(|g| { let d = g.data(); match d.y { 1978 => (d.m == 5 && d.d >= 25) || (d.m == 6 && d.d <= 20),
+                1982 => d.m == 6 || (d.m == 7 && d.d <= 8), 1986 => (d.m == 5 && d.d >= 25) || (d.m == 6 && d.d <= 25), _ => false } }),
+            termin: ft(|g, _| { let y = g.data().y; if y == 1982 { data_d(1982, 7, 11) } else { data_d(y, 6, 28) } }), co_ile: 200,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś 6 piw na mecz"), "garaze", "Przynieś piwo na mecz",
                     |g, _| brak(g, "piwo", 6.0, "6 piw"), |g, _| {
@@ -385,14 +411,14 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }).p(|g, _| Some((g.ile("piwo"), 6.0))),
             ],
-            nagroda_txt: |_, _| s("+10 nastroju, +4 znajomości"),
-            nagroda: |g, _| { g.nastroj += 10.0; g.znajomosci += 4.0; },
+            nagroda_txt: fs(|_, _| s("+10 nastroju, +4 znajomości")),
+            nagroda: fnag(|g, _| { g.nastroj += 10.0; g.znajomosci += 4.0; }),
         },
         Zad {
             id: "s_bibula", glowna: false, tytul: "Paczka od wikarego", kto: "Ksiądz wikary", gdzie: "kosciol",
-            wstep: |_| s("Po mszy wikary prosi Cię do zakrystii: „Jest paczka z książkami. Trzeba ją zanieść pod czternastkę w drugim bloku. Tylko ostrożnie – wiesz, jakie czasy.”"),
-            po: "", dostepne: |g| g.dzien >= data_d(1982, 1, 15) && g.dzien <= data_d(1988, 12, 31) && (g.opozycja >= 5.0 || g.solidarnosc) && !g.tw,
-            termin: |_, z| z.przyjete + 10, co_ile: 180,
+            wstep: fw(|_| s("Po mszy wikary prosi Cię do zakrystii: „Jest paczka z książkami. Trzeba ją zanieść pod czternastkę w drugim bloku. Tylko ostrożnie – wiesz, jakie czasy.”")),
+            po: "", dostepne: fd(|g| g.dzien >= data_d(1982, 1, 15) && g.dzien <= data_d(1988, 12, 31) && (g.opozycja >= 5.0 || g.solidarnosc) && !g.tw),
+            termin: ft(|_, z| z.przyjete + 10), co_ile: 180,
             etapy: vec![
                 oddaj(|_, _| s("Odbierz paczkę z bibułą w zakrystii"), "kosciol", "Odbierz paczkę od wikarego", |g, _| g.w_godz(7, 20), |g, _| {
                     g.dodaj("bibula", 3.0);
@@ -407,13 +433,13 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }),
             ],
-            nagroda_txt: |_, _| s("+6 opozycji, +5 nastroju"),
-            nagroda: |g, _| { g.opozycja += 6.0; g.nastroj += 5.0; },
+            nagroda_txt: fs(|_, _| s("+6 opozycji, +5 nastroju")),
+            nagroda: fnag(|g, _| { g.opozycja += 6.0; g.nastroj += 5.0; }),
         },
         Zad {
             id: "s_dzinsy", glowna: false, tytul: "Dżinsy dla kuzyna Mietka", kto: "Kuzyn Mietek", gdzie: "blok2",
-            wstep: |_| s("Kuzyn Mietek idzie na zabawę w Domu Kultury: „Załatw mi dżinsy, prawdziwe Levisy, z naszywką. Zapłacę więcej niż w Peweksie, słowo!”"),
-            po: "", dostepne: |g| od_startu(g, 25) && g.towar_w_epoce("p_jeansy"), termin: |_, z| z.przyjete + 30, co_ile: 0,
+            wstep: fw(|_| s("Kuzyn Mietek idzie na zabawę w Domu Kultury: „Załatw mi dżinsy, prawdziwe Levisy, z naszywką. Zapłacę więcej niż w Peweksie, słowo!”")),
+            po: "", dostepne: fd(|g| od_startu(g, 25) && g.towar_w_epoce("p_jeansy")), termin: ft(|_, z| z.przyjete + 30), co_ile: 0,
             etapy: vec![
                 oddaj(|_, _| s("Zdobądź dżinsy (z Peweksu albo „szyte” z bazaru) i oddaj Mietkowi"), "blok2", "Oddaj dżinsy Mietkowi",
                     |g, _| if g.trwale_ma("p_jeansy") || g.trwale_ma("b_jeansy") { s("") } else { s("potrzebne dżinsy (Pewex albo bazar)") }, |g, _| {
@@ -427,13 +453,13 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }),
             ],
-            nagroda_txt: |_, _| s("Mietek płaci z nawiązką, +3 znajomości"),
-            nagroda: |g, _| { g.znajomosci += 3.0; },
+            nagroda_txt: fs(|_, _| s("Mietek płaci z nawiązką, +3 znajomości")),
+            nagroda: fnag(|g, _| { g.znajomosci += 3.0; }),
         },
         Zad {
             id: "s_guma", glowna: false, tytul: "Gumy Donald dla Jacusia", kto: "Jacuś spod trzepaka", gdzie: "park",
-            wstep: |_| s("Jacuś, syn sąsiada, ma oczy jak spodki: „A pan… a pan może kupić w Peweksie gumy Donald? Trzy! Brakuje mi historyjki numer 49!”"),
-            po: "", dostepne: |g| od_startu(g, 15) && g.towar_w_epoce("p_guma"), termin: |_, z| z.przyjete + 20, co_ile: 200,
+            wstep: fw(|_| s("Jacuś, syn sąsiada, ma oczy jak spodki: „A pan… a pan może kupić w Peweksie gumy Donald? Trzy! Brakuje mi historyjki numer 49!”")),
+            po: "", dostepne: fd(|g| od_startu(g, 15) && g.towar_w_epoce("p_guma")), termin: ft(|_, z| z.przyjete + 20), co_ile: 200,
             etapy: vec![
                 oddaj(|_, _| s("Kup w Peweksie 3 gumy Donald i daj Jacusiowi"), "park", "Daj Jacusiowi gumy Donald",
                     |g, _| brak(g, "p_guma", 3.0, "3 gumy Donald"), |g, _| {
@@ -442,13 +468,13 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }).p(|g, _| Some((g.ile("p_guma"), 3.0))),
             ],
-            nagroda_txt: |_, _| s("+5 nastroju, +3 znajomości"),
-            nagroda: |g, _| { g.nastroj += 5.0; g.znajomosci += 3.0; },
+            nagroda_txt: fs(|_, _| s("+5 nastroju, +3 znajomości")),
+            nagroda: fnag(|g, _| { g.nastroj += 5.0; g.znajomosci += 3.0; }),
         },
         Zad {
             id: "s_imieniny", glowna: false, tytul: "Imieniny taty", kto: "Mama", gdzie: "m_kuchnia",
-            wstep: |_| s("„W sobotę imieniny ojca, przyjdą wujkowie. Potrzebuję półtora kilo mięsa na schabowe i flaszkę. Pomożesz?”"),
-            po: "", dostepne: |g| od_startu(g, 50) && rodzice(g), termin: |_, z| z.przyjete + 7, co_ile: 365,
+            wstep: fw(|_| s("„W sobotę imieniny ojca, przyjdą wujkowie. Potrzebuję półtora kilo mięsa na schabowe i flaszkę. Pomożesz?”")),
+            po: "", dostepne: fd(|g| od_startu(g, 50) && rodzice(g)), termin: ft(|_, z| z.przyjete + 7), co_ile: 365,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś mamie 1,5 kg mięsa i butelkę wódki"), "m_kuchnia", "Daj mamie zakupy na imieniny",
                     |g, _| { let a = brak(g, "mieso", 1.5, "1,5 kg mięsa"); if !a.is_empty() { a } else if wodki(g) >= 1.0 { s("") } else { s("potrzeba butelki wódki") } },
@@ -456,13 +482,13 @@ fn definicje() -> Vec<Zad> {
                         g.log("Sałatka jarzynowa, schabowe, galareta i „Sto lat”. Wujek Zenek opowiada ten sam dowcip co rok temu.", "dobry"); Ok(()) })
                     .p(|g, _| Some((g.ile("mieso").min(1.5) + wodki(g).min(1.0), 2.5))),
             ],
-            nagroda_txt: |_, _| s("+7 nastroju, +2 znajomości"),
-            nagroda: |g, _| { g.nastroj += 7.0; g.znajomosci += 2.0; },
+            nagroda_txt: fs(|_, _| s("+7 nastroju, +2 znajomości")),
+            nagroda: fnag(|g, _| { g.nastroj += 7.0; g.znajomosci += 2.0; }),
         },
         Zad {
             id: "s_list", glowna: false, tytul: "List do cioci w Chicago", kto: "Ciocia Wanda z Chicago", gdzie: "poczta",
-            wstep: |_| s("Na poczcie czeka kartka od cioci Wandy z Chicago: „Napiszcie, jak Wam się żyje, kochani”. Adres zwrotny po angielsku, znaczek z Lincolnem."),
-            po: "", dostepne: |g| od_startu(g, 20), termin: |_, z| z.przyjete + 120, co_ile: 365,
+            wstep: fw(|_| s("Na poczcie czeka kartka od cioci Wandy z Chicago: „Napiszcie, jak Wam się żyje, kochani”. Adres zwrotny po angielsku, znaczek z Lincolnem.")),
+            po: "", dostepne: fd(|g| od_startu(g, 20)), termin: ft(|_, z| z.przyjete + 120), co_ile: 365,
             etapy: vec![
                 oddaj(|g, _| format!("Wyślij list lotniczy do Chicago ({})", zl(kw(g, 30.0))), "poczta", "Wyślij list lotniczy do Chicago",
                     |g, _| { let w = g.w_godz(8, 18); if !w.is_empty() { w } else if g.gotowka >= kw(g, 30.0) { s("") } else { s("brak pieniędzy na znaczki") } },
@@ -477,13 +503,13 @@ fn definicje() -> Vec<Zad> {
                     Ok(())
                 }),
             ],
-            nagroda_txt: |_, _| s("$ 30, 2 czekolady Milka i kawa Jacobs, +6 nastroju"),
-            nagroda: |g, _| { g.nastroj += 6.0; },
+            nagroda_txt: fs(|_, _| s("$ 30, 2 czekolady Milka i kawa Jacobs, +6 nastroju")),
+            nagroda: fnag(|g, _| { g.nastroj += 6.0; }),
         },
         Zad {
             id: "s_czyn", glowna: false, tytul: "Czyn społeczny", kto: "Sekretarz POP", gdzie: "z_pop",
-            wstep: |_| s("Sekretarz POP wiesza na tablicy plakat: „Zakład pracy wzorowej!”. „Plan trzeba dowieźć, towarzyszu. Trzy razy zostańcie po szychcie – pójdzie w sprawozdaniu do KW.”"),
-            po: "", dostepne: |g| od_startu(g, 30) && g.zatrudniony, termin: |_, z| z.przyjete + 21, co_ile: 200,
+            wstep: fw(|_| s("Sekretarz POP wiesza na tablicy plakat: „Zakład pracy wzorowej!”. „Plan trzeba dowieźć, towarzyszu. Trzy razy zostańcie po szychcie – pójdzie w sprawozdaniu do KW.”")),
+            po: "", dostepne: fd(|g| od_startu(g, 30) && g.zatrudniony), termin: ft(|_, z| z.przyjete + 21), co_ile: 200,
             etapy: vec![
                 auto(|_, _| s("Zostań 3 razy na nadgodzinach po szychcie"), "z_stanowisko", |_, z| z.licz >= 3)
                     .l("Nadgodziny").p(|_, z| Some((i(z.licz), 3.0))),
@@ -492,27 +518,27 @@ fn definicje() -> Vec<Zad> {
                     Ok(())
                 }),
             ],
-            nagroda_txt: |g, _| format!("premia {} i +8 reputacji", zl(kw_p(g, 300.0))),
-            nagroda: |g, _| { let k = kw_p(g, 300.0); g.gotowka_zmien(k); g.reputacja += if g.partia { 12.0 } else { 8.0 }; g.opozycja -= 2.0; },
+            nagroda_txt: fs(|g, _| format!("premia {} i +8 reputacji", zl(kw_p(g, 300.0)))),
+            nagroda: fnag(|g, _| { let k = kw_p(g, 300.0); g.gotowka_zmien(k); g.reputacja += if g.partia { 12.0 } else { 8.0 }; g.opozycja -= 2.0; }),
         },
         Zad {
             id: "s_walkman", glowna: false, tytul: "Walkman dla syna dyrektora", kto: "Dyrektor zakładu", gdzie: "z_kierownik",
-            wstep: |_| s("Dyrektor zagląda do pokoju kierownika i mówi jakby od niechcenia: „Syn ma osiemnastkę, marzy o walkmanie. Gdyby ktoś pomógł… zapamiętam to przy regulacji płac.”"),
-            po: "", dostepne: |g| g.towar_w_epoce("p_walkman") && g.zatrudniony && g.reputacja >= 40.0, termin: |_, z| z.przyjete + 45, co_ile: 0,
+            wstep: fw(|_| s("Dyrektor zagląda do pokoju kierownika i mówi jakby od niechcenia: „Syn ma osiemnastkę, marzy o walkmanie. Gdyby ktoś pomógł… zapamiętam to przy regulacji płac.”")),
+            po: "", dostepne: fd(|g| g.towar_w_epoce("p_walkman") && g.zatrudniony && g.reputacja >= 40.0), termin: ft(|_, z| z.przyjete + 45), co_ile: 0,
             etapy: vec![
                 oddaj(|_, _| s("Kup walkmana Sony w Peweksie i podaruj dyrektorowi"), "z_kierownik", "Podaruj dyrektorowi walkmana",
                     |g, _| { let w = w_pracy(g); if !w.is_empty() { w } else if g.trwale_ma("p_walkman") { s("") } else { s("potrzebny walkman Sony (Pewex)") } },
                     |g, _| { g.trwale.retain(|x| x != "p_walkman");
                         g.log("Dyrektor zamyka pudełko w szufladzie biurka. „Porozmawiamy o pana… o Twojej przyszłości”.", "info"); Ok(()) }),
             ],
-            nagroda_txt: |_, _| s("wyższa grupa zaszeregowania (+10% pensji), +10 reputacji"),
-            nagroda: |g, _| { g.pensja_baza = py_round_n(g.pensja_baza * 1.1, 2); g.reputacja += 10.0;
-                g.log("Od przyszłego miesiąca wyższa grupa zaszeregowania. Koledzy jakby chłodniejsi.", "dobry"); },
+            nagroda_txt: fs(|_, _| s("wyższa grupa zaszeregowania (+10% pensji), +10 reputacji")),
+            nagroda: fnag(|g, _| { g.pensja_baza = py_round_n(g.pensja_baza * 1.1, 2); g.reputacja += 10.0;
+                g.log("Od przyszłego miesiąca wyższa grupa zaszeregowania. Koledzy jakby chłodniejsi.", "dobry"); }),
         },
         Zad {
             id: "s_farba", glowna: false, tytul: "Farba dla taty", kto: "Tata", gdzie: "m_drzwi",
-            wstep: |_| s("„Piwnica się sypie, a farby w sklepie nie ma od pół roku. U was w zakładzie farby pełno, co?” – tata puszcza oko."),
-            po: "", dostepne: |g| od_startu(g, 35) && g.zatrudniony && rodzice(g), termin: |_, z| z.przyjete + 21, co_ile: 240,
+            wstep: fw(|_| s("„Piwnica się sypie, a farby w sklepie nie ma od pół roku. U was w zakładzie farby pełno, co?” – tata puszcza oko.")),
+            po: "", dostepne: fd(|g| od_startu(g, 35) && g.zatrudniony && rodzice(g)), termin: ft(|_, z| z.przyjete + 21), co_ile: 240,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś tacie 2 × materiał „wyniesiony” z zakładu"), "m_drzwi", "Daj tacie materiał z zakładu",
                     |g, _| brak(g, "material", 2.0, "2 × materiał z zakładu („Wynieś coś z zakładu”)"), |g, _| {
@@ -521,13 +547,13 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }).p(|g, _| Some((g.ile("material"), 2.0))),
             ],
-            nagroda_txt: |_, _| s("+5 nastroju i „Wyborowa” od taty"),
-            nagroda: |g, _| { g.nastroj += 5.0; g.dodaj("wyborowa", 1.0); },
+            nagroda_txt: fs(|_, _| s("+5 nastroju i „Wyborowa” od taty")),
+            nagroda: fnag(|g, _| { g.nastroj += 5.0; g.dodaj("wyborowa", 1.0); }),
         },
         Zad {
             id: "s_wesele", glowna: false, tytul: "Wódka na wesele kuzynki", kto: "Ciotka Józefa", gdzie: "blok2",
-            wstep: |_| s("Ciotka Józefa wyprawia wesele córce: „Na kartki dostanę ledwo parę butelek, a gości będzie sześćdziesiąt! Załatw sześć flaszek – oddam z nawiązką.”"),
-            po: "", dostepne: |g| od_startu(g, 60), termin: |_, z| z.przyjete + 30, co_ile: 0,
+            wstep: fw(|_| s("Ciotka Józefa wyprawia wesele córce: „Na kartki dostanę ledwo parę butelek, a gości będzie sześćdziesiąt! Załatw sześć flaszek – oddam z nawiązką.”")),
+            po: "", dostepne: fd(|g| od_startu(g, 60)), termin: ft(|_, z| z.przyjete + 30), co_ile: 0,
             etapy: vec![
                 oddaj(|_, _| s("Przynieś ciotce 6 butelek wódki"), "blok2", "Oddaj ciotce wódkę na wesele",
                     |g, _| if wodki(g) >= 6.0 { s("") } else { format!("potrzeba 6 butelek wódki (masz {})", py_g(wodki(g))) }, |g, _| {
@@ -539,13 +565,13 @@ fn definicje() -> Vec<Zad> {
                         Ok(())
                     }).p(|g, _| Some((wodki(g), 6.0))),
             ],
-            nagroda_txt: |_, _| s("zwrot z nawiązką, +6 znajomości, +4 nastroju"),
-            nagroda: |g, _| { g.znajomosci += 6.0; g.nastroj += 4.0; },
+            nagroda_txt: fs(|_, _| s("zwrot z nawiązką, +6 znajomości, +4 nastroju")),
+            nagroda: fnag(|g, _| { g.znajomosci += 6.0; g.nastroj += 4.0; }),
         },
         Zad {
             id: "s_komunia", glowna: false, tytul: "Komunia chrześniaka", kto: "Siostra", gdzie: "kosciol",
-            wstep: |_| s("Siostra przypomina: „W maju komunia Tomka, a ty jesteś chrzestny! Przyjdź na mszę i przynieś mu coś słodkiego – zegarek kupi babcia”."),
-            po: "", dostepne: |g| { let d = g.data(); d.m == 5 && d.d <= 15 }, termin: |g, _| data_d(g.data().y, 5, 31), co_ile: 300,
+            wstep: fw(|_| s("Siostra przypomina: „W maju komunia Tomka, a ty jesteś chrzestny! Przyjdź na mszę i przynieś mu coś słodkiego – zegarek kupi babcia”.")),
+            po: "", dostepne: fd(|g| { let d = g.data(); d.m == 5 && d.d <= 15 }), termin: ft(|g, _| data_d(g.data().y, 5, 31)), co_ile: 300,
             etapy: vec![
                 oddaj(|_, _| s("Daj chrześniakowi 2 czekolady"), "kosciol", "Daj chrześniakowi prezent",
                     |g, _| if czekolady(g) >= 2.0 { s("") } else { s("potrzeba 2 czekolad") }, |g, _| {
@@ -557,21 +583,21 @@ fn definicje() -> Vec<Zad> {
                     }).p(|g, _| Some((czekolady(g), 2.0))),
                 auto(|_, _| s("Bądź na mszy w parafii"), "kosciol", |_, z| z.licz >= 1).l("Msza"),
             ],
-            nagroda_txt: |_, _| s("+6 nastroju, +3 reputacji"),
-            nagroda: |g, _| { g.nastroj += 6.0; g.reputacja += 3.0; },
+            nagroda_txt: fs(|_, _| s("+6 nastroju, +3 reputacji")),
+            nagroda: fnag(|g, _| { g.nastroj += 6.0; g.reputacja += 3.0; }),
         },
         Zad {
             id: "s_dzialka", glowna: false, tytul: "Pomoc na działce", kto: "Pan Józef z ROD", gdzie: "dzialki",
-            wstep: |_| s("Pan Józef opiera się na grabiach: „Krzyż mnie łupie, a tu pomidory trzeba palikować. Pomożesz staremu? Nie zostaniesz bez zapłaty”."),
-            po: "", dostepne: |g| { let d = g.data(); (5..=9).contains(&d.m) && od_startu(g, 7) }, termin: |_, z| z.przyjete + 14, co_ile: 120,
+            wstep: fw(|_| s("Pan Józef opiera się na grabiach: „Krzyż mnie łupie, a tu pomidory trzeba palikować. Pomożesz staremu? Nie zostaniesz bez zapłaty”.")),
+            po: "", dostepne: fd(|g| { let d = g.data(); (5..=9).contains(&d.m) && od_startu(g, 7) }), termin: ft(|_, z| z.przyjete + 14), co_ile: 120,
             etapy: vec![
                 oddaj(|_, _| s("Popracuj 3 godziny na działce pana Józefa"), "dzialki", "Pomóż panu Józefowi na działce",
                     |g, _| { if g.godzina > 18.0 { s("robi się ciemno") } else if !g.ma_czas(3.0) { s("za mało czasu (3 h)") } else { s("") } },
                     |g, _| { g.uplyw(3.0); g.zdrowie += 2.0;
                         g.log("Palikujesz pomidory, pan Józef opowiada o wojnie. Na koniec – kompot z altanki.", "info"); Ok(()) }),
             ],
-            nagroda_txt: |_, _| s("3 słoiki przetworów i jajka ze wsi, +3 nastroju"),
-            nagroda: |g, _| { g.dodaj("przetwory", 3.0); g.dodaj("jajka", 1.0); g.nastroj += 3.0; },
+            nagroda_txt: fs(|_, _| s("3 słoiki przetworów i jajka ze wsi, +3 nastroju")),
+            nagroda: fnag(|g, _| { g.dodaj("przetwory", 3.0); g.dodaj("jajka", 1.0); g.nastroj += 3.0; }),
         },
     ]
 }
@@ -657,31 +683,54 @@ impl Gra {
     /// Po każdej akcji i po każdym dniu: nowe misje i zlecenia, postęp, terminy.
     pub fn zadania_sprawdz(&mut self) {
         if crate::zgodnosc() || self.koniec.is_some() { return; }
+        // limit ogłoszeń z puli liczony raz na całe sprawdzenie
+        let mut pula_wolna = self.cd("zlecenie_pula") && self.zadania.iter().filter(|(k, v)| z_puli(k) && v.stan == "dostepne").count() < MAX_ZLECEN;
         for z in zad() {
             let st = self.zadania.get(z.id).cloned();
             match st {
                 None => {
                     if !z.po.is_empty() && !self.zrobione(z.po) { continue; }
+                    let pula = z_puli(z.id);
+                    if pula && !(pula_wolna && self.pula_dzis(z.id)) { continue; }
                     if !(z.dostepne)(self) { continue; }
                     if z.glowna { self.zad_rozpocznij(z); } else {
-                        self.zad_ustaw(z.id, StanZad { stan: s("dostepne"), ..Default::default() });
+                        self.zad_ustaw(z.id, StanZad { stan: s("dostepne"), od: self.dzien, ..Default::default() });
                         self.zad_ogloszenie(z);
+                        if pula { self.ustaw_cd("zlecenie_pula", ODSTEP_ZLECEN); pula_wolna = false; }
                     }
                 }
                 Some(st) => match st.stan.as_str() {
-                    "dostepne" => { if !(z.dostepne)(self) { self.zadania.shift_remove(z.id); } }
+                    "dostepne" => {
+                        let przeterm = z_puli(z.id) && self.dzien - st.od > WAZNOSC_ZLECENIA;
+                        if przeterm || !(z.dostepne)(self) {
+                            if przeterm { let k = format!("zl_{}", z.id); self.ustaw_cd(&k, POWROT_ZLECENIA); }
+                            if st.razy > 0 {
+                                // powtarzalne – wraca do historii jako wykonane
+                                let n = StanZad { stan: s("zrobione"), razy: st.razy, cd: self.dzien + z.co_ile.max(30), ..Default::default() };
+                                self.zad_ustaw(z.id, n);
+                            } else { self.zadania.shift_remove(z.id); }
+                        }
+                    }
                     "aktywne" => self.zad_postep(z, st),
                     _ => {
                         let wraca = !z.glowna && (z.co_ile > 0 || st.stan == "porzucone") && self.dzien >= st.cd;
-                        if wraca && (z.dostepne)(self) {
-                            let n = StanZad { stan: s("dostepne"), razy: st.razy, cd: st.cd, ..Default::default() };
+                        let pula = z_puli(z.id);
+                        if wraca && (!pula || (pula_wolna && self.pula_dzis(z.id))) && (z.dostepne)(self) {
+                            let n = StanZad { stan: s("dostepne"), razy: st.razy, cd: st.cd, od: self.dzien, ..Default::default() };
                             self.zad_ustaw(z.id, n);
                             self.zad_ogloszenie(z);
+                            if pula { self.ustaw_cd("zlecenie_pula", ODSTEP_ZLECEN); pula_wolna = false; }
                         }
                     }
                 },
             }
         }
+    }
+
+    /// Zlecenia z puli pojawiają się w różne dni, a nie zawsze pierwsze z listy.
+    fn pula_dzis(&self, id: &str) -> bool {
+        let h = id.bytes().fold(7u64, |a, b| a.wrapping_mul(31).wrapping_add(b as u64));
+        (h.wrapping_add(self.dzien as u64)) % 5 == 0
     }
 
     /// Licznik akcji („Odwiedź znajomych”, „Nadgodziny”…) dla bieżących etapów.
@@ -800,6 +849,12 @@ impl Gra {
         let mut v = vec![];
         for z in zad() {
             let st = match self.zadania.get(z.id) { Some(x) => x, None => continue };
+            if st.stan != "aktywne" && st.stan != "dostepne" {
+                // historia: interfejs pokazuje tylko tytuł, stan i liczbę wykonań
+                v.push(json!({"id": z.id, "glowna": z.glowna, "tytul": z.tytul, "kto": z.kto, "stan": st.stan, "razy": st.razy, "etapy": [], "gdzie": "",
+                    "wybor": wybor_txt(z.id, st.wybor).map(|(e, k)| json!([crate::zadania_gen::tekst(self, e), k])).unwrap_or(Value::Null)}));
+                continue;
+            }
             let zrob = st.stan == "zrobione";
             let akt = if st.stan == "aktywne" { z.etapy.get(st.etap as usize) } else { None };
             let etapy: Vec<Value> = z.etapy.iter().enumerate().map(|(i, e)| {
@@ -817,7 +872,8 @@ impl Gra {
                 "etapy": etapy, "cel": akt.map(|e| (e.cel)(self, st)).unwrap_or_default(), "akcja": akt.map(|e| e.akcja).unwrap_or(""),
                 "gdzie": gdzie, "gdzie_n": miejsce(gdzie), "postep": postep, "gotowe": gotowe, "powod": powod,
                 "termin": if t > 0 { krotka_data(t) } else { s("") }, "dni": if t > 0 { t - self.dzien } else { -1 },
-                "nagroda": (z.nagroda_txt)(self, st), "wstep": if st.stan == "dostepne" { (z.wstep)(self) } else { s("") }, "razy": st.razy,
+                "nagroda": (z.nagroda_txt)(self, st), "wstep": if st.stan == "dostepne" || (z.glowna && st.stan == "aktywne") { (z.wstep)(self) } else { s("") }, "razy": st.razy,
+                "wybor": wybor_txt(z.id, st.wybor).map(|(e, k)| json!([crate::zadania_gen::tekst(self, e), k])).unwrap_or(Value::Null),
             }));
         }
         Value::Array(v)

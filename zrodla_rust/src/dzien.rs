@@ -138,6 +138,7 @@ impl Gra {
     }
 
     pub fn koniec_dnia(&mut self) -> R {
+        if !self.zatrudniony && (self.wojsko || self.milicja) { self.wyjdz_ze_sluzby(); }   // stara flaga po zwolnieniu (bez wydalenia ze służby)
         if self.nieobecny {
             let zm = match self.nieobecny_typ.as_deref() {
                 Some("internowanie") => (-0.6, -0.25), Some("wiezienie") => (-0.8, -0.3), Some("wczasy") => (2.0, 1.0),

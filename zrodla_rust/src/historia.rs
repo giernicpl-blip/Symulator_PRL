@@ -109,7 +109,7 @@ impl Gra {
     }
 
     fn h_czerwiec76(&mut self) -> R {
-        if self.miasto == "Radom" && !self.nieobecny {
+        if self.miasto == "Radom" && !self.nieobecny && !self.sluzba() {
             let i = self.wybor("Radom, 25 czerwca 1976", "Rano w „Łuczniku” staje produkcja. Załoga wychodzi z hal i maszeruje pod gmach Komitetu Wojewódzkiego PZPR. Ludzie krzyczą, że nie stać ich na nowe ceny. Koledzy wołają Cię ze sobą.",
                 &sv(&["Idę z załogą pod Komitet", "Zostaję w zakładzie / wracam do domu"]))?;
             if i == 0 {

@@ -13,6 +13,7 @@ oraz kryptografia kont. Kompiluje się do WebAssembly (`silnik_wasm.js`, ~300 KB
 * `akcje.rs`, `akcje2.rs`, `podroze.rs`, `milicja.rs` – wszystko, co gracz może zrobić.
 * `most.rs` – API dla interfejsu (nowa gra, zapis/wczytanie z walidacją, dialogi, stan).
 * `zadania.rs` – misje fabularne (8, od pierwszej dniówki do 1989) i zadania poboczne (18 zleceń rodziny, sąsiadów i kolegów): etapy, liczniki, terminy, nagrody, powtarzalne zlecenia.
+* `fuchy.rs` – kolega z wydziału: rozmowy, papierosy/flaszka dla niego i fuchy zlecane mu na zakładowej maszynie (podział zarobku, wpadki u mistrza, „sypanie”, kradzież materiału → MO).
 * `konta.rs` – konta graczy: Argon2id (hasło → klucz), AES-256-GCM (zapis gry, znajomi), Ed25519 (podpisy w multiplayerze).
 * `wasm.rs` – jedno wejście `prl_wywolaj` (JSON `{"f": nazwa, "a": [argumenty]}`) i bufor wyniku.
 

@@ -121,6 +121,7 @@ pub struct Gra {
     pub mo_notowany: i64,
     pub mo_donosy: i64,
     #[serde(default)] pub zadania: IndexMap<String, crate::zadania::StanZad>,
+    #[serde(default)] pub kolega: crate::fuchy::Kolega,
     pub web_sesja: Option<Sesja>,
     #[serde(skip)] pub ui: Ui,
     #[serde(skip, default = "los_domyslny")] pub los: Los,
@@ -157,6 +158,7 @@ impl Gra {
             wczasy_termin: None, akcje_dzis: vec![], strajk_wujek: false, nieobecny: false, nieobecny_typ: None,
             przerwij: false, stat, koniec: None, w_podrozy: None, nocleg_rodzina: false,
             mo_poszukiwany: 0, mo_wypil: 0, mo_notowany: 0, mo_donosy: 0, zadania: IndexMap::new(), web_sesja: None,
+            kolega: crate::fuchy::Kolega { imie: crate::fuchy::imie_kolegi(imie), ..Default::default() },
             ui, los, dziennik_nowe: vec![],
         };
         g.wydaj_kartki();

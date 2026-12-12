@@ -96,6 +96,7 @@ pub fn wczytaj(txt: &str) -> Result<(), String> {
     if !(g.gotowka.is_finite() && g.dolary.is_finite() && g.pko.is_finite()) { return Err(s("liczby poza zakresem")); }
     if g.zadania.len() > 200 { return Err(s("za dużo zadań w zapisie")); }
     g.zadania_napraw();
+    g.kolega_napraw();
     // los: nowe ziarno z poprzedniego stanu (zapis nie przechowuje generatora)
     S.with(|s| {
         let mut sl = s.borrow_mut();
@@ -395,6 +396,11 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
     linie.push(format!("RODZINA: {}{}", if g.malzonek { "małżeństwo" } else if g.zareczyny { "zaręczyny" } else { "stan wolny" },
         if g.dzieci != 0 { format!(", dzieci: {}", g.dzieci) } else { s("") }));
     if let Some(p) = &g.partner { if !g.malzonek { linie.push(format!("  {} – relacja {:.0}/100", p, g.relacja)); } }
+    if g.zatrudniony {
+        let k = &g.kolega;
+        linie.push(format!("KOLEGA Z WYDZIAŁU: {} – relacja {:.0}/100, fuchy dla Ciebie: {}{}", k.imie, k.relacja, k.fuchy,
+            if g.dzien < k.obrazony_do { " (obrażony)" } else { "" }));
+    }
     linie.push(s(""));
     linie.push(s("SPRZĘTY:"));
     if g.trwale.is_empty() { linie.push(s("  (nic poza tym, co mają rodzice)")); } else { for x in &g.trwale { linie.push(format!("  • {}", tow(x).n)); } }

@@ -120,6 +120,7 @@ impl Gra {
                 &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień pracy" }, if self.godzina <= 15.5 { "" } else { "tylko zaraz po zmianie" }, if dz("nadg") { "już dziś" } else { "" }]));
             l.a("Praca", "Fucha na zakładowej maszynie", "3 h", f(Gra::a_fucha_zaklad),
                 &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień pracy" }, if self.godzina <= 16.0 { "" } else { "za późno" }, if dz("fucha") { "już dziś" } else { "" }]));
+            self.akcje_fuchy(&mut l);
             l.a("Praca", "Wynieś coś z zakładu („czyje? – państwowe!”)", "ryzyko", f(Gra::a_wynies),
                 &pierw(&[if self.dzis_praca { "" } else { "tylko w dzień pracy" }, if dz("wynies") { "już dziś" } else { "" }]));
             l.a("Praca", "Rozmowa z kierownikiem o podwyżce", "0,5 h", f(Gra::a_podwyzka),

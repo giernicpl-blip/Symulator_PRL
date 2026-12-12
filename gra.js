@@ -312,7 +312,7 @@ function budynekAkcji(a) {
   if (z === 'Urzędy') return R(/Paszport/, 'mo') || R(/pośrednictwa/, 'urzad') || R(/Giełda/, 'gielda') || R(/Lotk|Totalizator/, 'kiosk') ||
     R(/^PKO/, 'pko') || R(/Pewex/, 'pewex') || R(/Polmozbyt/, 'polmozbyt') || R(/Przychodnia|lekarz/, 'przychodnia') ||
     R(/Spółdzielnia|Wkład dewizowy|mieszkani/, 'spoldzielnia') || R(/Telekomunikacji|telefon/, 'poczta') || 'urzad';
-  if (z === 'Praca') return R(/urlop|Nie idź|bez pracy/, 'z_kadry') || R(/Nadgodziny|Fucha/, 'z_stanowisko') || R(/Wynieś/, 'z_magazyn') ||
+  if (z === 'Praca') return R(/urlop|Nie idź|bez pracy/, 'z_kadry') || R(/Nadgodziny|Fucha|kolegą|kolegę/, 'z_stanowisko') || R(/Wynieś/, 'z_magazyn') ||
     R(/kierownikiem/, 'z_kierownik') || R(/Rada Zakładowa/, 'z_rada') || R(/PZPR/, 'z_pop') || R(/Solidarn/, 'z_swietlica') || 'z_kadry';
   if (z === 'Dom') return R(/działce/, 'dzialki') || R(/Flaszka z kolegami/, 'garaze') || R(/tysiąca/, 'lawka') || R(/wersalce/, 'm_wersalka') ||
     R(/telewizj/, 'm_tv') || R(/Radi|prasę|bibułę/, 'm_meblosc') || R(/rodziną/, 'm_kuchnia') || R(/bimber/, 'm_drzwi') ||

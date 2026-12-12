@@ -33,9 +33,16 @@ pub fn nr_jednostki(miasto: &str) -> u32 {
     1000 + miasto.bytes().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32)) % 4000
 }
 
-/// Numer konkretnej jednostki w garnizonie (każdy z trzech garnizonów w mieście ma własny numer).
-pub fn nr_garnizonu(miasto: &str, idx: i64) -> u32 {
-    1000 + miasto.bytes().fold(7u32.wrapping_add(idx.max(0) as u32 * 13), |a, b| a.wrapping_mul(31).wrapping_add(b as u32)) % 4000
+/// Patron jednostki (jak w prawdziwych jednostkach – imię zamiast numeru), osobny dla każdego z 3 garnizonów w mieście.
+pub fn patron_garnizonu(miasto: &str, idx: i64) -> &'static str {
+    let p: [&str; 3] = match miasto {
+        "Radom" => ["Tadeusza Kościuszki", "Jarosława Dąbrowskiego", "Romualda Traugutta"],
+        "Warszawa" => ["Józefa Bema", "Karola Świerczewskiego", "Henryka Dąbrowskiego"],
+        "Gdańsk" => ["Jana Kilińskiego", "Marcina Borelowskiego", "Józefa Wybickiego"],
+        "Katowice" => ["Wojciecha Korfantego", "Józefa Sowińskiego", "Ludwika Waryńskiego"],
+        _ => ["Tadeusza Kościuszki", "Jarosława Dąbrowskiego", "Romualda Traugutta"],
+    };
+    p[(idx.max(0) as usize).min(2)]
 }
 
 /// Wpływ rodzaju wojsk na karierę: (nacisk polityczny, premia do awansu).
@@ -89,7 +96,7 @@ impl Gra {
         self.wojsko = true;
         self.stopien = 0;
         self.gornik = false;
-        self.zaklad = format!("Jednostka Wojskowa {} ({}, garnizon {})", nr_garnizonu(&self.miasto, self.garnizon), self.garnizon_rodzaj(), self.miasto);
+        self.zaklad = format!("Jednostka Wojskowa im. {} ({}, garnizon {})", patron_garnizonu(&self.miasto, self.garnizon), self.garnizon_rodzaj(), self.miasto);
         self.pensja_baza = py_round_n(m.pensja * 1.15 * self.garnizon_mn(), 2);
         self.ustaw_stanowisko_wojsko();
         self.reputacja = 55.0;

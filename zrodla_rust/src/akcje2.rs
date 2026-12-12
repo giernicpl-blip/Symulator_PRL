@@ -597,6 +597,12 @@ impl Gra {
         let mut rangi: Vec<&str> = vec![];
         if self.opozycja >= 60.0 && !self.tw { rangi.push("Bohater(ka) podziemia"); }
         if self.partia && self.reputacja >= 75.0 { rangi.push("Aparatczyk z perspektywami"); }
+        if self.funkcjonariusz() {
+            let mut r = format!("Funkcjonariusz MO – stopień: {}", self.stopien_mo_txt());
+            if self.stopien_mo >= 12 { r += " (z szeregowego na generała!)"; }
+            if self.mo_kar.stan_wojenny == Some(true) { r += ", pamiętany z 13 grudnia 1981"; }
+            rangi.push(Box::leak(r.into_boxed_str()));
+        } else if self.mo_kar.stan_wojenny == Some(false) { rangi.push("Funkcjonariusz, który odmówił rozkazu w stanie wojennym"); }
         if self.tw { rangi.push("Tajny współpracownik (Twoja teczka czeka w archiwum…)"); }
         if majatek > 8000.0 { rangi.push("Cwaniak PRL – „prywaciarz” z dolarami"); }
         if self.stat_v("kolejki_h") > 500.0 { rangi.push("Mistrz kolejki"); }

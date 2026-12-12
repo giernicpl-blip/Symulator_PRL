@@ -49,7 +49,7 @@ impl Gra {
     fn kol_dzis(&self, k: &str) -> bool { self.akcje_dzis.iter().any(|x| x == k) }
 
     pub fn akcje_fuchy(&self, l: &mut Lista) {
-        if crate::zgodnosc() || !self.zatrudniony || self.zolnierz() { return; }
+        if crate::zgodnosc() || !self.zatrudniony || self.sluzba() { return; }
         let k = &self.kolega;
         let n = format!("Pogadaj z kolegą {} przy maszynie", k.imie);
         l.a("Praca", &n, "0,5 h", Rc::new(|g: &mut Gra| g.a_kolega_pogadaj()),

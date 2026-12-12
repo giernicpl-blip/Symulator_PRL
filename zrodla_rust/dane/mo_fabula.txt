@@ -1,0 +1,204 @@
+// KRONIKA MILICJI OBYWATELSKIEJ 1976–1989: misje funkcjonariusza MO. Każda kończy się wyborem: dobra albo zła strona.
+// Pojawiają się tylko u funkcjonariusza (?: mo). Miejsca k_… to komenda; misje „z rozkazu” w miejscach z_… (zakład) mają ?: rozkaz_zaklad.
+// Zastępują misje wspólne z fabula.txt, w których milicjant byłby po drugiej stronie biurka (f002, f013, f042, f061 – „?: nie_mo”).
+// Format opisany w ZADANIA.md. Daty misji jednej ścieżki muszą rosnąć (razem z misjami wspólnymi z fabula.txt).
+
+# f201 | 1976-02-17 | Kapitan SB Szymański | k_kancelaria | List z Kanady
+W: Kapitan Szymański z SB zagląda do kancelarii komendy: „Pani Halina z waszego rejonu ma syna w Kanadzie. Jako dzielnicowy zajrzyjcie do niej. Pogadajcie jak sąsiad. Mnie interesuje, kto go odwiedza i co pisze”.
+A: Odwiedź panią Halinę jako dzielnicowy
+Q: Pani Halina parzy herbatę drżącymi rękami. Szymański liczy na „życzliwe” notatki, w zamian obiecuje przydział telefonu i dobrą opinię.
++: Piszę, że nic nie wiem | Meldujesz, że starsza pani wiedzie spokojne życie. Szymański mruczy, że „ma pan słabą intuicję”. Pani Halina przynosi Ci słoik konfitur. | n+2 z+3 r-2 t:przetwory+1
+-: Piszę notatkę | Notatka z nazwiskami odwiedzających trafia do teczki. Pani Halina zaczyna odwracać wzrok w bramie. | r+3 sb-1 z-3 n-2
+?: mo
+
+# f202 | 1976-06-26 | Naczelnik komendy | k_kancelaria | Ścieżka zdrowia
+W: Po zajściach w Radomiu i Ursusie do komend trafiają zatrzymani. Przed nocą ustawia się szpaler z pałkami – „ścieżka zdrowia”. Naczelnik: „Wy też stańcie. Niech widzą, że jesteście z nami”.
+A: Zgłoś się do naczelnika po rozkazy
+Q: Do szpalerów prowadzą młodego chłopaka w rozdartej koszuli. Koledzy czekają, a naczelnik uważnie obserwuje, kto stoi z założonymi rękami.
++: Nie stoję w szpalerze | Wychodzisz po papierosa i nie wracasz. Naczelnik zapisuje Twoje nazwisko, ale nic nie mówi. Chłopak dochodzi do celi bez złamanego żebra. | n+2 o+1 z-2 r-5 sb+1
+-: Stoję w szpalerze | Raz, dwa, trzy. Chłopak pada. Koledzy klepią Cię po plecach, naczelnik kiwa głową. Nocą nie możesz spać. | r+6 n-5 z+3 sb-1
+?: mo
+
+# f203 | 1977-02-02 | Starszy sierżant Pawlak | k_dyzurka | Pijany z układami
+W: Patrol przywozi do dyżurki kierowcę w pomiętym garniturze: jechał zygzakiem po rynku. W dokumentach nazwisko „Kowalczyk”, w kieszeni legitymacja partyjna. Pawlak podrapał się po głowie: „Syn pierwszego sekretarza. Dyżurny już dzwonił”.
+A: Przesłuchaj kierowcę w dyżurce
+Q: Badanie pokazuje dwa i pół promila. Za kierownicą ledwo uszedł ludzi. Pawlak szepcze: „Wypiszemy mu mandat za parkowanie i pójdzie do domu, a potem sami będziemy mieć spokój”.
++: Piszę protokół jak trzeba | Wpisujesz promile. Pawlak wzdycha, a chłopak nocuje w izbie. Rano dzwoni sekretarz, ale protokół już jest podpisany. | n+3 z-2 r-4 sb+1
+-: Wystawiam tylko mandat za parkowanie | Chłopak wychodzi na własnych nogach. Wieczorem sekretarz przysyła skrzynkę „Sportów” i dobre słowo do naczelnika. | t:sporty+3 r+4 z+3 n-2 sb-1
+?: mo
+
+# f204 | 1977-05-17 | Naczelnik komendy | k_naczelnik | Śmierć studenta
+W: W Krakowie znaleziono martwego studenta Stanisława Pyjasa. Ludzie mówią, że go pobito, a władze – że spadł ze schodów. Naczelnik wzywa Cię: „Przygotujcie notatkę o osobach, które zbierają się w kościele po jego śmierci”.
+A: Zgłoś się do naczelnika w sprawie notatki
+Q: Naczelnik czeka na nazwiska uczestników mszy żałobnej i organizatorów. W komendzie jest kolega, który słyszał, jak ustalano „wersję wypadku”.
++: Piszę, że były tylko modlitwy | Notatka mówi o „ciszy, kwiatach i niczym więcej”. Naczelnik wzdycha: „Dobrze, ale drugi raz tak nie róbcie”. | n+2 z+2 r-4 o+1
+-: Podaję nazwiska uczestników | Notatka z nazwiskami trafia do SB. Kilku studentów zostaje wyrzuconych z uczelni, a Ty dostajesz pochwałę w rozkazie. | r+6 sb-2 n-3 z-3
+?: mo
+
+# f205 | 1977-09-20 | Referentka z urzędu | urzad | Meldunek
+W: Obchód rejonu. W urzędzie dzielnicy referentka prosi Cię na bok: „U państwa Kowalskich pomieszkuje siostrzenica ze wsi, uczy się na pielęgniarkę. Bez meldunku wyrzucą ją z internatu. Pan jest od tego, żeby przymknąć oko”.
+A: Porozmawiaj z referentką w urzędzie
+Q: Dziewczyna to dobra uczennica, ale przepisy każą ją zgłosić. Sprawa w teczce dzielnicowego jest wizytówką.
++: Załatwiam jej meldunek | Załatwiasz papiery w urzędzie, dziewczyna kończy szkołę. Referentka częstuje Cię sernikiem. | z+4 n+2 r-1
+-: Zgłaszam do wydalenia | Dziewczyna dostaje mandat i wraca na wieś. W rubryce „wykrywalność” masz plus. | r+3 n-2 z-3
+?: mo
+
+# f206 | 1979-06-01 | Naczelnik komendy | k_dyzurka | Papież w mieście
+W: Papież przyjeżdża do Polski. Naczelnik odprawia całą komendę: „Dyżury po dwanaście godzin, urlopy odwołane. Pilnujemy porządku i wyłapujemy prowokatorów, zwłaszcza tych z transparentami i bibułą”.
+A: Stawiennictwo na odprawie przed pielgrzymką
+Q: W tłumie ludzie śpiewają, płaczą, klękają. Młodzi z transparentem „Solidarność” nie wyglądają na groźnych. Naczelnik prosi o zatrzymanie każdego, kto „eksponuje hasła”.
++: Pilnuję tylko porządku | Pomagasz staruszkom przejść przez barierki, zdejmujesz czapkę przy błogosławieństwie. Naczelnik nic nie mówi, ale zapisuje. | n+4 z+3 r-4 o+1
+-: Zatrzymuję z transparentami | Dwóch chłopaków jedzie do dołka na 48 godzin. Ludzie patrzą na Ciebie jak na wroga. | r+5 n-3 z-4 sb-1
+?: mo
+
+# f207 | 1980-04-14 | Kapitan SB Szymański | k_kancelaria | Kontakt operacyjny
+W: Kapitan Szymański zamyka drzwi: „Jesteście sumienni. Chcemy, żebyście pomagali nam w komendzie: kto z kolegów narzeka, kto słucha Wolnej Europy, kto gada o Gdańsku. Nikt się nie dowie”.
+A: Przyjdź na rozmowę do kancelarii
+Q: Na stole leży kartka do podpisu: „Zobowiązanie do współpracy”. Pseudonim jest już wpisany. Kapitan uśmiecha się szeroko: „Awans będzie pewny”.
++: Odmawiam | „Nie będę donosić na kolegów”. Szymański chowa kartkę bez pośpiechu. Naczelnik nagle mówi o „braku zaangażowania”. | n+2 z+3 r-5 sb+2
+-: Podpisuję | Podpisujesz. Od tej pory spotykasz się z Szymańskim w kawiarni. W komendzie koledzy czują, że coś jest nie tak. | r+6 sb-3 z-4 n-3 k+300
+?: mo
+
+# f208 | 1980-08-20 | Naczelnik komendy | z_brama | Brama strajkującego zakładu
+W: Strajk okupacyjny w zakładzie. Naczelnik wysyła patrol: „Zabezpieczycie bramę. Nikt nie wnosi ulotek, nikt nie wynosi dokumentów. Rozkaz zakłada tylko obserwację, żadnych ostrych interwencji”.
+A: Stań na bramie strajkującego zakładu
+Q: Pod bramą żony strajkujących przekazują przez płot kanapki, a ktoś w tłumie rozdaje ulotki. Dowódca patrolu patrzy na Ciebie: „Zatrzymujemy czy udajemy, że nie widzimy?”.
++: Udaję, że nie widzę | „Kanapki to nie ulotki”. Przez płot idą bochenki, a ulotki znikają w kieszeniach. Dowódca patrolu wzrusza ramionami. | n+3 z+3 r-4 o+1 sb+1
+-: Zatrzymuję kobiety z koszami | Kanapki lądują na chodniku, kobiety jadą na komendę. Strajkujący patrzą z okien i zapamiętują Twoją twarz. | r+5 n-3 z-4
+?: mo rozkaz_zaklad
+
+# f209 | 1981-03-23 | Naczelnik komendy | k_naczelnik | Sprawa bydgoska
+W: W Bydgoszczy milicjanci brutalnie wyrzucili związkowców z sali obrad. W kraju wrze, strajk ostrzegawczy. Naczelnik wzywa Cię: „Mamy ujednolicić raporty: że funkcjonariusze użyli tylko niezbędnej siły, a związkowcy sprowokowali”.
+A: Stawiennictwo u naczelnika po raport
+Q: Znasz kolegów, którzy tam byli, i wiesz, że bili. Naczelnik czeka na podpis pod „zgodnym z prawdą” raportem.
++: Podpisuję tylko to, co wiem | Piszesz, że nie {byłeś/byłaś} świadkiem i nie możesz potwierdzić. Naczelnik odkłada raport: „No cóż”. | n+2 z+2 r-5 o+1 sb+1
+-: Podpisuję raport | Raport jest jednolity i gładki. Naczelnik poklepuje Cię po ramieniu: „Na takich ludziach opiera się komenda”. | r+6 n-3 z-2 sb-1
+?: mo
+
+# f210 | 1981-07-14 | Starszy sierżant Pawlak | k_dyzurka | Kolejka po mięso
+W: Pod sklepem mięsnym kolejka wije się do rogu. Kiedy rzucili mięso, zaczyna się awantura. Pawlak, zmęczony: „Jedziemy, bo tam zaraz kogoś stratują”.
+A: Pojedź z Pawlakiem pod sklep mięsny
+Q: Tłum szarpie się z ekspedientką, kilku starych ludzi płacze, a facet w kufajce wyciąga pięść. Pawlak chwyta pałkę: „Rozpędzamy?”.
++: Rozmawiam z ludźmi | Prosisz o spokój, stajesz przy drzwiach i pilnujesz, żeby ekspedientka wydawała po kolei. Awantura gaśnie w kwadrans. | n+3 z+4 r+2
+-: Rozpędzamy pałkami | Tłum rozpada się z krzykiem. Dwóch pobitych staruszków trafia do przychodni. W raporcie – „sprawnie przywrócono porządek”. | r+4 n-4 z-5 zd-1
+?: mo
+
+# f211 | 1981-12-20 | Naczelnik komendy | z_stanowisko | Ostatni strajkujący
+W: W zakładzie wciąż siedzą ostatni strajkujący: kilkanaście osób zabarykadowanych na hali. Naczelnik: „Pojedziecie z patrolem ZOMO, wyprowadzicie ich, spiszecie nazwiska. Szybko i bez zbędnej gadaniny”.
+A: Wejdź z patrolem na halę zakładu
+Q: Strajkujący siedzą przy maszynie, śpiewają. Dowódca ZOMO daje Ci minutę na decyzję: „Wy idziecie pierwsi – ludzie Was znają z dzielnicy”.
++: Rozmawiam i wyprowadzam spokojnie | Prosisz o rozsądek, ludzie wychodzą bez bicia. Dowódca ZOMO jest rozeźlony. Tego dnia nikt nie zostaje ranny. | n+3 z+3 r-4 zd-1 o+1
+-: Wchodzę z pałką | Wchodzisz pierwszy i rozpoczyna się szarpanina. Na posadzce krew. Dowódca ZOMO jest zadowolony. | r+7 n-5 z-5 sb-1
+?: mo rozkaz_zaklad
+
+# f212 | 1982-05-04 | Starszy sierżant Pawlak | k_dyzurka | Po Trzecim Maja
+W: Wczoraj manifestacja, dziś w dołku siedzi trzynastu zatrzymanych. Pawlak wzdycha nad listą: „Naczelnik chce kolegium na wszystkich. Wśród nich dwóch nastolatków i nauczycielka”.
+A: Przejrzyj listę zatrzymanych
+Q: Nauczycielka mdleje w izbie, nastolatkowie płaczą. Według rozkazu każdy ma dostać areszt, ale jako dyżurny możesz „zgubić” kilka protokołów.
++: Gubię protokoły nastolatków | Chłopcy wracają do domów z pouczeniem. Nauczycielka dostaje kolegium, ale bez aresztu. Pawlak udaje, że nie widzi. | n+3 o+1 z+3 r-4 sb+1
+-: Wszystkie do kolegium | Lista idzie do naczelnika bez poprawek. Nastolatkowie wylecą ze szkoły, nauczycielka z pracy. | r+5 n-4 z-3 sb-1
+?: mo
+
+# f213 | 1982-09-01 | Starszy sierżant Pawlak | k_izba | Nieletni w izbie
+W: Po wczorajszych manifestacjach izba zatrzymań pęka w szwach. Pawlak przyprowadza kilkunastu gówniarzy, wśród nich piętnastolatka z biało-czerwoną opaską: „Naczelnik kazał trzymać na pięćdziesiąt godzin”.
+A: Zajrzyj do izby zatrzymań
+Q: Chłopak ma zakrwawioną wargę i trzęsie się z zimna. Prosi o telefon do matki. W regulaminie jest mowa o powiadomieniu rodziców, ale naczelnik nie chce świadków.
++: Dzwonię do matki | Dzwonisz i mówisz, gdzie jest syn. Po godzinie matka stoi pod komendą z kocem i termosem. Naczelnik się krzywi. | n+3 z+3 r-4
+-: Zostaje do rana | Chłopak siedzi do rana bez kontaktu z rodzicami. Rano wychodzi blady, ale milczy. | r+3 n-4 z-3 sb-1
+?: mo
+
+# f214 | 1983-05-16 | Naczelnik komendy | k_naczelnik | Wersja oficjalna
+W: Maturzysta Grzegorz Przemyk zmarł po pobiciu na komisariacie w Warszawie. Do waszej komendy dociera instrukcja: „Opracować jednolitą wersję. Chłopak był pijany, ratownicy go pobili, milicja nic”. Naczelnik kładzie kartkę na stole: „Podpiszecie, że tak słyszeliście od kolegów”.
+A: Zgłoś się do naczelnika w sprawie notatki
+Q: Znasz kilku kolegów z tamtego komisariatu. Wiesz, co się mówi po cichu. Naczelnik czeka z długopisem.
++: Odmawiam podpisu | „Nie słyszał{em/am} niczego takiego i nie podpiszę”. Naczelnik zapisuje coś w notesie. Wieczorem koledzy omijają Cię na korytarzu. | n+2 o+2 r-7 sb+2 z-3
+-: Podpisuję notatkę | Podpis jak każdy inny. Naczelnik jest zadowolony, a w nocy nie możesz spać. | r+6 sb-2 n-5 z-2 k+300
+?: mo
+
+# f215 | 1984-10-28 | Kapitan SB Szymański | k_kancelaria | Alibi dla kolegów
+W: W kraju szukają porwanego księdza Popiełuszki. Szymański zjawia się w komendzie w pośpiechu: „Mam prośbę. Trzech kolegów z naszej służby potrzebuje potwierdzenia, że tego wieczoru byli w komendzie. Papier, jeden podpis”.
+A: Przyjdź do kancelarii na rozmowę z kapitanem
+Q: Wiesz, że w dzienniku dyżurów nie było tych nazwisk. Szymański jest blady i spocony: „To tylko formalność”.
++: Odmawiam | „Nie byli tutaj”. Szymański mruczy groźby, ale wychodzi. W komendzie pojawia się pytanie, kto tak dużo wie. | n+2 o+2 r-6 sb+2 z+2
+-: Podpisuję alibi | Podpis dla „formalności”. W telewizji wkrótce zobaczysz tych samych ludzi w sali sądowej. | r+5 sb-2 n-5 z-2
+?: mo
+
+# f216 | 1985-03-04 | Starszy sierżant Pawlak | k_dyzurka | Cinkciarz i haracz
+W: Cinkciarz spod Peweksu wpadł w ręce patrolu z plikiem dolarów. Pawlak, uśmiechnięty: „Dwa tysiące dolców. Dla niego kara, dla nas – kawa, flaszka i wieczór spokoju”.
+A: Przesłuchaj cinkciarza w dyżurce
+Q: Cinkciarz proponuje „współpracę”: dolary na stół, protokół „zagubiony”. Pawlak patrzy na Ciebie wyczekująco.
++: Protokół i konfiskata | Wpisujesz wszystko do protokołu. Pawlak przeklina, cinkciarz idzie w ręce prokuratora. Dolary trafiają do kasy komendy. | n+2 r+3 z-3
+-: Biorę dolary | Dolary idą do trzech kieszeni. Cinkciarz wychodzi z uśmiechem. Za miesiąc znów stoi pod Peweksem. | $+80 r-3 z+3 n-2 sb+1
+?: mo
+
+# f217 | 1985-05-14 | Sierżant Nowicki | bazar | Mandat dla babci
+W: Podczas obchodu bazaru sierżant Nowicki zatrzymuje staruszkę ze skrzynką pietruszki: „Handel bez zezwolenia, mandat na sto złotych”. Babcia szlocha, że to jej cała emerytura do końca miesiąca.
+A: Porozmawiaj z Nowickim przy straganie
+Q: Nowicki podaje Ci blok mandatowy: „Skoro jesteście starszy rangą, to wy decydujecie”. Babcia patrzy na Ciebie błagalnie. Wokół zebrał się mały tłum.
++: Pouczenie bez mandatu | „Idźcie, babciu, tylko nie przy samym wejściu”. Tłum bije brawo, Nowicki chowa blok. Babcia wciska Ci pęczek pietruszki. | z+3 n+3 r-2 t:przetwory+1
+-: Wypisuję mandat | Sto złotych idzie do kasy. Babcia wychodzi z płaczem. Ktoś z tłumu pluje Ci pod nogi. | r+4 n-3 z-4
+?: mo
+
+# f218 | 1985-12-23 | Starszy sierżant Pawlak | k_izba | Wigilia na służbie
+W: Dwa dni przed Wigilią w izbie siedzi sześciu zatrzymanych za drobne wykroczenia: pijak z rynku, kieszonkowiec, dwóch chłopaków od ulotek i ojciec rodziny złapany przy kradzieży węgla. Pawlak: „Naczelnik kazał trzymać do świąt, żeby było czysto”.
+A: Przejrzyj protokoły zatrzymanych
+Q: Ojciec rodziny prosi, żebyś pozwolił{/a} mu wrócić do dzieci: „Przysięgam, że nigdy więcej”. Wystarczy jeden podpis.
++: Wypuszczam do domu | „Wracajcie na Wigilię, a po świętach stawicie się na kolegium”. Ojciec dziękuje ze łzami. Pawlak kręci głową, ale nie protestuje. | n+4 z+3 r-3
+-: Wszyscy do kolegium po świętach | Protokoły zostają, jak były. W izbie Wigilię spędza sześciu ludzi, a w komendzie dyżurny dostaje pierogi z domu. | r+3 n-3 z-3
+?: mo
+
+# f219 | 1986-04-29 | Naczelnik komendy | k_dyzurka | Tłum po płyn Lugola
+W: Pod komendą zbierają się zaniepokojone matki z dziećmi: „Prawda, że w Czarnobylu wybuchła elektrownia? Gdzie dostać płyn? Co z mlekiem?”. Naczelnik poleca: „Spokój. Żadnych komentarzy. Rozejść się”.
+A: Wyjdź do ludzi przed komendą
+Q: Kobiety trzymają dzieci za ręce. Jedna prosi tylko o jedno: „Powiedzcie, czy można dawać dziecku mleko”. Masz w kieszeni notatkę z przychodni, że płyn jest do odbioru.
++: Mówię, gdzie jest płyn | Pokazujesz drogę do przychodni i radzisz nie dawać świeżego mleka. Matki dziękują, naczelnik wścieka się na korytarzu. | n+3 z+5 r-4 zd+1
+-: Powtarzam: „Spokój, brak zagrożenia” | Tłum rozchodzi się niepewnie. Wieczorem w telewizji prezenter mówi to samo. | r+3 n-4 z-3
+?: mo
+
+# f225 | 1986-10-13 | Naczelnik komendy | z_magazyn | Kradzieże w zakładowym magazynie
+W: Dyrektor pobliskiego zakładu poskarżył się naczelnikowi na kradzieże: „Z magazynu narzędziowego znikają narzędzia i materiały. Wyślijcie kogoś, kto się rozejrzy i przesłucha ludzi”. Naczelnik wskazuje Ciebie.
+A: Przesłuchaj magazyniera w zakładzie
+Q: Magazynier płacze: „Ja tylko spisuję, co mi każą”. Wiesz, że zginęły całe skrzynie i że majster wiózł je prywaciarzowi. Majster szepcze: „Nic na mnie nie macie, a ja o was nie zapomnę”.
++: Spisuję całe zeznanie | Zeznanie magazyniera trafia do protokołu, a w nim nazwisko majstra. Dyrektor jest zadowolony, majster – blady. W komendzie zyskujesz opinię uczciwego. | n+2 z-2 r+4 sb+1
+-: Obarczam winą magazyniera | Magazynier dostaje wypowiedzenie, majster – kopertę, a Ty – pochwałę „za skuteczność”. | k+400 r+3 z-4 n-3 sb-1
+?: mo rozkaz_zaklad
+
+# f220 | 1988-05-05 | Naczelnik komendy | z_brama | Strajk w kombinacie
+W: W kombinacie strajkuje cała załoga. Naczelnik zwołuje odprawę z ZOMO: „O świcie wchodzimy na teren. Wy z komendy otaczacie obiekt, a oni czyszczą halę. Żadnych rozmów z załogą”.
+A: Stań w kordonie przy bramie zakładu
+Q: O piątej rano zomowcy wchodzą na teren z pałkami i gazem. Z tłumu młodych ludzi ktoś podbiega do Ciebie z ręką w górze: „Pozwólcie przejść, ja tu pracuję!”.
++: Przepuszczam pracownika | Odsuwasz tarczę o krok. Chłopak znika w tłumie, a dowódca kordonu klnie. Za dwa dni odbierasz upomnienie. | n+3 z+2 r-5 sb+1 o+1
+-: Trzymam kordon | Nikt nie przechodzi. Za bramą krzyki i gaz łzawiący. Rano w raporcie – „przywrócono porządek”. | r+6 n-4 z-4
+?: mo rozkaz_zaklad
+
+# f221 | 1988-09-05 | Naczelnik komendy | k_naczelnik | Rozmowa Kiszczak–Wałęsa
+W: Po sierpniowych strajkach Kiszczak spotkał się z Wałęsą. Naczelnik przekazuje wytyczne: „Wstrzymujemy zatrzymania, ale nadal obserwujemy. Opracujcie listę osób, które zbierają się w parafii”.
+A: Odbierz wytyczne od naczelnika
+Q: Lista ma być kompletna, z adresami. Dobrze znasz co najmniej troje ludzi z parafii – kolegę z podwórka, lekarkę i ministranta.
++: Piszę ogólnie, bez nazwisk | Zamiast adresów wpisujesz „obserwacja kontaktów wskazuje na spokojne usposobienie”. Naczelnik przegląda i milczy. | n+2 z+3 r-4 o+1
+-: Wpisuję wszystkie nazwiska | Lista trafia do SB i do kościelnych kartotek. Kolega z podwórka przestaje Cię pozdrawiać. | r+5 sb-2 n-3 z-4
+?: mo
+
+# f222 | 1989-06-03 | Starszy sierżant Pawlak | k_dyzurka | Cisza wyborcza
+W: Przed wyborami Pawlak wchodzi do dyżurki z naręczem plakatów: „Naczelnik każe zdjąć wszystkie ulotki „Solidarności” z lampionów i tablic przed niedzielą. Powołuje się na ciszę wyborczą”.
+A: Wyjdź z Pawlakiem w teren
+Q: Plakaty są legalne, kampania nie jest już zakazana. Ale rozkaz to rozkaz. Młodzi ludzie przyklejają kolejne z naręcza. Pawlak: „Zdejmujemy czy udajemy ślepych?”.
++: Zostawiam plakaty | Wracacie z pustymi rękami. Naczelnik pyta, czemu nic nie zdjęliście, Pawlak wzrusza ramionami. W niedzielę idziesz głosować z lekkim sercem. | n+3 z+3 o+1 r-4 sb+1
+-: Zdejmuję plakaty | Plakaty idą do bagażnika, ludzie wyzywają Was od zdrajców. Naczelnik jest zadowolony. | r+4 n-3 z-4
+?: mo
+
+# f223 | 1989-07-05 | Naczelnik komendy | k_kancelaria | Akta do pieca
+W: Po wyborach w komendzie panuje nerwowa atmosfera. Naczelnik wzywa wszystkich: „Wszystkie akta spraw operacyjnych, notatki z ostatnich lat, wnioski kolegiów – do kartonów. Nikt nie pyta, gdzie jadą”.
+A: Pomóż pakować akta w kancelarii
+Q: W kartonach są teczki z nazwiskami ludzi, wnioski kolegiów, a pośród nich – notatki, które sam{/a} pisał{/a}. Piec w piwnicy już rozgrzany.
++: Odkładam do archiwum | Teczki trafiają do skrzyń z napisem „Archiwum”. Ktoś kiedyś będzie mógł z nich skorzystać. Naczelnik patrzy z niechęcią. | n+2 z+2 r-3
+-: Wrzucam do pieca | Papier płonie szybko. Naczelnik poklepuje Cię po ramieniu: „Zrobiliście swoje”. Żar jeszcze długo świeci. | r+3 sb+1 n-3
+?: mo
+
+# f224 | 1989-11-20 | Naczelnik komendy | k_naczelnik | Ankieta weryfikacyjna
+W: Po wyborach zmieniają się władze. MSW zapowiada weryfikację funkcjonariuszy. Naczelnik rozdaje ankiety: „Napiszcie, gdzie byliście w grudniu osiemdziesiątego pierwszego i czym się zajmowaliście. Pamięć bywa zawodna”.
+A: Wypełnij ankietę weryfikacyjną
+Q: Rubryk jest dużo: patrole, zatrzymania, kolegia, współpraca z SB. Naczelnik radzi: „Napiszcie tylko to, co potrzeba”.
++: Piszę prawdę | Wpisujesz wszystko, nawet to, co wstydliwe. Naczelnik chrząka: „Odważnie”. Komisja weryfikacyjna zobaczy kompletną historię. | n+3 z+2 r-3 sb-1
+-: Piszę „pamięć zawodna” | Ankieta jest gładka jak kartka z elementarza. Naczelnik poklepuje Cię po plecach. | r+3 n-3 z-2
+?: mo

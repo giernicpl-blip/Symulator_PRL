@@ -1,0 +1,293 @@
+// ZLECENIA ŻOŁNIERZA ZAWODOWEGO. Pojawiają się tylko u żołnierza (?: zolnierz); miejsca g_… to garnizon.
+// Format jak w poboczne_*.txt: # id | zleceniodawca | miejsce | tytuł | lata | miesiące | termin (dni) | co ile (0 – jednorazowe).
+// Efekty bez opozycji (o) – ta rośnie tylko w misjach Kroniki.
+
+# p301 | Kucharz Stasiek | g_stolowka | Ziemniaki do obierania | 1976-1989 | 1-12 | 7 | 0
+W: Kucharz wskazuje wór kartofli: „Poborowi mają wartę, a obiad sam się nie obierze. Pomożecie, to dołożę Wam porcję gulaszu”.
+D: czas 2
+A: Obierz ziemniaki w stołówce
+K: Dwa wiadra obierzyn później kucharz stawia przed Tobą miskę gulaszu, w którym naprawdę jest mięso.
+N: n+2 z+3 t:mieso+1
+?: zolnierz
+
+# p302 | Kucharz Stasiek | g_stolowka | Dokładka dla chorego | 1976-1989 | 1-12 | 5 | 0
+W: „Szeregowy Marek leży w izbie chorych i nic nie je. Poślę mu rosół, ale kto zaniesie?”.
+D: czas 1
+A: Zanieś rosół choremu poborowemu
+K: Marek wciąga rosół z wdzięcznością, a pielęgniarka mruga: „Szybciej by wyzdrowiał, gdyby go częściej odwiedzano”.
+N: n+3 z+2
+?: zolnierz
+
+# p303 | Szeregowy Wojtek | g_koszary | List do dziewczyny | 1976-1989 | 1-12 | 10 | 0
+W: Wojtek siedzi na pryczy z ołówkiem: „Dowódco, wy umiecie ładnie pisać. Pomożecie ułożyć list? Wiecie, kobiety to lubią”.
+D: czas 1
+A: Pomóż Wojtkowi napisać list
+K: List wychodzi długi i trochę kwiecisty. Wojtek przepisuje go trzy razy i obiecuje Ci pierwszy kawałek ciasta ze ślubu.
+N: n+3 z+3
+?: zolnierz
+
+# p304 | Kolega Heniek | g_koszary | Zamiana na dyżurze | 1976-1989 | 1-12 | 7 | 0
+W: „Mam dziś wesele u szwagra, a dyżur w kancelarii mnie dopadł. Weźmiesz za mnie? Oddam w sobotę”.
+D: czas 3
+A: Weź dyżur za Heńka
+K: Noc w kancelarii, herbata z termosu i stos rozkazów do przepisania. Heniek rzeczywiście oddaje w sobotę – i dokłada flaszkę.
+N: z+4 t:wodka+1 n-1
+?: zolnierz
+
+# p305 | Kwatermistrz | g_kwatermistrz | Rozmiar butów | 1976-1989 | 1-12 | 10 | 365
+W: „Przyszła partia butów, jeden rozmiar na całą kompanię. Znajdźcie chłopaków, którym naprawdę coś pasuje, a ja Wam coś dołożę”.
+D: czas 2
+A: Rozdaj poborowym nowe buty
+K: Po dwóch godzinach każdy w kompanii ma buty „prawie na miarę”, a Ty ostatnie przeciągnięte onuce dla siebie.
+N: z+3 r+2 k+30
+?: zolnierz
+
+# p306 | Kwatermistrz | g_kwatermistrz | Remont magazynu | 1976-1989 | 3-10 | 14 | 0
+W: „Dach w magazynie przecieka, a sztab nie przyśle ekipy. Zbierzcie ludzi z kompanii, a ja dam dwie puszki farby”.
+D: towar material 1
+A: Zbierz ekipę do remontu magazynu
+K: Dwie soboty na dachu, stos desek i smoły. Magazyn przestaje przeciekać, a kwatermistrz dziękuje mocnym uściskiem dłoni.
+N: r+3 z+2 t:konserwa+2
+?: zolnierz
+
+# p307 | Chorąży Wiktor | g_stanowisko | Rozruch Stara | 1976-1989 | 11-3 | 7 | 0
+W: Chorąży klnie pod nosem: „Star 660 nie chce odpalić, a mróz jak diabli. Pomożecie podgrzać silnik?”.
+D: czas 2
+A: Podgrzej silnik Stara w parku sprzętu
+K: Po godzinie z lutowniczą lampą silnik chrząka, kicha i zaskakuje. Chorąży poklepuje Cię po plecach.
+N: z+3 r+2 zd-1
+?: zolnierz
+
+# p308 | Mechanik Zbyszek | g_stanowisko | Sprzęgło w GAZ-ie | 1976-1989 | 1-12 | 14 | 0
+W: „GAZ dowódcy kuleje na sprzęgle. Mam część, ale nie mam rąk do pracy. Pomożecie? Oczywiście nikt tego nie widział”.
+D: czas 3
+A: Wymień sprzęgło w GAZ-ie dowódcy
+K: Sprzęgło siedzi na miejscu, a dowódca zauważa, że „ten GAZ nigdy tak nie chodził”. Zbyszek dzieli się premią z kasy kasyna.
+N: k+90 z+2 r+3
+?: zolnierz
+
+# p309 | Dowódca plutonu | g_plac | Sztandar na apel | 1976-1989 | 1-12 | 5 | 365
+W: „Jutro apel z okazji rocznicy. Sztandar zakurzony, drzewce pęknięte. Zorganizujcie nowe sznury i szmatkę do polerowania”.
+D: towar papier 1
+A: Wypoleruj sztandar jednostki
+K: Sztandar błyszczy jak nowy, a apel wypada bez zająknięcia. Dowódca plutonu pamięta: „Dobry z Was żołnierz”.
+N: r+3 z+2 n+1
+?: zolnierz
+
+# p310 | Sierżant Nowak | g_plac | Przygotowanie defilady | 1976-1989 | 4-10 | 14 | 365
+W: „Defilada jest za dwa tygodnie. Musimy nauczyć kompanię iść krok w krok. Wy dowodzicie plutonem, to wy ćwiczycie”.
+D: czas 3
+A: Ćwicz pluton na placu apelowym
+K: Dwa tygodnie marszu w jednym rytmie. W dniu defilady pluton maszeruje tak równo, że generał kiwa głową.
+N: r+4 n+2 zd-1
+?: zolnierz
+
+# p311 | Oficer szkoleniowy | g_plac | Strzelanie kontrolne | 1976-1989 | 5-9 | 10 | 365
+W: „Czas na strzelanie kontrolne. Potrzebuję kogoś, kto policzy tarcze i spisze wyniki. Bez mrugnięcia okiem, proszę”.
+D: czas 2
+A: Spisz wyniki strzelania kontrolnego
+K: Dwieście strzałów, sześćdziesiąt dziewiątek. Oficer szkoleniowy kiwa głową nad protokołem: „Rzetelnie”.
+N: r+3 z+2
+?: zolnierz
+
+# p312 | Pisarz Tadek | g_kancelaria | Wstążka do maszyny | 1976-1989 | 1-12 | 10 | 0
+W: „Maszyna do pisania ledwo wydaje dźwięk, a nowych wstążek nie ma od pół roku. Znajdźcie coś, bo jutro mam przepisywać rozkaz o awansach”.
+D: towar papier 1
+A: Przynieś wstążkę do maszyny
+K: Tadek montuje wstążkę i przepisuje rozkaz dosłownie w kwadrans. W nagrodę dopisuje Twoje nazwisko do listy „dobrych żołnierzy”.
+N: r+3 z+3
+?: zolnierz
+
+# p313 | Oficer dyżurny | g_kancelaria | Książka dyżurów | 1976-1989 | 1-12 | 7 | 0
+W: „Książka dyżurów leży od tygodnia nieprzepisana. Mam dziś odprawę, pomóżcie mi ją uzupełnić, a ja Wam skrócę najbliższą wartę”.
+D: czas 2
+A: Uzupełnij książkę dyżurów
+K: Całe popołudnie przy książce z kolumnami. Oficer dyżurny skraca Ci najbliższą wartę i pozwala wyspać się w sobotę.
+N: r+2 z+2 n+3
+?: zolnierz
+
+# p314 | Szeregowy Marek | g_swietlica | Szachy z poborowym | 1976-1989 | 1-12 | 7 | 0
+W: Marek siedzi nad szachownicą i wzdycha: „Nikt tu nie umie grać, a przecież to jedyne, co mi zostało z domu. Zagracie?”.
+P: akcja Odpoczynek 1 | Odpocznij w kasynie
+D: czas 1
+A: Zagraj z Markiem w szachy
+K: Pół godziny w grze. Marek przegrywa, ale rozjaśnia się: „Pierwszy raz od tygodnia mogłem pomyśleć o czymś innym”.
+N: n+3 z+3
+?: zolnierz
+
+# p315 | Redaktor gazetki ściennej | g_swietlica | Gazetka na rocznicę | 1976-1989 | 7-11 | 10 | 365
+W: „Rocznica rewolucji, a w gazetce tylko ogłoszenia o praniu. Nie macie wiersza o zwycięstwie albo rysunku czołgu?”.
+D: towar papier 1
+A: Narysuj gazetkę ścienną
+K: Czołg, flaga, kilka haseł. Gazetka wisi w świetlicy i zbiera pochwały od zastępcy dowódcy ds. politycznych.
+N: r+3 z+2 n+1
+?: zolnierz
+
+# p316 | Sekretarz POP jednostki | g_pop | Czyn społeczny w jednostce | 1976-1989 | 3-10 | 14 | 365
+W: „Czyn społeczny na rzecz jednostki: uprzątnięcie terenu, wyprostowanie ogrodzenia. Kto się zgłosi z kompanii, dostanie podziękowanie w rozkazie dziennym”.
+D: czas 3
+A: Zgłoś kompanię do czynu społecznego
+K: Cała kompania zamiata, prostuje płot i przycina krzewy. W rozkazie pojawia się Twoje nazwisko jako organizatora czynu.
+N: r+4 z+2 n-1
+?: zolnierz
+
+# p317 | Zastępca dowódcy ds. politycznych | g_pop | Ankieta czytelnictwa | 1976-1989 | 1-12 | 10 | 0
+W: „Chcemy zbadać zainteresowania kadry. Wypełnijcie ankietę i zachęćcie kompanię do wypełnienia. Najlepiej, żeby wszędzie pojawiły się „Żołnierz Wolności” i „Trybuna Ludu””.
+D: czas 1
+A: Wypełnij ankietę czytelnictwa
+K: Wpisujesz „Żołnierz Wolności”, „Przegląd Sportowy” i „Szpilki”. Zastępca dowódcy kiwa głową i stawia dopisek „aktywność polityczna”.
+N: r+2 z+1 n+1
+?: zolnierz
+
+# p318 | Wartownik Janek | g_brama | Przepustka dla żony | 1976-1989 | 1-12 | 5 | 0
+W: Wartownik nerwowo przekłada papiery: „Żona porucznika przyszła bez przepustki, a oficer dyżurny śpi. Pomożecie ją wpisać do książki wejść?”.
+D: czas 1
+A: Wpisz żonę porucznika do książki wejść
+K: Wpisujesz, podpisujesz, stawiasz pieczątkę. Żona porucznika dziękuje uśmiechem, a Janek – odłożoną na później kanapką.
+N: z+3 r+1 n+1
+?: zolnierz
+
+# p319 | Żona majora | g_brama | Paczka dla męża | 1976-1989 | 1-12 | 7 | 0
+W: „Przyniosłam mężowi kołacz i dwa słoiki ogórków. Na bramie mnie zatrzymali – mówią, że paczki dopiero w sobotę. Pomożecie przekazać?”.
+D: czas 1
+A: Przekaż paczkę majorowi
+K: Major dziękuje w milczeniu, a po chwili w kasynie pojawia się przekrojony kołacz. „Dla każdego po kawałku”.
+N: z+4 r+2 t:przetwory+1
+?: zolnierz
+
+# p320 | Żona kolegi z jednostki | blok2 | Deputat dla rodziny | 1976-1989 | 1-12 | 10 | 0
+W: „Mąż jest na poligonie, a w domu pusto. Jeśli dostałbyś na kwaterze trochę kaszy, to dla dzieci byłoby jak złoto”.
+D: towar kasza 1
+A: Zanieś kaszę rodzinie kolegi
+K: Dzieci rzucają się na kaszę, a żona kolegi stawia Ci kubek herbaty: „Dobry z Was człowiek”.
+N: z+4 n+3
+?: zolnierz
+
+# p321 | Kolega Heniek | blok2 | Mundur galowy na ślub | 1976-1989 | 5-9 | 10 | 365
+W: „Żenię się w sobotę. Mundur galowy mam, ale nie mam sznura do pagonów. Pożyczycie swój na jeden dzień?”.
+D: czas 1
+A: Pożycz kolegom sznur do munduru
+K: Heniek wygląda jak z plakatu, a po weselu oddaje sznur i flaszkę „za fatygę”.
+N: z+3 t:wodka+1 n+2
+?: zolnierz
+
+# p322 | Majorowa | lawka | Kwatera w bloku wojskowym | 1976-1989 | 1-12 | 14 | 0
+W: „Przyszło pismo o przydziałach kwater, a ja mam troje dzieci i mieszkam z teściową. Wy tam znacie ludzi w kancelarii. Powiecie dobre słowo?”.
+P: znajomosci 10 | Zbuduj znajomości w jednostce (poziom 10)
+D: czas 1
+A: Powiedz dobre słowo o majorowej
+K: Dobre słowo i przysłowiowa kawa trafiają do kancelarii. Za miesiąc majorowa dostaje klucze do M-3 w bloku wojskowym.
+N: z+5 r+2 n+2
+?: zolnierz
+
+# p323 | Matka poborowego | pks | Odprowadź poborowego na pociąg | 1976-1989 | 1-12 | 5 | 0
+W: „Mój syn dostał przepustkę na weekend, ale nie zna miasta. Pomożecie dojść na pociąg? Jest jeszcze dziecko…”.
+D: czas 2
+A: Odprowadź poborowego na dworzec PKS
+K: Chłopak jest na dworcu godzinę przed czasem. Matka ściska Ci rękę: „Niech Pan Bóg wynagrodzi”.
+N: z+3 n+3
+?: zolnierz
+
+# p324 | Lekarz jednostki | przychodnia | Szczepienia | 1976-1989 | 3-10 | 10 | 365
+W: „Przyszła partia szczepionek i nikt nie chce ich dostarczyć do jednostki. Odbierzecie z przychodni? Termin goni”.
+D: czas 2
+A: Odbierz szczepionki z przychodni
+K: Przywozisz szczepionki w termosie z lodem. Lekarz jednostki tryska zadowoleniem i szczepi całą kompanię przed wieczorem.
+N: z+3 r+2 zd+1
+?: zolnierz
+
+# p325 | Rodzice poborowego | poczta | Paczka dla poborowego | 1976-1989 | 1-12 | 7 | 0
+W: Na poczcie czeka paczka od rodziców Wojtka: „Dla syna w wojsku”. Wojtek ma wartę i nie może wyjść z jednostki.
+D: czas 1
+A: Odbierz paczkę z poczty dla Wojtka
+K: Wojtek rozpakowuje kiełbasę i kołacz i dzieli się ze wszystkimi. Dostajesz największy kawał.
+N: z+3 n+2 t:kielbasa+1
+?: zolnierz
+
+# p326 | Kapral Grzesiek | bazar | Sznurowadła dla kompanii | 1976-1989 | 1-12 | 7 | 0
+W: „Kompania nosi buty bez sznurowadeł. Pojedźcie na bazar, kupcie kilkanaście par, a ja załatwię zwrot z kasy podoficerskiej”.
+D: placi 40
+A: Kup sznurowadła na bazarze
+K: Bazar zasypuje Cię ofertami, ale sznurowadła kupujesz tanio. Grzesiek zwraca pieniądze w całości i dokłada paczkę „Sportów”.
+N: z+2 r+2 t:sporty+1
+?: zolnierz
+
+# p327 | Chorąży Wiktor | pewex | Czekolada dla córki szefa | 1978-1989 | 1-12 | 14 | 0
+W: „Córka dowódcy ma urodziny, a on nie ma czasu na Pewex. Kupcie czekoladę, najlepiej zagraniczną, a ja wpiszę dobrą opinię”.
+D: towar p_czekolada 1
+A: Zanieś czekoladę córce dowódcy
+K: Córka dowódcy piszczy z radości, a dowódca ściska Cię mocno: „Takich ludzi nam trzeba”.
+N: r+4 z+3
+?: zolnierz
+
+# p328 | Kancelistka z WKU | urzad | Dokumenty do WKU | 1976-1989 | 1-12 | 14 | 365
+W: „Są braki w kartotece, nie możemy przyjąć poborowego. Zawieźcie dokumenty z jednostki do Wojskowej Komendy Uzupełnień”.
+D: czas 2
+A: Zawieź dokumenty do WKU w urzędzie
+K: Wracasz z podpisanymi papierami i stosem formularzy. Kancelistka z jednostki stawia Ci kawę.
+N: r+3 z+2
+?: zolnierz
+
+# p329 | Pan Józef z ROD | dzialki | Kompost dla ogródków | 1976-1989 | 4-10 | 14 | 0
+W: „Mam wóz drewnianych odpadków do wywiezienia, a nie mam jak. Jak jesteście z jednostki, to może macie ciężarówkę na jeden kurs?”.
+D: czas 2
+A: Wywieź odpadki dla pana Józefa
+K: Ciężarówka mrugnęła światłami i wzięła wszystko za jednym razem. Pan Józef obiecuje pomidory i ogórki na zimę.
+N: z+3 t:przetwory+2
+?: zolnierz
+
+# p330 | Sierżant Nowak | g_koszary | Ostatni dzień służby poborowego | 1976-1989 | 1-12 | 5 | 0
+W: „Mamy poborowego, który jutro wychodzi do cywila. Zrobimy mu odprawę? Żeby miał co wspominać”.
+D: towar wodka 1
+A: Urządź poborowemu pożegnanie
+K: Chłopak dostaje kufel kompotu i skromną wódkę. Przy łzach i śmiechu pożegnanie trwa do świtu.
+N: z+4 n+3 r+1
+?: zolnierz
+
+# p331 | Szeregowy Marek | g_koszary | Maszynka do golenia | 1976-1989 | 1-12 | 7 | 0
+W: „Moja maszynka złamała się, a golę się codziennie. Pożyczycie na kilka dni? Zwrócę czysto”.
+D: czas 1
+A: Pożycz maszynkę poborowemu
+K: Marek oddaje maszynkę lśniącą i dopisuje dla Ciebie ciepłe słowo przed dowódcą.
+N: z+2 n+2
+?: zolnierz
+
+# p332 | Dowódca kompanii | g_plac | Mróz na wartowni | 1976-1989 | 11-3 | 5 | 0
+W: „Wartownicy marzną jak diabli, a ja nie mam ciepłych kożuchów. Zorganizujcie gorącą herbatę dla całej wachty”.
+D: towar herbata 1
+A: Przynieś herbatę wartownikom
+K: Wartownicy ogrzewają ręce kubkami z gorącą herbatą. Dowódca kompanii dziękuje, a w dzienniku wart pojawia się wzmianka o Twojej inicjatywie.
+N: r+3 z+3 n+1
+?: zolnierz
+
+# p333 | Sąsiad Kazik | blok | Przepustka na pogrzeb | 1976-1989 | 1-12 | 7 | 0
+W: „Pogrzeb babci w sobotę, a w jednostce przepustek nie dają. Jesteście z wojska, to może znacie sposób?”.
+D: czas 1
+A: Załatw Kazikowi przepustkę na pogrzeb
+K: Po rozmowie w kancelarii przepustka jest w ręku. Kazik dziękuje szczerze: „Takich ludzi w tym kraju brakuje”.
+N: z+4 n+2
+?: zolnierz
+
+# p334 | Pani Basia z apteki | apteka | Leki dla izby chorych | 1976-1989 | 1-12 | 10 | 0
+W: „Jednostka zamówiła leki, ale kurier nie przyjechał. Jak jesteście z izby chorych, może odbierzecie osobiście?”.
+D: czas 1
+A: Odbierz leki dla izby chorych
+K: Pani Basia pakuje kilka opakowań polopiryny i bandaże. Lekarz jednostki dziękuje i wpisuje Twoje nazwisko w książce pochwał.
+N: z+3 r+2 t:leki+1
+?: zolnierz
+
+# p335 | Redaktor „Żołnierza Polskiego” | kiosk | Prenumerata dla jednostki | 1976-1989 | 1-12 | 10 | 0
+W: „Prenumerata dla świetlicy wygasa w przyszłym tygodniu. Pojedźcie do kiosku i zapytajcie o przedłużenie – tylko żeby ceny nie poszły w górę”.
+D: placi 30
+A: Przedłuż prenumeratę w kiosku
+K: Kioskarz kręci nosem, ale podpisuje. W świetlicy znów leżą świeże numery, a zastępca dowódcy ds. politycznych z uznaniem kiwa głową.
+N: r+3 z+1
+?: zolnierz
+
+# p336 | Kierowca z kasyna | restauracja | Zamówienie na bankiet | 1976-1989 | 1-12 | 10 | 0
+W: „Jednostka organizuje bankiet dla generała z okazji rocznicy. Restauracja musi dowieźć jedzenie. Pomożecie przy załadunku?”.
+D: czas 2
+A: Załaduj jedzenie na bankiet
+K: Po trzech kursach furgonetka stoi pod kasynem. Kucharz rzuca Ci kawałek schabu „na pamiątkę”.
+N: z+3 r+2 t:mieso+1
+?: zolnierz

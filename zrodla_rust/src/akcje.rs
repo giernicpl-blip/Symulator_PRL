@@ -156,7 +156,10 @@ impl Gra {
         self.akcje_wojsko(&mut l);
         self.akcje_podroze(&mut l);
         self.akcje_zadan(&mut l);
-        l.l
+        self.akcje_poligon(&mut l);
+        let mut w = l.l;
+        self.filtr_zamkniecia(&mut w);
+        w
     }
 
     // ------------------------------------------------ zakupy
@@ -486,14 +489,7 @@ impl Gra {
         self.nieobecnosci.push(dz);
         if self.zolnierz() {
             self.reputacja -= 5.0;
-            if self.nieobecnosci.len() >= 2 {
-                self.nieobecnosci = vec![];
-                self.info("Samowolne oddalenie się", "Drugi raz w kwartale nie stawiasz się w jednostce. Żandarmeria Wojskowa przyjeżdża pod blok, dowódca kieruje sprawę do prokuratora wojskowego.")?;
-                self.wydal_z_wojska("Samowolne oddalenie się z jednostki.");
-            } else {
-                self.log("Nie stawiasz się w jednostce. Dyżurny wpisuje „samowolne oddalenie” – drugi raz i koniec z mundurem.", "zly");
-            }
-            return Ok(());
+            return self.przewinienie("Nie stawiasz się w jednostce – samowolne oddalenie.");
         }
         if self.nieobecnosci.len() >= 3 {
             self.zatrudniony = false; self.bezrobotny_od = Some(self.dzien);
@@ -541,7 +537,7 @@ impl Gra {
             self.reputacja -= 25.0; self.nastroj -= 10.0;
             if self.zolnierz() {
                 if self.los.random() < 0.5 { self.wydal_z_wojska("Wartownik zatrzymuje Cię z kanistrem paliwa. Prokurator wojskowy, sąd – kradzież mienia wojskowego."); }
-                else { self.log("Wartownik zatrzymuje Cię z kanistrem paliwa! Raport, nagana dowódcy i koniec z premią.", "zly"); }
+                else { self.log("Wartownik zatrzymuje Cię z kanistrem paliwa!", "zly"); return self.przewinienie("Próba wyniesienia mienia wojskowego."); }
                 return Ok(());
             }
             if self.los.random() < 0.3 {

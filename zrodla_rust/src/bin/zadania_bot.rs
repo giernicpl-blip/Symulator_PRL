@@ -61,7 +61,7 @@ fn main() {
         }
         if dzis != ostatni_dzien { ostatni_dzien = dzis; akcje_dzis = 0; } else { akcje_dzis += 1; }
         let akcje = st["akcje"].as_array().unwrap();
-        let ok: Vec<&Value> = akcje.iter().filter(|a| a["ok"] == true && !["Nie idź", "Saksy", "Wynieś", "Flaszka", "Kolportaż", "Pociąg", "Nocny", "Wyjazd", "Wycieczka", "Piesza", "Sprzedaj", "Cinkciarz", "Raport o przeniesienie", "Nie stawiaj się"].iter().any(|p| a["nazwa"].as_str().unwrap().starts_with(p))).collect();
+        let ok: Vec<&Value> = akcje.iter().filter(|a| a["ok"] == true && !["Nie idź", "Saksy", "Wynieś", "Flaszka", "Kolportaż", "Pociąg", "Nocny", "Wyjazd", "Wycieczka", "Piesza", "Sprzedaj", "Cinkciarz", "Raport o przeniesienie", "Nie stawiaj się", "Wymknij się", "Ucieczka z", "Postaw się"].iter().any(|p| a["nazwa"].as_str().unwrap().starts_with(p))).collect();
         let zad: Vec<&&Value> = ok.iter().filter(|a| a["zak"] == "Zadania").collect();
         let powrot: Vec<&&Value> = ok.iter().filter(|a| a["nazwa"].as_str().unwrap().starts_with("Powrót")).collect();
         let glod = st["jedzenie_dni"].as_f64().unwrap() < 6.0;

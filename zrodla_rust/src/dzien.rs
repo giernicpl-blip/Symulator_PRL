@@ -40,10 +40,11 @@ impl Gra {
         if dd.m == 1 && dd.d == 1 { self.nowy_rok(); }
         if dd.d == 10 { self.wyplata(); }
         self.rozpocznij_dzien()?;
+        self.sluzba_dzien()?;
         if dd.dzien_tyg() == 6 && self.kupony != 0 { self.losowanie_lotka(); }
         self.sprawy_w_toku()?;
         self.historyczne()?;
-        if !self.nieobecny && self.koniec.is_none() {
+        if !self.nieobecny && self.koniec.is_none() && !self.zamkniety() {
             self.plotki();
             self.kalendarz()?;
             self.losowe()?;
@@ -150,6 +151,7 @@ impl Gra {
             self.ogranicz();
             return Ok(());
         }
+        self.sluzba_koniec_dnia()?;
         self.jedzenie();
         self.chemia_uzywki();
         self.listy_spoleczne()?;

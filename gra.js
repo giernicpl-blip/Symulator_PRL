@@ -11,7 +11,9 @@ let ark = null;            // {typ, tytul, pod, render}
 let wynikiOstatnie = [];
 const ZAKLADKI_BAZA = ['Zakupy', 'Urzędy', 'Praca', 'Dom', 'Miasto', 'Lewe interesy', 'Wyjazdy', 'Zadania'];
 /* zakładki „Układy” (droga do MO) i „Służba MO” pojawiają się tylko, gdy silnik ma w nich jakieś sprawy */
-const zakladki = () => { const l = ZAKLADKI_BAZA.slice(), ma = (z) => !!(ST && ST.akcje && ST.akcje.some(a => a.zak === z)); if (ma('Służba MO')) l.splice(3, 0, 'Służba MO'); if (ma('Układy')) l.splice(l.includes('Służba MO') ? 4 : 3, 0, 'Układy'); return l; };
+const ZAKLADKI_SLUZBA = ['Poligon', 'Ćwiczenia ZOMO', 'Orzysz', 'Areszt', 'Gotowość'];   /* poligon, areszt, jednostka karna: gdy gracz jest zamknięty, zostają tylko te zakładki */
+const zamkniety = () => !!(ST && ST.akcje && ZAKLADKI_SLUZBA.some(z => ST.akcje.some(a => a.zak === z)));
+const zakladki = () => { if (zamkniety()) return ZAKLADKI_SLUZBA.filter(z => ST.akcje.some(a => a.zak === z)); const l = ZAKLADKI_BAZA.slice(), ma = (z) => !!(ST && ST.akcje && ST.akcje.some(a => a.zak === z)); if (ma('Służba MO')) l.splice(3, 0, 'Służba MO'); if (ma('Układy')) l.splice(l.includes('Służba MO') ? 4 : 3, 0, 'Układy'); return l; };
 const KLUCZ = 'prl3d_zapis';
 const NAZWY = {};
 // skąd biblioteki: w Claude z CDN, na GitHub Pages z własnego folderu (konfig.js)
@@ -253,6 +255,7 @@ function hud() {
   const j = Math.max(0, Math.min(1, ST.jedzenie_dni / 7));
   $('m-jedz').style.width = (ST.wikt ? 100 : j * 100) + '%'; $('m-jedz').style.background = !ST.wikt && ST.jedzenie_dni < 2 ? 'var(--czer)' : 'var(--zolty)';
   $('h-kasa').innerHTML = `<b>${esc(ST.gotowka)}</b><br>${esc(ST.dolary)} • PKO ${esc(ST.pko)}` +
+    (ST.lokacja_opis ? `<br><span style="color:var(--zolty)">⛺ ${esc(ST.lokacja_opis)}${ST.przepustka ? ' (przepustka do wieczora)' : ''}</span>` : '') +
     (ST.wikt ? '<br><span style="color:var(--szary)">wikt jednostki</span>' : ST.jedzenie_dni < 2 ? '<br><span class="zle">⚠ pusta spiżarnia!</span>' : `<br><span style="color:var(--szary)">jedzenie ~${Math.round(liczba(ST.jedzenie_dni))} dni</span>`);
   const t = `<b>TRYBUNA LUDU</b>„${esc(ST.gazeta)}”  •  ${esc(ST.haslo)}  •  dolar u cinkciarza: ${esc(ST.kurs)}  •  kurs NBP: ${esc(ST.kurs_nbp)}`;
   if (t !== tickerTxt) { tickerTxt = t; const s = $('ticker-t'); s.innerHTML = t; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
@@ -563,10 +566,11 @@ function nowaGra() {
 
 /* ------------------------------------------------------------------ panele HUD */
 function sprawy() {
-  let zak = 'Zakupy';
+  let zak = zamkniety() ? zakladki()[0] : 'Zakupy';
   otworzArkusz({
     typ: 'sprawy', tytul: 'Sprawy do załatwienia', pod: () => `${ST.godz} • dotknij sprawy, a pojedziesz na miejsce`,
     render: () => {
+      if (!zakladki().includes(zak)) zak = zakladki()[0];
       let h = `<div class="rzad-btn" style="margin:0 0 10px"><button class="btn czer" data-cmd="spij">Następny dzień</button><button class="btn" data-cmd="spij7">Przewiń 7 dni</button></div>`;
       h += '<div class="zakl">' + zakladki().map(z => `<button data-cmd="zak" data-z="${esc(z)}" class="${z === zak ? 'on' : ''}">${esc(z)}</button>`).join('') + '</div>';
       for (const a of ST.akcje.filter(a => a.zak === zak)) {

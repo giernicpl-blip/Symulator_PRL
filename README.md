@@ -64,6 +64,15 @@ Przy pierwszym uruchomieniu gra proponuje założenie konta (login + hasło). Mo
 
 
 
+## Poligony, przepustki i jednostka karna (`zrodla_rust/src/poligon.rs`)
+
+* **Żołnierz zawodowy:** co kwartał (luty, maj, listopad) poligon na 2 tygodnie, w sierpniu duży poligon letni na 4 tygodnie. **Funkcjonariusz MO:** ćwiczenia ZOMO (styczeń, kwiecień, lipiec, październik, 7 dni).
+* Na poligonie są strzelania, marsze i ćwiczenia taktyczne z oceną. Za wynik jest dodatek do żołdu, ryzyko kontuzji i wpływ na awans: ocena ≥ 4,5 daje premię, ocena < 3 blokuje awans na ok. 9 miesięcy.
+* **Przepustka** (dowódca): za ważne sprawy rodzinne, za dobrą opinię i stopień albo za flaszkę. Ważna do końca dnia. Bez niej brama jest zamknięta, a samowolka kończy się karą.
+* **Drabinka kar** (`przewinienie`): nagana, areszt, jednostka karna w Orzyszu (28–37 dni, degradacja, 2 lata bez awansu), a przy dalszych przewinieniach wydalenie. MO dostaje areszt dyscyplinarny, a potem wydalenie.
+* Poza poligonem służba jest wolna. Zamknięcie jest tylko w sytuacji krytycznej (gotowość bojowa w sierpniu 1980) albo za karę.
+* **Kontrakt stanu dla świata 3D** (JSON z `stan()`): `lokacja_sluzby` (`""` | `poligon` | `poligon_zomo` | `karna`), `poligon_rodzaj` (`kwartalny` | `letni`), `przepustka` (bool), `zamkniecie` (`""` | `areszt` | `gotowosc`), `lokacja_nazwa`, `lokacja_opis`, `lokacja_do`. Akcje poligonu mają punkty `p_*`, `zc_*`, `o_*` w polu `gdzie`.
+
 ## Multiplayer
 
 Otwórz **Menu → Gra z kolegami**:

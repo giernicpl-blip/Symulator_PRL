@@ -139,8 +139,9 @@ $('nowa-f').addEventListener('submit', async (e) => {
   const opis = F.nowa_gra(imie, plec, miasto, $('n-palacz').checked, wojsko);
   DZ = []; nieprzeczytane = 0;
   $('nowa').style.display = 'none';
+  nowaWojsko = wojsko;
   wejdzDoGry();
-  await okno('Witaj w PRL!', `${opis}\n\nNajważniejsze: pilnuj zapasów jedzenia (stań w kolejce!), czytaj w gazecie plotki, „co rzucili”, oszczędzaj na mieszkanie i samochód. Urzędy działają do 15:00 – weź wtedy dzień urlopu (brama ${wojsko ? 'jednostki' : 'zakładu'}).\n\nChodzisz lewą stroną ekranu (albo W A S D), rozglądasz się, przeciągając po prawej stronie. Podejdź do drzwi i naciśnij „WEJDŹ” (lub E). Spać idziesz w swoim bloku – klatka B. Wszystkie sprawy masz też pod przyciskiem „Sprawy”, a „Mapa” przewiezie Cię autobusem MZK.`, ['Do roboty!']);
+  await okno('Witaj w PRL!', `${opis}\n\nNajważniejsze: pilnuj zapasów jedzenia (stań w kolejce!), czytaj w gazecie plotki, „co rzucili”, oszczędzaj na mieszkanie i samochód. Urzędy działają do 15:00 – weź wtedy dzień urlopu (brama ${wojsko ? 'jednostki' : 'zakładu'}).\n\nChodzisz lewą stroną ekranu (albo W A S D), rozglądasz się, przeciągając po prawej stronie. Podejdź do drzwi i naciśnij „WEJDŹ” (lub E). ${wojsko ? 'Zaczynasz dzień w jednostce, w wartowni przy wyjściu z hali. Spać idziesz w swoim bloku – klatka B (jesteś jeszcze u rodziców).' : 'Spać idziesz w swoim bloku – klatka B.'} Wszystkie sprawy masz też pod przyciskiem „Sprawy”, a „Mapa” przewiezie Cię autobusem MZK.`, ['Do roboty!']);
 });
 $('kontynuuj').addEventListener('click', () => {
   const z = ls(true); if (!z) return;
@@ -149,21 +150,24 @@ $('kontynuuj').addEventListener('click', () => {
   $('nowa').style.display = 'none';
   wejdzDoGry();
 });
-let MIASTA_INFO = null, miastoWidok = null;
+let MIASTA_INFO = null, miastoWidok = null, widokWojsko = false;
 function ustawWidokMiasta() {
   if (!MIASTA_INFO) MIASTA_INFO = JSON.parse(F.miasta());
   const m = ST.w_podrozy || ST.miasto;
   miastoWidok = m;
-  Swiat.ustawMiasto(m, m === ST.miasto ? ST.zaklad : (MIASTA_INFO[m] ? MIASTA_INFO[m].zaklad : ST.zaklad));
+  Swiat.ustawMiasto(m, m === ST.miasto ? ST.zaklad : (MIASTA_INFO[m] ? MIASTA_INFO[m].zaklad : ST.zaklad), m === ST.miasto && !!ST.wojsko);
+  widokWojsko = !!ST.wojsko;
   Swiat.stan(ST);
   for (const p of Swiat.PUNKTY) NAZWY[p.id] = p.nazwa;
 }
+let nowaWojsko = false;
 function wejdzDoGry() {
   miastoWidok = null;
   odswiez();
   ustawWidokMiasta();
   Swiat.demo = false;
-  if (ST.w_podrozy) Swiat.teleport('pks', true); else Swiat.teleport('m_wersalka');
+  if (ST.w_podrozy) Swiat.teleport('pks', true); else if (nowaWojsko && ST.wojsko) Swiat.teleport('z_brama', true); else Swiat.teleport('m_wersalka');
+  nowaWojsko = false;
   Swiat.stan(ST);
   $('hud').style.display = 'block';
   hudZadania();
@@ -203,6 +207,7 @@ function odswiez() {
   if (!(ark && ark.typ === 'dziennik')) nieprzeczytane += nowe.filter(w => w[2] !== 'data').length;
   const b = $('bad-dz'); b.textContent = nieprzeczytane > 99 ? '99+' : nieprzeczytane; b.style.display = nieprzeczytane ? 'block' : 'none';
   hud();
+  if (miastoWidok && !Swiat.demo && !ST.w_podrozy && !!ST.wojsko !== widokWojsko) ustawWidokMiasta();   // wstąpienie do wojska / rezerwa / wydalenie – zmienia wygląd zakładu
   Swiat.stan(ST);
   for (const p of Swiat.PUNKTY) NAZWY[p.id] = p.nazwa;
   if (miastoWidok && (ST.w_podrozy || ST.miasto) !== miastoWidok && !Swiat.demo) przyjazd();
@@ -364,7 +369,7 @@ function otworzBudynek(p, wyrozniona) {
       for (const a of reszta) h += akcjaHTML(a, { wazna: wyrozniona && a.nazwa === wyrozniona });
       if (p.id === 'm_kuchnia') h += `<button class="akcja" data-cmd="lodowka"><span class="n">Zajrzyj do lodówki i spiżarni</span><span class="c">zapasy</span></button>`;
       if (p.id === 'm_drzwi') h += `<button class="akcja glowna" data-cmd="wyjdz_dom"><span class="n">Wyjdź na klatkę i na osiedle</span><span class="c">klucze, siatka, kartki</span></button>`;
-      if (p.id === 'z_brama') h += `<button class="akcja glowna" data-cmd="wyjdz_zaklad"><span class="n">Odbij kartę i wyjdź z zakładu</span><span class="c">brama</span></button>`;
+      if (p.id === 'z_brama') h += `<button class="akcja glowna" data-cmd="wyjdz_zaklad"><span class="n">${ST.wojsko ? 'Pokaż przepustkę i wyjdź z jednostki' : 'Odbij kartę i wyjdź z zakładu'}</span><span class="c">${ST.wojsko ? 'wartownia' : 'brama'}</span></button>`;
       if (!akcje.length && !/^(blok|m_|z_brama|z_stanowisko)/.test(p.id)) h += '<p><i>Zamknięte na cztery spusty. „Nieczynne z przyczyn technicznych”.</i></p>';
       if (!akcje.length && p.id === 'z_stanowisko') h += '<p><i>Po szychcie nic tu po Tobie – chyba że nadgodziny albo fucha (gdy pracujesz).</i></p>';
       return h;
@@ -393,7 +398,7 @@ $('ark-tresc').addEventListener('click', async (e) => {
   else if (c === 'spij7') { zamknijArkusz(); nastepny(7); }
   else if (c === 'lodowka') { zamknijArkusz(); rzeczy('Spiżarnia'); }
   else if (c === 'wyjdz_dom') { zamknijArkusz(); Swiat.teleport('blok', true); toast('Schodzisz po schodach – winda znowu nieczynna.', 'info'); }
-  else if (c === 'wyjdz_zaklad') { zamknijArkusz(); Swiat.teleport('zaklad', true); toast('Portier zagląda do torby: „Nic nie wynosimy?”.', 'info'); }
+  else if (c === 'wyjdz_zaklad') { zamknijArkusz(); Swiat.teleport('zaklad', true); toast(ST.wojsko ? 'Wartownik sprawdza przepustkę i salutuje niedbale.' : 'Portier zagląda do torby: „Nic nie wynosimy?”.', 'info'); }
   else if (ark && ark.cmd) ark.cmd(c, b);
 });
 
@@ -675,7 +680,7 @@ function rzeczy(start) {
       if (zak === 'Ja') {
         h += `<table class="tab"><tr><td>Gotówka</td><td>${esc(ST.gotowka)}</td></tr><tr><td>Dolary</td><td>${esc(ST.dolary)}</td></tr><tr><td>Książeczka PKO</td><td>${esc(ST.pko)}</td></tr></table>`;
         const P = ST.paski;
-        h += pasek('Zdrowie', P.zdrowie) + pasek('Nastrój', P.nastroj) + pasek('Opinia w zakładzie', P.reputacja) + pasek('Znajomości („układy”)', P.znajomosci) + pasek('Zaangażowanie w opozycję', P.opozycja, true) + pasek('Zainteresowanie SB', P.sb, true);
+        h += pasek('Zdrowie', P.zdrowie) + pasek('Nastrój', P.nastroj) + pasek(ST.wojsko ? 'Opinia u dowódców' : 'Opinia w zakładzie', P.reputacja) + pasek('Znajomości („układy”)', P.znajomosci) + pasek('Zaangażowanie w opozycję', P.opozycja, true) + pasek('Zainteresowanie SB', P.sb, true);
         h += `<table class="tab"><tr><td>Zapasy jedzenia</td><td>~${Math.round(liczba(ST.jedzenie_dni))} dni${ST.jedzenie_dni < 2 ? ' ⚠' : ''}</td></tr><tr><td>Urlop</td><td>${esc(ST.urlop)} dni</td></tr>
           <tr><td>Dolar u cinkciarza</td><td>${esc(ST.kurs)}</td></tr><tr><td>Kurs NBP</td><td>${esc(ST.kurs_nbp)}</td></tr><tr><td>Średnia pensja w kraju</td><td>~${esc(ST.srednia)}</td></tr>
           <tr><td>Palisz</td><td>${ST.palacz ? 'tak' : 'nie'}</td></tr>${ST.partner ? `<tr><td>Partner(ka)</td><td>${esc(ST.partner)}</td></tr>` : ''}</table>`;
@@ -1533,9 +1538,10 @@ function wejdz() {
   }
   if (p.wejscie === 'zaklad') {
     if (ST.w_podrozy) { okno('Portiernia', `Portier: „A pan(i) do kogo? Obcym wstęp wzbroniony – to zakład ${MIASTA_INFO && MIASTA_INFO[ST.w_podrozy] ? MIASTA_INFO[ST.w_podrozy].zaklad : ''}”.`, ['OK']); return; }
+    if (!ST.zatrudniony && ST.wojsko) { okno('Wartownia', 'Wartownik zagradza drogę: „Stój! Kto idzie?”. Nie jesteś już żołnierzem tej jednostki.', ['OK']); return; }
     if (!ST.zatrudniony) { okno('Portiernia', 'Portier zagradza drogę: „Pan(i) już tu nie pracuje. Przepustki nie ma – proszę do biura pośrednictwa pracy”.', ['OK']); return; }
     Swiat.teleport('z_brama', true);
-    toast(ST.stan_wojenny ? 'Żołnierz przy bramie sprawdza przepustkę. Wchodzisz na halę.' : 'Odbijasz kartę zegarową i wchodzisz na halę. Huk maszyn.', 'info');
+    toast(ST.wojsko ? (ST.stan_wojenny ? 'Alarm w jednostce! Wartownik salutuje i otwiera szlaban.' : 'Wartownik salutuje i otwiera szlaban. Wchodzisz na teren jednostki – park sprzętu, kancelaria, gabinet dowódcy.') : ST.stan_wojenny ? 'Żołnierz przy bramie sprawdza przepustkę. Wchodzisz na halę.' : 'Odbijasz kartę zegarową i wchodzisz na halę. Huk maszyn.', 'info');
     return;
   }
   otworzBudynek(p);
@@ -1547,14 +1553,14 @@ const OPISY = {
   m_kuchnia: () => ST.mieszkanie === 'rodzice' ? 'Mama stoi przy kuchence gazowej. Na stole cerata w kratkę i kompot w słoiku.' : 'Kuchnia z kuchenką gazową i ceratą na stole. Czajnik gwiżdże.',
   m_lazienka: () => (ST.karp ? 'W wannie pływa karp na Wigilię! ' : '') + 'Junkers nad wanną, apteczka nad umywalką.' + ((ST.trwale || []).includes('pralka') ? ' Obok „Frania”.' : ''),
   m_drzwi: () => 'Drzwi obite skajem z mosiężnymi ćwiekami. Na klatce pachnie kapustą, w piwnicy – zapasy i nie tylko.',
-  z_kadry: () => 'Kadrowa poprawia okulary: „Urlop? Wniosek na piśmie, w trzech egzemplarzach”.',
-  z_kierownik: () => 'Kierownik pali „Carmeny” nad stertą papierów. Na ścianie proporczyk „Przodujący Wydział”.',
-  z_rada: () => 'Rada Zakładowa rozdziela wczasy FWP, talony i zapomogi. Na stole zielone sukno.',
-  z_pop: () => ST.partia ? 'Sekretarz POP: „Towarzyszu, składki za ten miesiąc!”.' : 'Czerwone sukno, flaga i stos „Trybuny Ludu”. Sekretarz POP patrzy na Ciebie badawczo.',
-  z_swietlica: () => ST.solidarnosc_legalna ? 'W świetlicy siedziba Komisji Zakładowej „Solidarności”. Na tablicy 21 postulatów.' : ST.stan_wojenny ? 'Na tablicy obwieszczenie komisarza wojskowego. Ludzie rozmawiają szeptem.' : 'Herbata z termosu, szachy, na tablicy ogłoszenia o czynie społecznym.',
-  z_magazyn: () => 'Magazynier przez okienko: „Czego?”. Na regałach śruby, pilniki, farba – wszystko „na stanie”.',
-  z_brama: () => 'Portiernia, zegar i karty zegarowe. Portier przegląda torby wychodzących.',
-  z_stanowisko: () => ST.gornik ? 'Szola zjeżdża na dół. Lampa na kasku, „Szczęść Boże” i do przodka.' : 'Twoje stanowisko pracy. Norma wisi na tablicy, majster patrzy na zegarek.',
+  z_kadry: () => ST.wojsko ? 'Pisarz kancelaryjny stempluje rozkazy dzienne: „Urlop? Raport przez dowódcę kompanii, w trzech egzemplarzach”.' : 'Kadrowa poprawia okulary: „Urlop? Wniosek na piśmie, w trzech egzemplarzach”.',
+  z_kierownik: () => ST.wojsko ? `Dowódca jednostki za biurkiem pod portretem Generała. Na pagonach masz: ${ST.stopien}. „Co tam, ${ST.stopien}?”` : 'Kierownik pali „Carmeny” nad stertą papierów. Na ścianie proporczyk „Przodujący Wydział”.',
+  z_rada: () => ST.wojsko ? 'Kwatermistrz trzyma segregator z przydziałami kwater, talonów i skierowań do domów wypoczynkowych.' : 'Rada Zakładowa rozdziela wczasy FWP, talony i zapomogi. Na stole zielone sukno.',
+  z_pop: () => ST.wojsko ? (ST.partia ? 'Zastępca dowódcy ds. politycznych: „Towarzyszu, zebranie partyjne w czwartek po capstrzyku”.' : 'Zastępca dowódcy ds. politycznych: „Przemyślcie legitymację, towarzyszu. Bez niej awanse kończą się na sierżancie”.') : ST.partia ? 'Sekretarz POP: „Towarzyszu, składki za ten miesiąc!”.' : 'Czerwone sukno, flaga i stos „Trybuny Ludu”. Sekretarz POP patrzy na Ciebie badawczo.',
+  z_swietlica: () => ST.wojsko ? 'Świetlica żołnierska: telewizor, szachy, „Żołnierz Wolności” i herbata w szklankach. Na ścianie portret Generała.' : ST.solidarnosc_legalna ? 'W świetlicy siedziba Komisji Zakładowej „Solidarności”. Na tablicy 21 postulatów.' : ST.stan_wojenny ? 'Na tablicy obwieszczenie komisarza wojskowego. Ludzie rozmawiają szeptem.' : 'Herbata z termosu, szachy, na tablicy ogłoszenia o czynie społecznym.',
+  z_magazyn: () => ST.wojsko ? 'Magazynier mundurowo-żywnościowy przez okienko: „Kwit?”. Na regałach buty, konserwy, koce – wszystko „na ewidencji”.' : 'Magazynier przez okienko: „Czego?”. Na regałach śruby, pilniki, farba – wszystko „na stanie”.',
+  z_brama: () => ST.wojsko ? 'Wartownia przy szlabanie. Dyżurny przegląda przepustki, na ścianie grafik wart.' : 'Portiernia, zegar i karty zegarowe. Portier przegląda torby wychodzących.',
+  z_stanowisko: () => ST.wojsko ? 'Twoje stanowisko w parku sprzętu. Star 266 czeka na przegląd, a plutonowy patrzy na zegarek.' : ST.gornik ? 'Szola zjeżdża na dół. Lampa na kasku, „Szczęść Boże” i do przodka.' : 'Twoje stanowisko pracy. Norma wisi na tablicy, majster patrzy na zegarek.',
   atrakcja: () => 'Tramwaj do centrum. Bilet kasuje się w kasowniku – kanar nie śpi.',
 };
 $('wejdz').onclick = wejdz;

@@ -303,8 +303,8 @@ S.init = async function (k) {
 };
 // po zmianie miasta (podróż) i po dekoracjach – nowe obiekty dostają cienie
 const _um = S.ustawMiasto;
-S.ustawMiasto = function (m, z) {
-  const r = _um(m, z);
+S.ustawMiasto = function (m, z, w) {
+  const r = _um(m, z, w);
   if (NIEBO) { koloryTekstur(); S.ustawCienie(); }
   return r;
 };

@@ -103,7 +103,7 @@ function fasada(wM, hM, o) {
         g.fillStyle = gr; g.fillRect(x, y, 2 + Math.random() * 5, H * 0.4);
       }
     }
-    if (o.pasy) {                          // kolorowe pasy balkonów
+    if (o.pasy && !o.bezPasow) {          // kolorowe pasy balkonów (gdy nie ma balkonów 3D)
       for (let f = 0; f < pietra; f++) {
         const y0 = H - (parter + f * fh) * sy;
         for (let c = 0; c < kol; c++) {
@@ -165,7 +165,17 @@ function fasada(wM, hM, o) {
     }
     if (o.witryna) { g.fillStyle = '#ffeec8'; g.fillRect(0.3 * sx, H - (o.parter - 0.3) * sy, W - 0.6 * sx, (o.parter - 1.2) * sy); }
   });
-  return { map: tex(mapa), emi: tex(emi) };
+  // mapa chropowatości (dla grafiki „wysokiej”): szyby gładkie i odbijają niebo, ściany matowe
+  const szk = plotno(Math.max(32, W >> 1), Math.max(32, H >> 1), (g, w2, h2) => {
+    const kx = w2 / W, ky = h2 / H;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w2, h2);
+    g.fillStyle = '#1c1c1c';
+    for (const [x, y, w, h] of okna) g.fillRect(x * kx, y * ky, w * kx, h * ky);
+    if (o.witryna) g.fillRect(0.3 * sx * kx, (H - (o.parter - 0.3) * sy) * ky, (W - 0.6 * sx) * kx, (o.parter - 1.2) * sy * ky);
+  });
+  const tSzk = tex(szk); tSzk.prlDane = true; tSzk.encoding = T.LinearEncoding;
+  const uklad = { szer: wM, wys: hM, pietra, kol, off, ws, ww, wh, fh, parter, parapet: o.parapet || 0.9, pasy: o.pasy || null, witryna: !!o.witryna, plyta: !!o.plyta, cegla: !!o.cegla, kolor: o.kolor };
+  return { map: tex(mapa), emi: tex(emi), szk: tSzk, uklad };
 }
 S.fasada = fasada;
 
@@ -284,8 +294,9 @@ function budynek(o) {
   const g = new T.Group();
   const { w, d, h } = o;
   const fo = Object.assign({ kolor: o.kolor }, o.fas || {});
+  if (S.detaleBudynku && fo.pasy) fo.bezPasow = true;       // balkony będą w 3D (swiat_k.js)
   const fWZ = fasada(w, h, fo), fWX = fasada(d, h, Object.assign({}, fo, { witryna: fo.witrynaBok ? fo.witryna : false, parter: fo.witrynaBok ? fo.parter : (fo.witryna ? 0 : fo.parter) }));
-  const mk = (f) => { const m = new T.MeshLambertMaterial({ map: f.map, emissive: new T.Color('#ffd890'), emissiveMap: f.emi, emissiveIntensity: 0 }); OKNA_MAT.push(m); return m; };
+  const mk = (f) => { const m = new T.MeshLambertMaterial({ map: f.map, emissive: new T.Color('#ffd890'), emissiveMap: f.emi, emissiveIntensity: 0 }); m.userData.szyby = f.szk; OKNA_MAT.push(m); return m; };
   const mz = mk(fWZ), mx = mk(fWX);
   const dach = o.dachMat || M.dach;
   const mesh = new T.Mesh(new T.BoxGeometry(w, h, d), [mx, mx, dach, M.beton, mz, mz]);
@@ -294,6 +305,7 @@ function budynek(o) {
   if (o.attyka !== false) { // gzyms
     box(w + 0.4, 0.5, d + 0.4, M.beton, 0, h + 0.1, 0, g);
   }
+  if (S.detaleBudynku) { try { S.detaleBudynku(g, o, w, d, h, fWZ.uklad, fWX.uklad); } catch (e) { console.error('detale', e); } }
   g.position.set(o.x, 0, o.z);
   KOLIZJE.push([o.x - w / 2 - 0.3, o.z - d / 2 - 0.3, o.x + w / 2 + 0.3, o.z + d / 2 + 0.3]);
   S.scena.add(g);

@@ -198,7 +198,7 @@ function ustawJakosc() {
       else if (sr < 18 && pr < MAX) { if (++dobre >= 3) { pr = Math.min(MAX, pr + 0.25); R.setPixelRatio(pr); dobre = 0; } }
       else dobre = 0;
     }
-    render(sc, cam);
+    if (!(S.fxRender && S.fxRender(render, sc, cam))) render(sc, cam);      // swiat_j.js: obraz filmowy
   };
 }
 })();

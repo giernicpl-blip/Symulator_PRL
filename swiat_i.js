@@ -252,7 +252,9 @@ function bryla(typ) {
 /* ------------------------------------------------------------ materiały */
 const MAT = {};
 function mat(k, f) { return MAT[k] || (MAT[k] = f()); }
-const lakier = (kolor) => mat('lak' + kolor, () => new T.MeshStandardMaterial({ color: kolor, roughness: 0.26, metalness: 0.18, vertexColors: true, envMapIntensity: 1.5 }));
+const lakier = (kolor) => mat('lak' + kolor, () => S.jakoscG === 'wysoka'
+  ? new T.MeshPhysicalMaterial({ color: kolor, roughness: 0.34, metalness: 0.12, vertexColors: true, envMapIntensity: 1.4, clearcoat: 1, clearcoatRoughness: 0.05 })
+  : new T.MeshStandardMaterial({ color: kolor, roughness: 0.26, metalness: 0.18, vertexColors: true, envMapIntensity: 1.5 }));
 const MSZ = () => mat('szklo', () => new T.MeshStandardMaterial({ color: '#0b1116', roughness: 0.04, metalness: 0.35, envMapIntensity: 1.4 }));
 const MCH = () => mat('chrom', () => new T.MeshStandardMaterial({ color: '#eceef2', roughness: 0.18, metalness: 0.85, envMapIntensity: 2.2, vertexColors: true }));
 const MCZ = () => mat('czarne', () => new T.MeshLambertMaterial({ color: '#161616', vertexColors: true }));

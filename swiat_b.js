@@ -40,7 +40,7 @@ function sklepowyPawilon() {
   ];
   for (const [id, nazwa, wz, napis, tlo, kol] of sklepy) {
     const p = drzwi(b, 'S', wz, { mat: M.szyba });
-    const s = szyld(napis, 0.72, { tlo, kolor: kol, szer: 9.4 });
+    const s = szyld(napis, 0.72, { tlo, kolor: kol, szer: 9.4, neon: true });
     przyczep(s, b, 'S', wz, 5.0, 0.52);
     punkt(id, nazwa, p);
     DRZWI_SKLEPOW[id] = { x: p.x, z: p.z - 1.4, rot: p.rot, kier: wz < 0 ? 1 : -1 };
@@ -72,7 +72,7 @@ function budynki() {
   const kam = (id, nazwa, b, kolor, napis, tlo, kol, opis) => {
     budynek(Object.assign({ kolor, fas: { fh: 3.4, ws: 3.4, parter: 3.8, witryna: true, ww: 1.4, wh: 1.7 } }, b));
     const p = drzwi(b, 'S', 0, { daszek: true });
-    przyczep(szyld(napis, 0.8, { tlo, kolor: kol, szer: Math.min(b.w - 1, napis.length * 0.62 + 1.5) }), b, 'S', 0, 4.4, 0.08);
+    przyczep(szyld(napis, 0.8, { tlo, kolor: kol, neon: true, szer: Math.min(b.w - 1, napis.length * 0.62 + 1.5) }), b, 'S', 0, 4.4, 0.08);
     punkt(id, nazwa, p, opis);
     naMape(b, nazwa.split(' –')[0], kolor);
     return p;
@@ -95,7 +95,7 @@ function budynki() {
   { const b = { x: 110, z: -20, w: 20, d: 12, h: 5 };
     budynek(Object.assign({ kolor: '#d9d2c0', fas: { witryna: true, parter: 5, fh: 10 } }, b));
     const p = drzwi(b, 'S', -4, { mat: M.szyba });
-    przyczep(szyld('BAR MLECZNY', 0.9, { tlo: '#f2ede0', kolor: '#2a4a8a', szer: 9 }), b, 'S', 3, 5.6, 0.1);
+    przyczep(szyld('BAR MLECZNY', 0.9, { tlo: '#f2ede0', kolor: '#2a4a8a', szer: 9, neon: true }), b, 'S', 3, 5.6, 0.1);
     punkt('bar', 'Bar mleczny', p, 'pomidorowa, pyzy, naleśniki z serem');
     naMape(b, 'Bar mleczny', '#e0d8c0'); }
   // Bazar
@@ -127,7 +127,7 @@ function budynki() {
   { const b = { x: 55, z: -80, w: 30, d: 16, h: 7 };
     budynek(Object.assign({ kolor: '#c8c2b0', fas: { witryna: true, parter: 4, fh: 3, ws: 3, ww: 2.4, wh: 1.4 } }, b));
     const p = drzwi(b, 'S', 0, { mat: M.szyba, w: 3, daszek: true });
-    przyczep(szyld('DWORZEC PKS  •  ORBIS', 0.9, { tlo: '#e0d8c0', kolor: '#a31f1f', szer: 14 }), b, 'S', 0, 5.6, 0.1);
+    przyczep(szyld('DWORZEC PKS  •  ORBIS', 0.9, { tlo: '#e0d8c0', kolor: '#a31f1f', szer: 14, neon: true }), b, 'S', 0, 5.6, 0.1);
     punkt('pks', 'Dworzec PKS i biuro Orbis', p, 'wyjazdy na wieś, wczasy, saksy, wycieczki');
     for (let i = 0; i < 2; i++) { const a = S.auto('ikarus', '#e3dcc6'); a.position.set(76 + i * 4.5, 0, -82); S.scena.add(a); }
     naMape(b, 'Dworzec PKS', '#c8c2b0'); }
@@ -135,7 +135,7 @@ function budynki() {
   { const b = { x: -102, z: -82, w: 32, d: 18, h: 7 };
     budynek(Object.assign({ kolor: '#cfcabd', fas: { witryna: true, parter: 7, fh: 10 } }, b));
     const p = drzwi(b, 'S', 6, { mat: M.szyba, w: 3 });
-    przyczep(szyld('POLMOZBYT', 1.0, { tlo: '#1d3f7a', kolor: '#fff', szer: 9 }), b, 'S', -6, 7.7, 0.1);
+    przyczep(szyld('POLMOZBYT', 1.0, { tlo: '#1d3f7a', kolor: '#fff', szer: 9, neon: true }), b, 'S', -6, 7.7, 0.1);
     for (let i = 0; i < 3; i++) { const a = S.auto(pick(['maluch', 'polonez', 'fiat125'])); a.position.set(-112 + i * 7, 0, -78); a.rotation.y = 0.4; S.scena.add(a); }
     punkt('polmozbyt', 'Polmozbyt', p, 'przedpłaty, talony – i lata czekania');
     naMape(b, 'Polmozbyt', '#cfcabd'); }
@@ -559,7 +559,8 @@ function aktualizujSwiatlo(dt) {
   S.slonce.color.setHSL(0.09, 0.6, 0.6 + 0.35 * L);
   const noc = 1 - L;
   for (const m of S.OKNA_MAT) m.emissiveIntensity = noc * 0.95;
-  for (const s of S.SZYLDY) { const v = s.userData.neon ? 1 : 0.28 + 0.72 * L; s.material.color.setRGB(v, v, v); }
+  const vn = S.jasnoscNeonu ? S.jasnoscNeonu(noc) : 1;
+  for (const s of S.SZYLDY) { const v = s.userData.neon ? Math.max(0.28 + 0.72 * L, vn) : 0.28 + 0.72 * L; s.material.color.setRGB(v, v, v); }
   if (S.latarnie) S.latarnie.material.color.set(noc > 0.4 ? '#fff0c4' : '#8a8670');
   if (S.swiatloWnetrza) S.swiatloWnetrza(L, cTmp);
 }

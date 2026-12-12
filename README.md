@@ -27,6 +27,13 @@ Na komputerze: A/D – ruch, W – skok, S – kucnięcie, J – cios, K – kop
 * Auta: Maluch, Polonez, Fiat 125p, Syrena i Trabant z zaokrąglonymi bryłami, chromem, lampami świecącymi nocą i czarnymi tablicami z PRL.
 * **Menu → Grafika**: wysoka / średnia / niska. Na telefonie gra zaczyna od średniej (albo niskiej na słabszych) i sama obniża jakość, gdy urządzenie nie nadąża.
 
+### Oprawa filmowa i budynki 3D (`swiat_j.js`, `swiat_k.js`)
+* Obraz renderowany do bufora HDR z wygładzaniem MSAA, potem: bloom (poświata lamp, okien, neonów i słońca), promienie słoneczne pod światło, tone mapping ACES, korekcja kolorów (ciepłe światła, turkusowe cienie, krzywa S, nasycenie), winieta, delikatna aberracja i ziarno filmu, mgiełka w oddali.
+* Materiały PBR: szyby w blokach odbijają niebo, asfalt i chodnik mokre po deszczu i wieczorem – z kałużami i **prawdziwymi odbiciami** budynków, latarni i neonów (lustro płaszczyzny ulicy), lakier aut z warstwą bezbarwną.
+* Budynki nie są już gładkimi pudełkami: balkony z balustradami z blachy falistej, parapety, opaski okien, gzymsy, cokoły, daszki nad witrynami, rynny, a na dachach anteny telewizyjne, kominy wentylacyjne i maszynownie wind.
+* Neony: na dachach bloków („SPOŁEM”, „PIJ MLEKO!”, „TOTOLOTEK”…) i nad sklepami – nocą świecą z poświatą.
+* Jakość wysoka: wszystko; średnia: lżejszy postprocessing bez PBR i odbić; niska: bez postprocessingu.
+
 ## Zadania
 
 Przycisk **Zadania** (gwiazdka) otwiera listę misji i zleceń.

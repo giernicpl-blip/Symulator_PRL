@@ -95,6 +95,12 @@ pub fn wczytaj(txt: &str) -> Result<(), String> {
     if let Some(p) = &g.przedplata { if !d().SAMOCHODY.contains_key(&p.model) { return Err(s("nieznany samochód")); } }
     if g.dzien < start_dzien() || g.dzien > koniec_gry() + 400 { return Err(s("nieprawidłowa data")); }
     if !(g.gotowka.is_finite() && g.dolary.is_finite() && g.pko.is_finite()) { return Err(s("liczby poza zakresem")); }
+    // spójność służby (kontrakt sluzba.rs): żołnierz i funkcjonariusz wykluczają się, indeksy w zakresie tabel
+    if g.wojsko && g.milicja { g.milicja = false; }
+    let ng = crate::sluzba::garnizony(&g.miasto).len() as i64;
+    if g.garnizon < 0 || g.garnizon >= ng { g.garnizon = 0; }
+    g.stopien = g.stopien.clamp(0, crate::wojsko::STOPNIE.len() as i64 - 1);
+    g.stopien_mo = g.stopien_mo.max(0);
     if g.zadania.len() > 1000 { return Err(s("za dużo zadań w zapisie")); }
     g.zadania_napraw();
     g.kolega_napraw();
@@ -471,4 +477,23 @@ pub fn majatek() -> String {
             "miasto": g.miasto, "imie": g.imie, "koniec": g.koniec.clone().unwrap_or_default(), "misje": g.zadania_ile()}).to_string(),
         None => s_("null"),
     })
+}
+
+#[cfg(test)]
+mod testy_zapisu {
+    use super::*;
+
+    #[test]
+    fn wczytanie_naprawia_sprzeczna_sluzbe() {
+        nowa_gra("Jan Testowy", "M", "Radom", false, 5, true, 0).unwrap();
+        let mut v: Value = serde_json::from_str(&zapisz()).unwrap();
+        v["milicja"] = json!(true);
+        v["garnizon"] = json!(99);
+        v["stopien"] = json!(500);
+        wczytaj(&v.to_string()).unwrap();
+        let w: Value = serde_json::from_str(&zapisz()).unwrap();
+        assert_eq!(w["milicja"], json!(false));
+        assert_eq!(w["garnizon"], json!(0));
+        assert!(w["stopien"].as_i64().unwrap() < 15);
+    }
 }

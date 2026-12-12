@@ -865,13 +865,13 @@ $('b-menu').onclick = () => { if (!zajety) menu(); };
 // Dwa sposoby łączenia: (1) w Claude – wspólny pokój artefaktu (room); (2) poza Claude, np. na GitHub Pages –
 // WebRTC przez PeerJS (gospodarz jest węzłem, reszta łączy się do niego). Każdy gracz publikuje swój stan,
 // a czat i pożyczki są numerowanymi polami tego stanu – nic nie wymaga własnego serwera.
-const MP = { tryb: null, kod: '', host: false, mojeId: '', gracze: new Map(), znane: new Map(), wer: new Map(), czat: [], n: 0, dajN: 0,
+const MP = { pozyczki: { uzyte: new Set(), suma: new Map() }, tryb: null, kod: '', host: false, mojeId: '', gracze: new Map(), znane: new Map(), wer: new Map(), czat: [], n: 0, dajN: 0,
   msg: null, daj: null, room: null, pokoj: null, peer: null, conns: new Map(), hostConn: null, timer: null, kolejka: [],
   imie: '', kolor: ['#7a3b2e', '#35546e', '#4f6b3a', '#6b4f7a', '#8a6a2a', '#2f6b66'][Math.floor(Math.random() * 6)], stanowisko: '' };
 let roomApi;            // undefined – jeszcze nie wiadomo, null – brak
 (async () => { try { roomApi = (window.claude && claude.use) ? await claude.use('room') : null; } catch (e) { roomApi = null; } })();
 const KOD_ZN = 'ABCDEFGHJKLMNPRSTUWXYZ23456789';
-const nowyKod = () => Array.from({ length: 5 }, () => KOD_ZN[Math.floor(Math.random() * KOD_ZN.length)]).join('');
+const nowyKod = () => { const b = new Uint32Array(5); crypto.getRandomValues(b); return Array.from(b, x => KOD_ZN[x % KOD_ZN.length]).join(''); };
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, '').slice(0, n);
 const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
 
@@ -932,7 +932,7 @@ function mpPrzetworz(id, s) {
   const mojeMiasto = ST ? (ST.w_podrozy || ST.miasto) : '';
   if (s.miasto === mojeMiasto || Swiat.INNI.has(id)) Swiat.mpGracz(id, Object.assign({}, s, { widoczny: s.miasto === mojeMiasto }));
   if (pierwszy) { toast(`${s.imie} dołącza do gry (${s.miasto || '?'}).`, 'info'); mpOdswiezArk(); }
-  const swieze = (c) => !pierwszy || Math.abs(Date.now() - c) < 60000;
+  const swieze = (c) => Math.abs(Date.now() - c) < 60000;       // świeżość zawsze, nie tylko przy pierwszym widzeniu (odtwarzanie starych pakietów)
   if (s.msg && s.msg.n !== zn.msg) {
     zn.msg = s.msg.n;
     const podpisOk = !s.zweryf || F.sprawdz(s.konto.pub, `prl-msg|${MP.kod}|${id}|${s.msg.n}|${s.msg.t}|${s.msg.c}`, s.msg.sig);
@@ -949,8 +949,13 @@ function mpPrzetworz(id, s) {
     // pożyczka do mnie: najwyżej jedna na 10 s od jednego gracza i nie więcej niż 3 czekające
     // pożyczki tylko od graczy z kontem i z ważnym podpisem (gospodarz pokoju nie podrobi przelewu)
     const podpisOk = s.zweryf && F.sprawdz(s.konto.pub, `prl-daj|${MP.kod}|${id}|${s.daj.n}|${s.daj.do}|${s.daj.kw}|${s.daj.c}`, s.daj.sig);
-    if (s.daj.do === MP.mojeId && s.daj.kw > 0 && podpisOk && swieze(s.daj.c) && teraz - zn.tDaj > 10000 && MP.kolejka.length < 3) {
+    // każda podpisana pożyczka działa tylko raz (też po ponownym dołączeniu nadawcy), a od jednego konta przyjmujemy łącznie najwyżej 10 000 na pokój –
+    // kwota pochodzi od nadawcy i nie da się jej potwierdzić bez serwera, więc ograniczamy szkodę
+    const kluczDaj = podpisOk ? s.konto.pub + '|' + s.daj.n + '|' + s.daj.c : '';
+    const sumaOd = podpisOk ? (MP.pozyczki.suma.get(s.konto.pub) || 0) : 0;
+    if (s.daj.do === MP.mojeId && s.daj.kw > 0 && podpisOk && swieze(s.daj.c) && !MP.pozyczki.uzyte.has(kluczDaj) && sumaOd + s.daj.kw <= 10000 && teraz - zn.tDaj > 10000 && MP.kolejka.length < 3) {
       zn.tDaj = teraz;
+      MP.pozyczki.uzyte.add(kluczDaj); MP.pozyczki.suma.set(s.konto.pub, sumaOd + s.daj.kw);
       MP.kolejka.push(['mp_dostan', `${s.daj.kw}|${s.imie}`]);
     }
   }
@@ -1107,7 +1112,7 @@ async function mpWyjdz(cicho) {
   if (p) { try { await p.leave(); } catch (e) { /* nic */ } }
   if (MP.peer) { try { MP.peer.destroy(); } catch (e) { /* nic */ } MP.peer = null; }
   MP.conns.clear(); MP.hostConn = null;
-  MP.tryb = null; MP.kod = ''; MP.host = false; MP.gracze.clear(); MP.znane.clear(); MP.wer.clear(); MP.msg = null; MP.daj = null; MP.kolejka.length = 0;
+  MP.tryb = null; MP.kod = ''; MP.host = false; MP.gracze.clear(); MP.znane.clear(); MP.wer.clear(); MP.msg = null; MP.daj = null; MP.kolejka.length = 0; MP.pozyczki.uzyte.clear(); MP.pozyczki.suma.clear();
   Swiat.mpWyczysc();
   $('b-czat').style.display = 'none';
   if (!cicho) toast('Wychodzisz z pokoju.', 'info');

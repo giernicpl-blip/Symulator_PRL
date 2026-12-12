@@ -165,11 +165,15 @@ pub struct Opis {
     pub zlo: Option<Opcja>,
 }
 
-pub const WARUNKI: [&str; 13] = ["praca", "rodzice", "wlasne", "auto", "partia", "niepartia", "solidarnosc", "opozycja", "stan", "nietw", "malzonek", "dzialka", "telefon"];
+pub const WARUNKI: [&str; 18] = ["cywil", "zolnierz", "mo", "sluzba", "rozkaz_zaklad", "praca", "rodzice", "wlasne", "auto", "partia", "niepartia", "solidarnosc", "opozycja", "stan", "nietw", "malzonek", "dzialka", "telefon"];
 
 fn warunek(g: &Gra, w: &str) -> bool {
     match w {
-        "praca" => g.zatrudniony,
+        "praca" => g.cywil_w_pracy(),
+        "cywil" => !g.sluzba(),
+        "zolnierz" => g.zolnierz(),
+        "mo" => g.funkcjonariusz(),
+        "sluzba" | "rozkaz_zaklad" => g.sluzba(),
         "rodzice" => g.mieszkanie == "rodzice",
         "wlasne" => g.mieszkanie != "rodzice",
         "auto" => g.samochod.is_some(),
@@ -376,6 +380,7 @@ fn opis(id: &str) -> Option<&'static Opis> {
 fn czynne(g: &Gra, gdzie: &str) -> String {
     match gdzie {
         x if x.starts_with("z_") => w_pracy(g),
+        x if x.starts_with("g_") || x.starts_with("k_") => w_sluzbie(g),
         "pko" | "poczta" | "spoldzielnia" | "polmozbyt" | "urzad" | "mo" | "przychodnia" | "gielda" => g.w_godz(8, 18),
         "apteka" | "pewex" | "dt" | "spozywczy" | "miesny" | "rybny" | "monopolowy" | "kiosk" | "bazar" => g.w_godz(7, 19),
         "kino" | "domkultury" | "restauracja" | "bar" => g.w_godz(10, 22),
@@ -468,7 +473,9 @@ fn rok_ok(g: &Gra, o: &Opis) -> bool {
 
 fn dostepne(g: &Gra, o: &Opis) -> bool {
     if !o.war.iter().all(|w| warunek(g, w)) { return false; }
-    if o.gdzie.starts_with("z_") && !g.zatrudniony { return false; }
+    if o.gdzie.starts_with("z_") && !(g.cywil_w_pracy() || (g.sluzba() && o.war.contains(&"rozkaz_zaklad"))) { return false; }
+    if o.gdzie.starts_with("g_") && !g.zolnierz() { return false; }
+    if o.gdzie.starts_with("k_") && !g.funkcjonariusz() { return false; }
     if o.glowna {
         if g.dzien < o.od || g.dzien > o.do_ - 10 { return false; }
         match o.poprz {

@@ -26,7 +26,7 @@ fn zbierz_log(sl: &mut Silnik) {
     }
 }
 
-pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64, wojsko: bool) -> Result<String, String> {
+pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64, wojsko: bool, garnizon: i64) -> Result<String, String> {
     if !d().MIASTA.contains_key(miasto) { return Err(s("nieznane miasto")); }
     let plec = if plec == "K" { "K" } else { "M" };
     let imie: String = imie.chars().filter(|c| !c.is_control()).take(40).collect();
@@ -37,7 +37,7 @@ pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64,
         let g = Gra::nowa(&imie, plec, miasto, palacz, Los::nowy(ziarno), ui).map_err(|_| s_("pytanie przy starcie"))?;
         let mut g = g;
         g.web_sesja = None;
-        if wojsko { g.wstap_do_wojska(); }
+        if wojsko { g.wstap_do_wojska(); g.garnizon = garnizon.clamp(0, crate::sluzba::garnizony(miasto).len() as i64 - 1); }
         g.zadania_sprawdz();
         sl.g = Some(g);
         sl.dziennik.clear();
@@ -442,7 +442,8 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
         "poszukiwany": g.mo_poszukiwany >= g.dzien,
         "trwale": g.trwale, "gornik": g.gornik, "partia": g.partia, "solidarnosc": g.solidarnosc,
         "karp": g.ile("karp") > 0.0, "telefon": g.telefon, "bimber_ap": g.ile("aparatura") > 0.0, "choinka": g.ile("choinka") > 0.0,
-        "stanowisko": g.stanowisko, "wojsko": g.zolnierz(), "stopien": if g.zolnierz() { g.stopien_txt() } else { "" }, "malzonek": g.malzonek, "dzieci": g.dzieci,
+        "stanowisko": g.stanowisko, "wojsko": g.zolnierz(), "stopien": if g.zolnierz() { g.stopien_txt() } else { "" },
+        "sluzba": g.sluzba_txt(), "milicja": g.funkcjonariusz(), "garnizon": g.garnizon_nazwa(), "garnizon_id": g.garnizon, "malzonek": g.malzonek, "dzieci": g.dzieci,
         "zadania": g.zadania_json(),
         "sumienie": sumienie,
         "dziennik": dz,
@@ -457,7 +458,7 @@ pub fn pomoc() -> String { d().POMOC_TXT.clone() }
 
 pub fn miasta() -> String {
     let mut m = serde_json::Map::new();
-    for (k, v) in &d().MIASTA { m.insert(k.clone(), json!({"zaklad": v.zaklad, "stanowisko": v.stanowisko, "pensja": zl(v.pensja), "opis": v.opis})); }
+    for (k, v) in &d().MIASTA { m.insert(k.clone(), json!({"garnizony": crate::sluzba::garnizony_json(k), "zaklad": v.zaklad, "stanowisko": v.stanowisko, "pensja": zl(v.pensja), "opis": v.opis})); }
     Value::Object(m).to_string()
 }
 

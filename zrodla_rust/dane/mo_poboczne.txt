@@ -1,0 +1,291 @@
+// ZLECENIA FUNKCJONARIUSZA MO. Pojawiają się tylko u milicjanta (?: mo); miejsca k_… to komenda.
+// Format jak w poboczne_*.txt: # id | zleceniodawca | miejsce | tytuł | lata | miesiące | termin (dni) | co ile (0 – jednorazowe).
+// Efekty bez opozycji (o) – ta rośnie tylko w misjach Kroniki.
+
+# p401 | Dyżurny Pawlak | k_dyzurka | Zgłoszenie kradzieży roweru | 1976-1989 | 1-12 | 5 | 0
+W: Do dyżurki wpada chłopiec z mokrą twarzą: „Ukradli mi rower spod szkoły!”. Pawlak wzdycha: „Zapiszesz zeznanie? Ja mam telefony”.
+D: czas 1
+A: Przyjmij zgłoszenie kradzieży roweru
+K: Zeznanie spisane, rower zapisany w kartotece. Dwa dni później patrol odnajduje go w piwnicy sąsiada.
+N: z+3 n+2 r+2
+?: mo
+
+# p402 | Dyżurny Pawlak | k_dyzurka | Awantura domowa | 1976-1989 | 1-12 | 5 | 0
+W: „Sąsiedzi z trzeciego piętra znów się biją, a żona dzwoni co kwadrans. Pojedziesz z nami?”.
+D: czas 2
+A: Pojedź na interwencję domową
+K: Mąż trzeźwieje pod prysznicem, żona płacze nad stygnącą zupą. Dyżurny stawia Ci kawę: „Z takimi to się kończy rano”.
+N: z+2 n-1 r+3
+?: mo
+
+# p403 | Dyżurny Pawlak | k_dyzurka | Kawa dla dyżurnego | 1976-1989 | 1-12 | 7 | 0
+W: „W szafce pusto, a noc długa. Jak masz prawdziwą kawę, to się nią podzielimy, a ja Ci dopiszę kilka plusów w książce dyżurów”.
+D: towar kawa 1
+A: Zrób kawę dla dyżurnego
+K: Aromat prawdziwej kawy rozchodzi się po całej komendzie. Pawlak mruży oczy z rozkoszą i w książce dyżurów notuje „pracowity”.
+N: r+3 z+3 n+2
+?: mo
+
+# p404 | Pani z kiosku | k_dyzurka | Kradzież z kiosku | 1976-1989 | 1-12 | 7 | 0
+W: Kioskarka wpada do dyżurki: „Ktoś w nocy wyłamał okno i zabrał papierosy i czasopisma. Chcę protokół, żeby ubezpieczalnia zwróciła!”.
+D: czas 1
+A: Spisz protokół kradzieży z kiosku
+K: Protokół leży w szufladzie, a kioskarka dziękuje ruchem głowy i podsuwa Ci zapalniczkę z dedykacją.
+N: z+3 r+2 t:sporty+1
+?: mo
+
+# p405 | Maszynistka Janina | k_kancelaria | Maszynopis raportu | 1976-1989 | 1-12 | 7 | 0
+W: „Naczelnik chce raport z całego kwartału na jutro, a maszyna zacięła się na drugiej stronie. Pomożecie przepisać odręczne notatki?”.
+D: czas 2
+A: Przepisz raport kwartalny
+K: Dwie godziny ciężkiej roboty przy maszynie. Raport jest czytelny, a Janina chowa Ci do kieszeni cukierka.
+N: r+3 z+2 n-1
+?: mo
+
+# p406 | Naczelnik komendy | k_naczelnik | Delegacja na szkolenie | 1976-1989 | 1-12 | 14 | 0
+W: „Wojewódzka komenda zaprasza na szkolenie z technik kryminalistycznych. Wy pojedziecie za całą komendę, a po powrocie opowiecie, co tam mówili”.
+D: czas 3
+A: Pojedź na szkolenie wojewódzkie
+K: Trzy dni wykładów o odciskach palców, zapachu krwi i wykrywaniu fałszerstw. Naczelnik kiwa głową z aprobatą nad Twoją notatką.
+N: r+4 z+3 n+1
+?: mo
+
+# p407 | Kancelistka Basia | k_kancelaria | Wniosek paszportowy | 1976-1989 | 1-12 | 10 | 0
+W: „Mamy wniosek paszportowy od sąsiada z trzeciego piętra. Sprawdźcie adres i opinię dzielnicowego, bo naczelnik czeka”.
+D: czas 1
+A: Sprawdź wniosek paszportowy
+K: Adres się zgadza, opinie dobre. Pieczątka, podpis, wniosek idzie dalej. Basia stawia na biurku kubek herbaty.
+N: r+3 z+2
+?: mo
+
+# p408 | Dyżurny Pawlak | k_izba | Posiłek dla zatrzymanego | 1976-1989 | 1-12 | 5 | 0
+W: „W izbie siedzi człowiek od rana i jeszcze nic nie jadł. Regulamin mówi, że ma dostać wyżywienie. Weźmiesz z kuchni kanapki?”.
+D: towar chleb 1
+A: Zanieś posiłek zatrzymanemu
+K: Mężczyzna je chleb z gorącą herbatą, a potem spokojnie podaje dane. Pawlak chrząka: „Z takim to się da”.
+N: z+3 n+2 r+2
+?: mo
+
+# p409 | Matka zatrzymanego | k_izba | Paczka dla syna | 1976-1989 | 1-12 | 7 | 0
+W: Przy furtce stoi starsza kobieta z siatką: „Syn siedzi u was od wczoraj. Przyniosłam mu kanapki i skarpety. Przekażecie?”.
+D: czas 1
+A: Przekaż paczkę zatrzymanemu
+K: Chłopak dostaje paczkę i uśmiecha się pierwszy raz od rana. Matka ściska Cię za ramię: „Bóg zapłać”.
+N: z+4 n+3
+?: mo
+
+# p410 | Lekarz z pogotowia | k_izba | Izba wytrzeźwień | 1976-1989 | 1-12 | 5 | 0
+W: „Przywieźliśmy trzech nieprzytomnych z rynku. Potrzebujemy kogoś do pomocy w przenoszeniu, bo kadra jest zajęta”.
+D: czas 2
+A: Pomóż przenieść pijanych do izby
+K: Wspólnymi siłami trzech chłopów ląduje w celi. Lekarz poklepuje Cię po ramieniu i dopisuje podziękowanie do protokołu.
+N: z+3 r+3 zd-1
+?: mo
+
+# p411 | Magazynier broni | k_bron | Czyszczenie broni | 1976-1989 | 1-12 | 7 | 0
+W: „Przed kontrolą broń musi lśnić. Szmatki są, ale nie mam rąk do pracy. Pomożecie przeczyścić pistolety?”.
+D: czas 2
+A: Wyczyść broń w magazynie komendy
+K: Pistolety błyszczą jak nowe. Magazynier zapisuje w książce, że wszystko w porządku, a naczelnik chwali czystość.
+N: r+4 z+2
+?: mo
+
+# p412 | Magazynier broni | k_bron | Spis hełmów i tarcz | 1976-1989 | 1-12 | 10 | 0
+W: „Przyszły nowe hełmy i tarcze na wypadek zamieszek. Trzeba je policzyć i opisać numerami. Naczelnik prosił o rzetelny spis”.
+D: czas 2
+A: Spisz hełmy i tarcze w magazynie
+K: Pięćdziesiąt hełmów, trzydzieści tarcz, każdy z numerem. Magazynier z satysfakcją podpisuje protokół.
+N: r+4 z+1
+?: mo
+
+# p413 | Sekretarz POP komendy | k_pop | Zebranie POP | 1976-1989 | 1-12 | 7 | 365
+W: „W piątek zebranie podstawowej organizacji. Potrzebuję kogoś do spisania obecności i protokołu. Lubię porządek”.
+D: czas 2
+A: Spisz protokół z zebrania POP
+K: Protokół wychodzi czytelny, a sekretarz dopisuje do rubryki „aktywność”: „towarzysz sumienny”.
+N: r+4 z+2 n-1
+?: mo
+
+# p414 | Kucharka Zosia | k_stolowka | Obiad dla patrolu | 1976-1989 | 1-12 | 5 | 0
+W: „Patrol wraca zmarznięty, a ja mam za mało rąk do krojenia. Pomożecie, to dostaniecie podwójną porcję”.
+D: czas 1
+A: Pomóż w kuchni komendy
+K: Po pół godzinie z nożem w ręku wydajesz patrolowi gorące talerze. Zosia stawia Ci przed nosem dokładkę kotleta.
+N: n+3 z+3 t:mieso+1
+?: mo
+
+# p415 | Dyżurny przy wejściu | k_brama | Interesant z paczką | 1976-1989 | 1-12 | 5 | 0
+W: „Jakiś pan stoi przy wejściu z pakunkiem i nie chce powiedzieć, do kogo. Sprawdzicie, czy to nie coś niebezpiecznego?”.
+D: czas 1
+A: Sprawdź interesanta z paczką
+K: W pakunku są dwa kołacze dla dzielnicowego „w podzięce”. Pan ucieka, a Ty dostajesz połowę za sprawdzenie.
+N: z+2 n+2 r+1
+?: mo
+
+# p416 | Staruszka Hania | lawka | Zaginiony kot | 1976-1989 | 1-12 | 7 | 0
+W: „Mój Mruczek zniknął trzy dni temu. Jak jesteście z milicji, to może go poszukacie? On taki duży, rudy…”.
+D: czas 1
+A: Poszukaj kota pani Hani
+K: Po godzinie kot siedzi na parapecie piwnicy u sąsiada. Pani Hania przyciska go do piersi i obdarowuje Cię słoikiem konfitur.
+N: n+3 z+3 t:przetwory+1
+?: mo
+
+# p417 | Kolega z patrolu | blok | Obchód klatek | 1976-1989 | 1-12 | 7 | 0
+W: „Mamy skargi na hałasy w klatkach. Obejdźmy blok, pogadajmy z lokatorami i zanotujmy, kto narzeka”.
+D: czas 2
+A: Zrób obchód klatek w bloku
+K: Dwie godziny po klatkach. Rozmowy z lokatorami, notatki, kilka herbat. Kolega stawia Ci kawę po służbie.
+N: r+3 z+3
+?: mo
+
+# p418 | Pani Weronika z czwartego | blok | Hałasy za ścianą | 1976-1989 | 1-12 | 5 | 0
+W: „Młodzi za ścianą głośno słuchają muzyki do nocy. Spróbujcie ich uspokoić, bo ja stara jestem i nie śpię”.
+D: czas 1
+A: Uspokój młodych za ścianą
+K: Młodzi ściszają magnetofon, a pani Weronika stawia na progu talerz naleśników.
+N: z+3 n+2 t:mleko+1
+?: mo
+
+# p419 | Kioskarka Danuta | kiosk | Zakłócanie porządku | 1976-1989 | 1-12 | 5 | 0
+W: „Pod kioskiem gromadzą się pijaczkowie i przeszkadzają klientom. Przegońcie ich, bo nikt nie chce kupować gazet”.
+D: czas 1
+A: Przegoń pijaków sprzed kiosku
+K: Grzecznie, ale stanowczo prosisz o rozejście. Kioskarka z wdzięcznością wciska Ci ostatni numer „Przekroju”.
+N: z+3 n+2 r+2
+?: mo
+
+# p420 | Dyrektor szkoły | park | Palący w parku | 1976-1989 | 4-10 | 10 | 0
+W: „Chłopcy z ósmej klasy palą w parku zamiast iść na lekcje. Jak jesteście z patrolu, to może im pogadacie?”.
+D: czas 1
+A: Porozmawiaj z chłopakami w parku
+K: Chłopcy gaszą papierosy, a Ty prowadzisz ich do szkoły. Dyrektor dziękuje i obiecuje pomoc przy sprawie, gdy będzie potrzebna.
+N: z+4 r+2 n+1
+?: mo
+
+# p421 | Starszy sierżant Pawlak | bazar | Kontrola handlu | 1976-1989 | 1-12 | 7 | 0
+W: „Naczelnik chce, żebyśmy sprawdzili zezwolenia na bazarze. Pójdziecie ze mną, ale spokojnie, bez awantur”.
+D: czas 2
+A: Sprawdź zezwolenia na bazarze
+K: Dwie godziny między straganami. Większość ma papiery w porządku, kilku dostaje upomnienie. Pawlak stawia Ci śledzia.
+N: r+3 z+2 t:sledz+1
+?: mo
+
+# p422 | Dyżurny z przychodni | przychodnia | Zeznanie po wypadku | 1976-1989 | 1-12 | 7 | 0
+W: „Do przychodni trafił pieszy potrącony przez samochód. Potrzebuję zeznania, bo kierowca uciekł”.
+D: czas 2
+A: Spisz zeznanie potrąconego
+K: Poszkodowany pamięta numer rejestracyjny i kolor samochodu. Patrol znajduje kierowcę jeszcze tego wieczoru.
+N: r+4 z+2 n+1
+?: mo
+
+# p423 | Konduktor z PKS | pks | Kieszonkowiec na dworcu | 1976-1989 | 1-12 | 5 | 0
+W: „Na dworcu grasuje kieszonkowiec. Ludzie skarżą się, że kradnie portfele. Pomożecie go złapać?”.
+D: czas 2
+A: Wyłap kieszonkowca na dworcu
+K: Po dwóch godzinach obserwacji wypatrujesz chłopaka z portfelem. Zatrzymanie przebiega spokojnie, a konduktor dziękuje kawałkiem kiełbasy.
+N: r+4 z+2 t:kielbasa+1
+?: mo
+
+# p424 | Kelner Zbigniew | restauracja | Bijatyka w lokalu | 1976-1989 | 1-12 | 5 | 0
+W: „Dwóch panów po wódce bije się o dziewczynę, a ja mam dziś pełną salę. Przyjedziecie szybko?”.
+D: czas 1
+A: Rozdziel bijatykę w restauracji
+K: Przy stoliku pada pięść i butelka, ale wystarcza jedno słowo. Kelner dopisuje Cię do listy stałych gości.
+N: z+3 r+3 zd-1
+?: mo
+
+# p425 | Kasjerka z kina | kino | Kolejka po bilety | 1976-1989 | 1-12 | 7 | 0
+W: „Na nowy film kolejki do ulicy, ktoś się wepchnął i zaczęła się szarpanina. Przydałaby się wasza obecność”.
+D: czas 1
+A: Uspokój kolejkę do kina
+K: Prosisz o ustawienie się w rzędzie, a ludzie się słuchają. Kasjerka odkłada dla Ciebie dwa bilety na seans.
+N: z+3 n+3
+?: mo
+
+# p426 | Ksiądz proboszcz | kosciol | Zabezpieczenie procesji | 1976-1989 | 5-6 | 10 | 365
+W: „Boże Ciało, procesja przez miasto. Potrzebujemy pomocy przy kierowaniu ruchem, żeby nikt nie potrącił dzieci z koszyczkami”.
+D: czas 2
+A: Zabezpiecz procesję Bożego Ciała
+K: Zatrzymujesz ruch na skrzyżowaniu, przepuszczasz tłum z baldachimem. Proboszcz skinieniem głowy dziękuje, a ludzie patrzą na Ciebie cieplej niż zwykle.
+N: z+4 n+3 r-1
+?: mo
+
+# p427 | Pani Hania z poczty | poczta | Podejrzana paczka | 1976-1989 | 1-12 | 7 | 0
+W: „Przyszła paczka bez nadawcy, a cuchnie. Nie wiem, czy ją otwierać. Zajrzycie?”.
+D: czas 1
+A: Sprawdź podejrzaną paczkę na poczcie
+K: W paczce okazuje się zepsuty ser. Pani Hania chichocze i wciska Ci znaczki pocztowe „za fatygę”.
+N: n+3 z+2 r+1
+?: mo
+
+# p428 | Starszy sierżant Pawlak | pewex | Cinkciarze pod Peweksem | 1976-1989 | 1-12 | 7 | 0
+W: „Pod Peweksem znów stoją cinkciarze, a klienci narzekają. Zrobimy obchód, ale spokojnie, bez zbędnych scen”.
+D: czas 2
+A: Zrób obchód pod Peweksem
+K: Cinkciarze rozpływają się jak mgła. Kierownik Peweksu stawia Ci czekoladkę i prosi o powtórkę za tydzień.
+N: r+3 z+2 n+1
+?: mo
+
+# p429 | Pan Heniek z garaży | garaze | Włamanie do garażu | 1976-1989 | 1-12 | 7 | 0
+W: „Włamali mi się do garażu i zabrali akumulator i narzędzia. Przyjmiecie zgłoszenie? Boję się, że wrócą”.
+D: czas 2
+A: Zbadaj włamanie do garażu
+K: Ślady butów, wyłamany zamek, kilka odcisków. Heniek zapisuje wszystko w zeszycie i dziękuje szczerze.
+N: r+3 z+3 n+1
+?: mo
+
+# p430 | Referentka z urzędu | urzad | Zgubiony dowód | 1976-1989 | 1-12 | 10 | 0
+W: „Zgubiłam dowód osobisty, a bez niego nie dostanę rejestracji. Jak jesteście z milicji, może pomożecie w zgłoszeniu?”.
+D: czas 1
+A: Pomóż w zgłoszeniu utraty dowodu
+K: Wypełniasz formularz, stawiasz pieczątkę i wyjaśniasz kolejność. Referentka z ulgą dziękuje.
+N: z+3 r+2 n+2
+?: mo
+
+# p431 | Sąsiad Kazik | blok | Zgubiony klucz | 1976-1989 | 1-12 | 5 | 0
+W: „Drzwi mi się zatrzasnęły, a żona wyjechała. Jak jesteście z milicji, to może otworzycie? Boję się wzywać ślusarza”.
+D: czas 1
+A: Otwórz drzwi sąsiadowi
+K: Kilka minut przy zamku, kilka ruchów, drzwi ustępują. Kazik z ulgą stawia Ci kufel piwa.
+N: z+4 n+3
+?: mo
+
+# p432 | Pani Krysia z ławki | lawka | Pijany sąsiad | 1976-1989 | 1-12 | 5 | 0
+W: „Mój sąsiad pije trzeci dzień i już bije się z żoną. Wy macie władzę, to może go uspokoicie?”.
+D: czas 2
+A: Uspokój pijanego sąsiada pani Krysi
+K: Sąsiad wytrzeźwiał pod prysznicem i obiecał poprawę. Pani Krysia przynosi Ci ciasto drożdżowe.
+N: z+3 r+2 n+1
+?: mo
+
+# p433 | Wujek Zenek | blok2 | Zeznanie w sprawie wesela | 1976-1989 | 5-9 | 10 | 0
+W: „Na weselu u nas ktoś ukradł prezenty, a ja mam świadków. Spiszesz mi zeznania, bo nie wiem, jak to zrobić?”.
+D: czas 2
+A: Spisz zeznania z wesela
+K: Dwadzieścia osób, trzy wersje wydarzeń i jeden winny. Zenek stawia Ci wódkę w podzięce.
+N: z+3 r+2 t:wodka+1
+?: mo
+
+# p434 | Pan Józef z ROD | dzialki | Kradzież z altanki | 1976-1989 | 4-10 | 10 | 0
+W: „Ktoś wszedł do mojej altanki i zabrał narzędzia i sztachety. Przyjrzycie się śladom?”.
+D: czas 2
+A: Obejrzyj altankę po włamaniu
+K: Ślady prowadzą do sąsiedniej działki. Złodziej przyznaje się po krótkiej rozmowie. Pan Józef obiecuje pomidory.
+N: r+3 z+3 t:przetwory+1
+?: mo
+
+# p435 | Dyżurny przy wejściu | k_brama | Skarga na mandat | 1976-1989 | 1-12 | 7 | 0
+W: „Przyszedł obywatel z awanturą o mandat. Spiszcie jego skargę, bo naczelnik każe rozpatrywać wszystkie”.
+D: czas 1
+A: Przyjmij skargę na mandat
+K: Skarga zapisana, podpisana i odłożona do właściwej teczki. Obywatel wychodzi spokojniejszy, a naczelnik zanotuje „sumienność”.
+N: r+3 z+2
+?: mo
+
+# p436 | Magazynier broni | k_bron | Kontrola amunicji | 1976-1989 | 1-12 | 10 | 365
+W: „Raz na kwartał liczymy amunicję. Pomożecie? Nie może być różnicy nawet o jeden nabój”.
+D: czas 2
+A: Policz amunicję w magazynie komendy
+K: Liczysz, odliczasz, podpisujesz. Różnic nie ma, magazynier zapisuje w książce, że można Ci ufać.
+N: r+4 z+1
+?: mo

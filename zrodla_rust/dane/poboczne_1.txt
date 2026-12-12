@@ -21,6 +21,7 @@ D: towar herbata 1
 A: Daj pani Zosi herbatę
 K: Pani Zosia parzy w wielkim czajniku. Na nockę cała zmiana pije „Popularną” w szklankach z koszyczkami.
 N: z+3 r+1 n+1
+?: cywil
 
 # p004 | Mama | m_kuchnia | Mąka na pierogi | 1976-1989 | 1-12 | 7 | 120
 W: „Robię pierogi na niedzielę, a mąki zabrakło. Skocz, kup dwa kilo, bo inaczej będzie zupa.”
@@ -258,7 +259,7 @@ N: n+4 z+1 zd-1
 ?: rodzice
 
 # p036 | Pani Basia z apteki | apteka | Watę do apteki | 1976-1989 | 1-12 | 14 | 0
-W: „Brakuje nam waty i bandaży, a dostawa dopiero za miesiąc. Jakby pan miał w zakładzie apteczkę… Nie, nie, nic nie mówiłam.”
+W: „Brakuje nam waty i bandaży, a dostawa dopiero za miesiąc. Jakby pan miał {@w zakładzie/w jednostce/w komendzie} apteczkę… Nie, nie, nic nie mówiłam.”
 D: czas 1
 A: Pomóż pani Basi rozładować dostawę
 K: Rozładowujesz z panią Basią kartony leków. W zamian odkłada Ci Polopirynę „na zaś”.

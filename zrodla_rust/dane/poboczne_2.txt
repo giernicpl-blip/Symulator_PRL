@@ -260,7 +260,7 @@ K: Krakowianki, Indianie, kosmonauci i jeden pirat. Zabawa do wieczora.
 N: n+5 z+3
 
 # p138 | Pan Józef z ROD | dzialki | Kompostownik | 1976-1989 | 4-10 | 14 | 0
-W: „Trzeba zbić skrzynię na kompost, a ja nie mam desek. Masz jakieś z zakładu?”
+W: „Trzeba zbić skrzynię na kompost, a ja nie mam desek. Masz jakieś {@z zakładu/z jednostki/z komendy}?”
 D: towar material 1
 A: Daj panu Józefowi deski
 K: Skrzynia zbita, kompost się grzeje. Pan Józef obiecuje pomidory na zimę.

@@ -44,6 +44,13 @@ Przycisk **Zadania** (gwiazdka) otwiera listę misji i zleceń.
 * **Zadania poboczne (18):** papier dla sąsiadki, pomarańcze na Wigilię, flaszka dla hydraulika, kawa dla kierownika, lekarstwa dla babci, piwo na Mundial w garażu, bibuła od wikarego, dżinsy dla kuzyna, gumy Donald, list do cioci w Chicago, czyn społeczny, walkman dla syna dyrektora i inne. Mają terminy i nagrody: pieniądze, przetwory, znajomości, reputację, a nawet podwyżkę. Niektóre wracają co jakiś czas.
 * Nad drzwiami i w pomieszczeniach wiszą znaczniki: czerwona gwiazdka to cel misji, zielony „?” to cel zadania, a żółty „!” oznacza, że ktoś ma do Ciebie sprawę. Te same znaki są na mapie, a pasek pod gazetą pokazuje śledzone zadanie.
 
+## Garnizon i komenda MO w świecie 3D (`swiat_garnizon.js`, `swiat_komenda.js`)
+
+* **Fabryka stoi zawsze.** Obok niej, na wschód (za Dworcem PKS, od strony bramy zakładu), stoi ogrodzony **garnizon**: brama z wartownią i szlabanem, sztab, koszary, plac apelowy z masztem i oddział w dwuszeregu oraz charakterystyczny „zestaw” zależny od rodzaju jednostki (9 rodzajów, po 3 na miasto: lotnicza – samoloty, hangar i wieża; ogólnowojskowa – wiaty z ciężarówkami i SKOT-ami; szkoła podoficerska – tor przeszkód i strzelnica; łączności – maszty i anteny; sztabowa – samochody służbowe i pomnik; Marynarki Wojennej – nabrzeże i okręt; obrony wybrzeża – działa i radar; inżynieryjna – park pontonowy i sprzęt; chemiczna – cysterny i odkażalnia). Rodzaj bierze się ze stanu gry (`garnizon`); cywil i milicjant widzą jednostkę domyślną w mieście.
+* **Wnętrze garnizonu** (`g_*`): kancelaria, gabinet dowódcy, kwatermistrz, zastępca ds. politycznych, świetlica, hala stanowiska (inna dla każdego rodzaju jednostki), koszary, stołówka (jednostka karmi żołnierza), plac apelowy i wartownia.
+* **Komenda MO** (przy Biurze Paszportowym, punkt `mo`): niebieski pas, kogut, Nysa MO i wnętrze (`k_*`): dyżurka, komendant, izba zatrzymań, zbrojownia, kancelaria, komitet PZPR, stołówka i wyjście. Cywil nadal załatwia tu paszport przy okienku (menu).
+* **Zasady wejścia** (`Swiat.wejscieHook`, wywoływane z `wejdz()` w `gra.js`): żołnierz wchodzi do garnizonu, a do zakładu tylko gdy ma rozkaz (aktywne albo oferowane zadanie z miejscem `z_*`, albo flaga `wejscie_zaklad` w stanie); milicjant wchodzi do komendy, a do zakładu i garnizonu nie; cywil – do zakładu, a do garnizonu go nie wpuszczą.
+
 ## Konta graczy
 
 Przy pierwszym uruchomieniu gra proponuje założenie konta (login + hasło). Można też grać jako gość.
@@ -76,6 +83,7 @@ Otwórz **Menu → Gra z kolegami**:
 * `konfig.js` – skąd gra wczytuje biblioteki (tu: z folderu `biblioteki`).
 * `grafika.js` – poprawne kolory (sRGB) dla całego świata.
 * `swiat_*.js` – świat 3D (Three.js): osiedle, budynki, pojazdy, postacie, wnętrza, patrol MO, inni gracze. `swiat_f.js` scala statyczną geometrię i dopasowuje rozdzielczość do wydajności urządzenia. `swiat_g.js` – niebo, słońce, cienie, jakość grafiki; `swiat_h.js` – drzewa, trawa, pola, drogi za miastem; `swiat_i.js` – samochody i sylwetki przechodniów.
+* `swiat_garnizon.js`, `swiat_komenda.js` – garnizon (na zewnątrz i w środku), komenda MO i zasady wejścia dla żołnierza, milicjanta i cywila.
 * `gra.js` – interfejs, sterowanie, zadania, milicja, konta, znajomi, ranking, multiplayer.
 * `silnik_wasm.js` – silnik gry (Rust → WebAssembly). Źródła i instrukcja budowania są w `zrodla_rust/`.
 * `tekstury.js` – tekstury fotograficzne z ambientCG.com (licencja CC0), w formacie WebP.

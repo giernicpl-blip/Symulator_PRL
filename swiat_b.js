@@ -256,50 +256,16 @@ function budynki() {
   for (const dx of [-7, 7]) { const p = plaszczyzna(2.4, 3.2, lam('#d0c0a0')); p.position.set(60 + dx, 2.2, 65.93); p.rotation.y = Math.PI; S.scena.add(p); S.plakatyKino.push(p); }
 }
 
-/* -------------------------------------------------------------- jednostka wojskowa (ścieżka żołnierza zawodowego) */
-function jednostkaWojskowa(add, L) {
-  // dwa bloki koszar
-  for (let i = 0; i < 2; i++) {
-    const w = 34, h = 10, d = 12, x = -54 + i * 42, z = -116;
-    const f = S.fasada(w, h, { kolor: '#b4ae90', fh: 3.3, ws: 3.2, ww: 1.8, wh: 1.5, parter: 1, swiatla: 0.4 });
-    const mat = new T.MeshLambertMaterial({ map: f.map, emissive: new T.Color('#ffd890'), emissiveMap: f.emi, emissiveIntensity: 0 }); S.OKNA_MAT.push(mat);
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), [M.beton, M.beton, M.dach, M.beton, mat, mat]); m.position.set(x, h / 2, z); add(m);
-  }
-  // wiaty parku sprzętu z ciężarówkami Star 266
-  for (let i = 0; i < 2; i++) {
-    const x0 = -66 + i * 22;
-    add(box(20, 0.3, 8, L('#5a5e52'), x0 + 10, 4.2, -96));
-    for (const sx of [0, 10, 20]) for (const sz of [-99.8, -92.2]) add(box(0.25, 4.2, 0.25, M.metal, x0 + sx, 2.1, sz));
-    for (let k = 0; k < 3; k++) {
-      const t = new T.Group(), o = L('#4b5a37');
-      box(2.4, 1.8, 2.0, o, 0, 1.7, 2.6, t); box(2.4, 0.5, 5.2, L('#3a3a32'), 0, 0.85, -0.4, t); box(2.5, 1.6, 4.6, L('#5a6a40'), 0, 2.2, -0.9, t);
-      box(2.0, 0.7, 0.05, M.szyba, 0, 2.2, 3.61, t);
-      for (const [wx, wz] of [[-1.15, 2.4], [1.15, 2.4], [-1.15, -1.6], [1.15, -1.6], [-1.15, -2.7], [1.15, -2.7]]) { const kk = cyl(0.5, 0.5, 0.35, M.ciemny, wx, 0.5, wz, t); kk.rotation.z = Math.PI / 2; }
-      t.position.set(x0 + 3.5 + k * 6.5, 0, -96); add(t);
-    }
-  }
-  // plac apelowy z trybunką
-  add(box(26, 0.04, 9, L('#8a8a82'), -38, 0.03, -80 + 0));
-  add(box(6, 0.8, 2.5, L('#7a7a70'), -38, 0.4, -84.5));
-  const h = szyld('LUDOWE WOJSKO POLSKIE – NA STRAŻY POKOJU', 0.7, { tlo: '#a31f1f', kolor: '#fff', szer: 15, fs: 56 });
-  h.position.set(-54, 8.6, -109.9); add(h);
-  // płot z drutem kolczastym od tyłu i boków
-  for (let x = -72; x <= 12; x += 3) add(box(0.12, 2.6, 0.12, M.metal, x, 1.3, -126));
-  for (let z = -126; z <= -71; z += 3) { add(box(0.12, 2.6, 0.12, M.metal, -72, 1.3, z)); add(box(0.12, 2.6, 0.12, M.metal, 12, 1.3, z)); }
-  for (const y of [2.0, 2.4]) { add(box(84, 0.03, 0.03, M.metal, -30, y, -126)); add(box(0.03, 0.03, 55, M.metal, -72, y, -98.5)); add(box(0.03, 0.03, 55, M.metal, 12, y, -98.5)); }
-}
-
 /* -------------------------------------------------------------- zakład pracy (zależny od miasta) */
 let grZaklad = null;
-S.ustawMiasto = function (miasto, zaklad, wojsko) {
+S.ustawMiasto = function (miasto, zaklad) {   // trzeci argument (wojsko) już nie zamienia zakładu – garnizon stoi obok (swiat_garnizon.js)
   if (grZaklad) { S.scena.remove(grZaklad); }
   grZaklad = new T.Group();
   const add = (m) => { grZaklad.add(m); return m; };
   const L = (c) => lam(c);
-  S.jednostka = !!wojsko;
-  if (wojsko) jednostkaWojskowa(add, L);
+  // fabryka stoi zawsze – garnizon (swiat_garnizon.js) stoi obok, a nie zamiast niej
   // hale z dachem szedowym
-  if (!wojsko) for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 2; i++) {
     const x0 = -70 + i * 42, g = new T.Group();
     box(38, 10, 36, L(i ? '#a8a294' : '#b3ad9e'), 19, 5, 0, g);
     for (let k = 0; k < 6; k++) { const s = box(38.2, 0.25, 6.6, L('#7a7a76'), 19, 11.4, -15 + k * 6); s.rotation.x = 0.42; g.add(s); box(38, 2.6, 0.08, M.szyba, 19, 11.3, -12.2 + k * 6, g); }
@@ -310,25 +276,11 @@ S.ustawMiasto = function (miasto, zaklad, wojsko) {
   // budynek dyrekcji z bramą
   const b = { x: -30, z: -78, w: 30, d: 12, h: 12 };
   const adm = new T.Group();
-  const f = S.fasada(b.w, b.h, { kolor: wojsko ? '#a9a98a' : '#b9b2a2', fh: 3.4, ws: 3, ww: 2, wh: 1.6, parter: 1, swiatla: 0.35 });
+  const f = S.fasada(b.w, b.h, { kolor: '#b9b2a2', fh: 3.4, ws: 3, ww: 2, wh: 1.6, parter: 1, swiatla: 0.35 });
   const mat = new T.MeshLambertMaterial({ map: f.map, emissive: new T.Color('#ffd890'), emissiveMap: f.emi, emissiveIntensity: 0 }); S.OKNA_MAT.push(mat);
   const mb = new T.Mesh(new T.BoxGeometry(b.w, b.h, b.d), [M.beton, M.beton, M.dach, M.beton, mat, mat]); mb.position.set(b.x, b.h / 2, b.z); add(mb);
-  const brama = plaszczyzna(4.4, 3.2, wojsko ? lam('#3d5a2c') : M.metal); brama.position.set(b.x, 1.6, b.z + b.d / 2 + 0.06); add(brama);
-  if (wojsko) {   // orzeł na bramie, wartownia, szlaban, maszt z flagą
-    for (const sx of [-1, 1]) { const g = new T.Mesh(new T.CircleGeometry(0.55, 20), lam('#c8202a')); g.position.set(b.x + sx * 1.1, 1.9, b.z + b.d / 2 + 0.08); add(g); }
-    const sx0 = b.x + 7, sz0 = b.z + b.d / 2 + 3;
-    add(box(2.4, 2.6, 2.2, L('#7a8060'), sx0 + 3, 1.3, sz0 - 0.4)); add(box(2.0, 0.8, 0.05, M.szyba, sx0 + 3, 1.7, sz0 + 0.72));
-    add(box(2.7, 0.15, 2.5, L('#4b5a37'), sx0 + 3, 2.68, sz0 - 0.4));
-    for (let k = 0; k < 6; k++) add(box(0.9, 0.14, 0.14, k % 2 ? M.bialy : M.czerwony, sx0 - 2.5 + k * 0.9, 1.0, sz0 + 0.3));
-    add(box(0.3, 1.1, 0.3, L('#4a4a4a'), sx0 - 3.1, 0.55, sz0 + 0.3));
-    const wart = { ubranie: '#4b5a37', spodnie: '#3d4a2c', czapka: '#3d4a2c' };
-    if (S.postac) S.postac(grZaklad, Object.assign({ x: sx0 + 1.4, z: sz0 + 1.0, rot: 0 }, wart));
-    const mx = b.x - 9, mz = b.z + b.d / 2 + 4;
-    cyl(0.09, 0.12, 11, M.metal, mx, 5.5, mz, grZaklad);
-    add(box(0.02, 0.8, 2.4, M.bialy, mx, 10.4, mz + 1.25)); add(box(0.02, 0.8, 2.4, M.czerwony, mx, 9.6, mz + 1.25));
-  }
-  const napis = wojsko ? szyld(zaklad.toUpperCase(), 0.9, { tlo: '#3d4a2c', kolor: '#ffffff', szer: Math.min(29, zaklad.length * 0.55 + 2), fs: 72 })
-    : szyld(zaklad.toUpperCase(), 0.9, { tlo: '#e8e2d2', kolor: '#a31f1f', szer: Math.min(29, zaklad.length * 0.55 + 2), fs: 72 });
+  const brama = plaszczyzna(4.4, 3.2, M.metal); brama.position.set(b.x, 1.6, b.z + b.d / 2 + 0.06); add(brama);
+  const napis = szyld(zaklad.toUpperCase(), 0.9, { tlo: '#e8e2d2', kolor: '#a31f1f', szer: Math.min(29, zaklad.length * 0.55 + 2), fs: 72 });
   napis.position.set(b.x, b.h - 1.2, b.z + b.d / 2 + 0.08); add(napis);
   S.transparentZaklad = { x: b.x, y: 6.4, z: b.z + b.d / 2 + 0.1 };
   // płot
@@ -336,8 +288,7 @@ S.ustawMiasto = function (miasto, zaklad, wojsko) {
   add(box(32, 0.08, 0.06, M.metal, -72 + 16 + 0, 2.0, -70.5)).position.x = -56;
   add(box(26, 0.08, 0.06, M.metal, 0, 2.0, -70.5)).position.x = -1;
   // charakterystyczny element miasta
-  if (wojsko) { /* jednostka – bez hal i komina zakładu */ }
-  else if (miasto === 'Gdańsk') {
+  if (miasto === 'Gdańsk') {
     for (const [x, z, k] of [[-8, -118, '#c8a020'], [8, -100, '#b03020']]) { const d = new T.Group();
       box(1.2, 34, 1.2, L(k), 0, 17, 0, d); box(1.5, 1.5, 26, L(k), 0, 34, 6, d); box(2.5, 2.5, 3, L(k), 0, 33, -4, d);
       cyl(0.04, 0.04, 14, M.metal, 0, 27, 18, d); d.position.set(x, 0, z); d.rotation.y = 0.5; add(d); }
@@ -355,19 +306,19 @@ S.ustawMiasto = function (miasto, zaklad, wojsko) {
   } else {
     const s = szyld('Ł', 3, { tlo: '#1a1a1a', kolor: '#c9a227', szer: 3 }); s.position.set(-51, 13, -87.9); add(s);
   }
-  // komin (w jednostce – niski komin kotłowni)
+  // komin
   const k = new T.Group();
-  const nk = wojsko ? 3 : 9;
-  for (let i = 0; i < nk; i++) cyl(1.9 - i * 0.07, 1.95 - i * 0.07, 5, wojsko ? M.beton : i % 2 ? M.czerwony : M.bialy, 0, 2.5 + i * 5, 0, k);
+  const nk = 9;
+  for (let i = 0; i < nk; i++) cyl(1.9 - i * 0.07, 1.95 - i * 0.07, 5, i % 2 ? M.czerwony : M.bialy, 0, 2.5 + i * 5, 0, k);
   k.position.set(-64, 0, -120); add(k);
   S.komin = new T.Vector3(-64, nk * 5 + 1, -120);
   S.scena.add(grZaklad);
   S.KOLIZJE_DYN = [[b.x - b.w / 2 - 0.3, b.z - b.d / 2 - 0.3, b.x + b.w / 2 + 0.3, b.z + b.d / 2 + 0.3], [-72, -126, 12, -86]];
   const i = PUNKTY.findIndex(p => p.id === 'zaklad');
-  const pz = { id: 'zaklad', nazwa: zaklad, x: b.x, z: b.z + b.d / 2 + 2.2, rot: 0, opis: wojsko ? 'brama jednostki – dowódca, kwatermistrz, kancelaria, park sprzętu' : 'brama zakładu – kierownik, Rada Zakładowa, POP PZPR' };
+  const pz = { id: 'zaklad', nazwa: zaklad, x: b.x, z: b.z + b.d / 2 + 2.2, rot: 0, opis: 'brama zakładu – kierownik, Rada Zakładowa, POP PZPR' };
   if (i >= 0) PUNKTY[i] = pz; else PUNKTY.push(pz);
   const mi = MAPA.findIndex(m => m.id === 'zaklad');
-  const me = { id: 'zaklad', x: -72, z: -126, w: 84, d: 54, nazwa: wojsko ? 'Jednostka wojskowa' : 'Zakład pracy', kolor: wojsko ? '#6a7a50' : '#9a8a7a' };
+  const me = { id: 'zaklad', x: -72, z: -126, w: 84, d: 54, nazwa: 'Zakład pracy', kolor: '#9a8a7a' };
   if (mi >= 0) MAPA[mi] = me; else MAPA.push(me);
 };
 

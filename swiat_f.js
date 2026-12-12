@@ -187,6 +187,7 @@ function ustawJakosc() {
   R.render = function (sc, cam) {
     const t = performance.now(), dt = t - ost;
     // zasłonięta scena (arkusz, okno dialogowe) – wystarczy ~15 klatek/s
+    if (S.wstrzymany) return;                                          // bijatyka na pełnym ekranie – świat 3D czeka
     if (!S.aktywny && !S.demo && ++pomin % 4) return;
     if (window.PRL_RZADKO && ++pomin % window.PRL_RZADKO) return;      // testy automatyczne: rzadziej rysuj
     ost = t;

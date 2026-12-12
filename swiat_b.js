@@ -405,6 +405,7 @@ function klawiatura() {
   addEventListener('keyup', e => { klaw[e.code] = false; });
   addEventListener('blur', () => { for (const k in klaw) klaw[k] = false; });
 }
+S.wyczyscKlawisze = () => { for (const k in klaw) klaw[k] = false; };
 S.patrz = function (dx, dy) {
   G.yaw -= dx; G.pitch = Math.max(-1.2, Math.min(1.0, G.pitch - dy));
 };

@@ -260,6 +260,7 @@ function okno(tytul, tekst, opcje) {
   });
 }
 function pytanie(p) {
+  if (p.typ === 'walka' && window.Walka) return Walka.start(Object.assign({ mies: ST ? ST.mies : 6 }, p));
   if (p.typ === 'liczba') {
     return pokazDialog(p.tytul, p.tekst + `\n\n(od ${p.min} do ${p.max})`, (op, koniec) => {
       const inp = document.createElement('input'); inp.type = 'number'; inp.min = p.min; inp.max = p.max; inp.value = p.min; inp.inputMode = 'numeric';
@@ -761,7 +762,7 @@ STEROWANIE 3D
 • Kolejki przed sklepami są prawdziwe – im dłuższa, tym dłużej postoisz.
 
 MILICJA
-• Patrol MO (dwóch milicjantów) chodzi po głównych ulicach, Nysa MO jeździ po mieście. Kto ma przy sobie bibułę, bimber, dolary albo towar „na handel”, kto jest po flaszce albo łazi w godzinie milicyjnej (13.12.1981 – 30.04.1982, 22:00–6:00), ten ryzykuje legitymowanie i rewizję.
+• Patrol MO (dwóch milicjantów) chodzi po głównych ulicach, Nysa MO jeździ po mieście. Kto ma przy sobie bibułę, bimber, dolary albo towar „na handel”, kto jest po flaszce albo łazi w godzinie milicyjnej (13.12.1981 – 30.04.1982, 22:00–6:00), ten ryzykuje legitymowanie i rewizję. Przy legitymowaniu możesz „stawić opór”, a jak Cię złapią po ucieczce – wyrwać się i stanąć do bijatyki (dwie wygrane rundy). Wygrana = ucieczka, ale milicja szuka Cię przez 3 tygodnie; przegrana = dołek, grzywna i „ścieżka zdrowia”.
 • Do patrolu można też podejść i zagadać (WEJDŹ: Patrol MO).
 
 MULTIPLAYER

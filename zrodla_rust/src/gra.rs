@@ -168,7 +168,7 @@ impl Gra {
     }
 
     // ------------------------------------------------------------ interfejs (pytania do gracza)
-    fn daj(&mut self, pyt: Value) -> R<Option<i64>> {
+    pub fn daj(&mut self, pyt: Value) -> R<Option<i64>> {
         if self.ui.i < self.ui.odp.len() {
             let v = self.ui.odp[self.ui.i];
             self.ui.i += 1;

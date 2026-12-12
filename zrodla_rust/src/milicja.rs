@@ -3,6 +3,7 @@
 use crate::dane::d;
 use crate::gra::*;
 use crate::narz::*;
+use serde_json::json;
 
 /// (klucz, opis, waga)
 type Kontr = Vec<(String, String, i64)>;
@@ -101,7 +102,7 @@ impl Gra {
         self.log(&t, "zly");
     }
 
-    fn mo_ucieczka(&mut self, wsp: f64) -> bool {
+    fn mo_ucieczka(&mut self, wsp: f64) -> R<bool> {
         let p = (0.22 + self.zdrowie.max(0.0) / 260.0 - (if self.mo_pijany() { 0.18 } else { 0.0 })) * wsp;
         if self.los.random() < p {
             self.mo_poszukiwany = self.dzien + 10;
@@ -109,13 +110,63 @@ impl Gra {
             self.zdrowie -= 2.0;
             self.uplyw(0.5);
             self.log("Rzucasz się do ucieczki – przez podwórko, między garażami, przez dziurę w płocie. Gwizdki milkną. Udało się! Ale przez kilka dni lepiej nie rzucać się w oczy.", "dobry");
-            return true;
+            return Ok(true);
+        }
+        // poza trybem zgodności z wersją w Pythonie: złapany możesz się jeszcze bić
+        if !crate::zgodnosc() {
+            let i = self.wybor("Złapany!", "Milicjant dopada Cię przy bramie i łapie za kołnierz. „Stój, bandyto!”. Drugi biegnie od strony Nysy, dmuchając w gwizdek.",
+                &sv(&["Poddaję się", "Wyrywam się i staję do walki!"]))?;
+            if i == 1 { return self.mo_bojka(); }
         }
         self.zdrowie -= 12.0;
         self.nastroj -= 8.0;
         self.sb += 3.0;
         self.log("Nie zdążasz dobiec do bramy – milicjant podcina Cię pałką. Lądujesz w suce z rękami na plecach.", "zly");
-        false
+        Ok(false)
+    }
+
+    /// Bijatyka z milicjantem – minigra w przeglądarce (pytanie typu „walka”).
+    /// Odpowiedź: 0 – przegrana, 1..100 – wygrana (ile procent zdrowia zostało). Zwraca true przy wygranej.
+    fn mo_bojka(&mut self) -> R<bool> {
+        let zomo = self.stan_wojenny();
+        let pij = self.mo_pijany();
+        let sila = 1.0 + (if zomo { 0.2 } else { 0.0 }) + (self.mo_notowany.min(5) as f64) * 0.03 + (if self.godzina >= 22.0 || self.godzina < 6.0 { 0.05 } else { 0.0 });
+        let zycie = py_int(50f64.max(100f64.min(50.0 + self.zdrowie.max(0.0) * 0.5)));
+        let (wrog, opis) = if zomo {
+            (s("Zomowiec"), s("Z suki wyskakuje zomowiec w kasku z przyłbicą, z długą pałką. Wokół zbiera się tłumek gapiów."))
+        } else {
+            (s("Sierżant Kowalczyk"), s("Sierżant zdejmuje czapkę, podaje ją kapralowi i sięga po pałkę. „No to chodź, chojraku”. Z okien wychylają się sąsiadki."))
+        };
+        let wynik = if self.ui.bot { 0 } else {
+            let v = self.daj(json!({"typ": "walka", "tytul": "Bijatyka z MO", "tekst": opis,
+                "gracz": {"imie": self.imie.clone(), "plec": self.plec.clone(), "zycie": zycie, "pijany": pij},
+                "wrog": {"imie": wrog, "typ": if zomo { "zomo" } else { "mo" }, "sila": (sila * 100.0).round() / 100.0},
+                "godzina": self.godzina}))?;
+            v.unwrap_or(0).clamp(0, 100)
+        };
+        if wynik > 0 {
+            let strata = ((100 - wynik) as f64 * 0.2).round();
+            self.zdrowie -= strata;
+            self.nastroj += 6.0;
+            self.sb += 6.0;
+            self.reputacja += 2.0;
+            self.mo_poszukiwany = self.dzien + 21;
+            self.stat_dodaj("bojki_mo_wygrane", 1.0);
+            self.uplyw(0.5);
+            let t = if zomo {
+                "Zomowiec leży na asfalcie, kask potoczył się pod trzepak. Gapie biją brawo, a Ty znikasz w bramie. Teraz szuka Cię pół komendy – przez trzy tygodnie lepiej nie pokazywać się patrolom."
+            } else {
+                "Sierżant siedzi na krawężniku i szuka czapki, kapral pomaga mu wstać. Ty jesteś już dwie bramy dalej. Sąsiadki z okien będą o tym mówić tygodniami – ale milicja też nie zapomni."
+            };
+            self.log(t, "dobry");
+            return Ok(true);
+        }
+        self.zdrowie -= 16.0;
+        self.nastroj -= 10.0;
+        self.sb += 8.0;
+        self.stat_dodaj("bojki_mo_przegrane", 1.0);
+        self.log("Dostajesz pałką po plecach i lądujesz twarzą w kałuży. Kajdanki, suka, a na komendzie „ścieżka zdrowia” – za „czynną napaść na funkcjonariusza”.", "zly");
+        Ok(false)
     }
 
     /// Some(true) – puścili, Some(false) – odmowa, None – zrezygnowałeś
@@ -203,7 +254,7 @@ impl Gra {
                 self.mo_dolek(2, false)?;
                 self.mo_wyrok(&znalezione, false)?;
             }
-        } else if !self.mo_ucieczka(0.8) {
+        } else if !self.mo_ucieczka(0.8)? {
             self.mo_dolek(2, false)?;
             self.mo_wyrok(&znalezione, false)?;
         } else {
@@ -230,6 +281,7 @@ impl Gra {
         if self.mo_poszukiwany >= self.dzien { wstep += "\n\nMłodszy milicjant przygląda Ci się uważnie, jakby skądś Cię znał…"; }
         let mut opcje = sv(&["Grzecznie podaję dowód osobisty", "„A o co chodzi, panie władzo?” (pyskuję)", "Rzucam się do ucieczki"]);
         if self.partia { opcje.insert(1, s("Pokazuję legitymację partyjną PZPR")); }
+        if !crate::zgodnosc() { opcje.push(s("Stawiam opór – na pięści!")); }
         let i = self.wybor("Legitymowanie – patrol MO", &wstep, &opcje)?;
         let akcja = opcje[(i.max(0) as usize).min(opcje.len() - 1)].clone();
         let mut zlosc = 0.0;
@@ -243,8 +295,16 @@ impl Gra {
             zlosc = 2.0;
             if self.los.random() < 0.45 { let ic = self.idx_cen(); self.mo_mandat(300.0 * ic, "niestosowne zachowanie wobec funkcjonariusza"); }
             self.log("„Mądrala się znalazł!” – sierżant czerwienieje. Teraz już na pewno sprawdzą wszystko.", "zly");
+        } else if akcja.starts_with("Stawiam opór") {
+            if self.mo_bojka()? { return Ok(()); }
+            self.mo_dolek(3, false)?;
+            let ic = self.idx_cen();
+            self.mo_grzywna(2500.0 * ic, "czynna napaść na funkcjonariusza MO")?;
+            let k: Vec<String> = self.mo_kontrabanda().into_iter().map(|x| x.0).collect();
+            self.mo_konfiskata(&k);
+            return Ok(());
         } else if akcja.starts_with("Rzucam") {
-            if self.mo_ucieczka(1.0) { return Ok(()); }
+            if self.mo_ucieczka(1.0)? { return Ok(()); }
             self.mo_dolek(2, false)?;
             let ic = self.idx_cen();
             self.mo_grzywna(1500.0 * ic, "ucieczka przed kontrolą, czynna napaść… „i co tam jeszcze wpiszemy”")?;
@@ -269,7 +329,7 @@ impl Gra {
             }
             if i == 1 {
                 if self.mo_lapowka(3.0, "naruszenie godziny milicyjnej")? == Some(true) { return Ok(()); }
-            } else if i == 2 && self.mo_ucieczka(0.7) {
+            } else if i == 2 && self.mo_ucieczka(0.7)? {
                 return Ok(());
             }
             self.mo_dolek(2, false)?;
@@ -351,5 +411,66 @@ impl Gra {
             _ => self.log("„Dzień dobry, panie władzo”. Milicjant dotyka daszka czapki. Idziesz dalej.", "info"),
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod testy {
+    use super::*;
+    use crate::los::Los;
+
+    fn gra(odp: &[i64], ziarno: u64) -> Gra {
+        let mut g = Gra::nowa("Jan Testowy", "M", "Radom", false, Los::nowy(ziarno), Ui { bot: true, ..Default::default() }).unwrap();
+        g.ui = Ui { odp: odp.iter().map(|&x| Some(x)).collect(), i: 0, bot: false };
+        g
+    }
+
+    #[test]
+    fn bojka_pytanie() {
+        let mut g = gra(&[3], 7);
+        match g.mo_legitymowanie("patrol") {
+            Err(Potrzeba(p)) => {
+                assert_eq!(p["typ"], "walka");
+                assert_eq!(p["wrog"]["typ"], "mo");
+                let z = p["gracz"]["zycie"].as_i64().unwrap();
+                assert!((50..=100).contains(&z), "życie gracza {}", z);
+                assert!(p["wrog"]["sila"].as_f64().unwrap() >= 1.0);
+            }
+            Ok(()) => panic!("powinno paść pytanie o walkę"),
+        }
+    }
+
+    #[test]
+    fn bojka_wygrana() {
+        let mut g = gra(&[3, 80], 7);
+        let d0 = g.dzien;
+        g.mo_legitymowanie("patrol").unwrap();
+        assert_eq!(g.dzien, d0, "bez dołka");
+        assert_eq!(g.mo_poszukiwany, d0 + 21);
+        assert_eq!(g.stat_v("bojki_mo_wygrane"), 1.0);
+    }
+
+    #[test]
+    fn bojka_przegrana() {
+        let mut g = gra(&[3, 0], 7);
+        g.gotowka_zmien(100000.0);
+        let d0 = g.dzien; let z0 = g.zdrowie;
+        g.mo_legitymowanie("patrol").unwrap();
+        assert!(g.dzien >= d0 + 3, "dołek: {} -> {}", d0, g.dzien);
+        assert!(g.zdrowie < z0);
+        assert_eq!(g.stat_v("bojki_mo_przegrane"), 1.0);
+    }
+
+    #[test]
+    fn zlapany_po_ucieczce_moze_sie_bic() {
+        // szukamy ziarna, przy którym ucieczka się nie udaje – wtedy pada pytanie „Złapany!”
+        let mut widziane = false;
+        for z in 1..60 {
+            let mut g = gra(&[2], z);
+            if let Err(Potrzeba(p)) = g.mo_legitymowanie("patrol") {
+                if p["tytul"] == "Złapany!" { widziane = true; assert_eq!(p["opcje"][1], "Wyrywam się i staję do walki!"); break; }
+            }
+        }
+        assert!(widziane);
     }
 }

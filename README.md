@@ -9,6 +9,15 @@ Silnik gry jest napisany w **Ruście** i skompilowany do WebAssembly – działa
 * **Telefon:** lewy kciuk – ruch (do końca – bieg), prawy – rozglądanie, przyciski **Skok** i **Sprint** (przytrzymaj).
 * Sprint zużywa kondycję (pasek na dole ekranu); po wyczerpaniu jest zadyszka i tylko marsz, aż kondycja wróci. Skok kosztuje odrobinę kondycji; w mieszkaniach nie przebijesz sufitu. Inni gracze w multiplayerze widzą Twoje skoki.
 
+## Bijatyka z MO
+Przy legitymowaniu możesz wybrać „Stawiam opór – na pięści!”, a gdy milicjant dopadnie Cię po nieudanej ucieczce – „Wyrywam się i staję do walki!”. Zaczyna się bijatyka 2D na podwórku z trzepakiem i Nysą MO (plik `walka.js`, rysowana na canvasie, bez obrazków):
+* walka do dwóch wygranych rund po 45 s, paski życia, komiksowe „ŁUP!”, „BACH!”, „TRACH!”;
+* cios, kopniak, kucnięcie (unik przed pałą), podcięcie, kopniak z wyskoku, blok (wysoki/niski), rzut przez biodro z bliska i specjał – „siatka z kartoflami” rzucana w milicjanta;
+* przeciwnik: sierżant MO z pałą albo – w stanie wojennym – zomowiec z tarczą; im częściej byłeś notowany, tym jest groźniejszy, a po flaszce trochę Cię znosi, ale bijesz mocniej;
+* wygrana = ucieczka (ale milicja szuka Cię przez 3 tygodnie), przegrana = dołek, grzywna za „czynną napaść na funkcjonariusza” i konfiskata.
+
+Na komputerze: A/D – ruch, W – skok, S – kucnięcie, J – cios, K – kopniak, L/Shift – blok, U – specjał. Na telefonie są przyciski.
+
 ## Grafika
 
 * Niebo liczone na bieżąco: błękit, chmury przesuwające się z wiatrem, słońce zależne od godziny i pory roku (w grudniu nisko, w czerwcu wysoko), zachody słońca, gwiazdy w nocy. Pogoda zmienia się z dnia na dzień – latem pogodnie, zimą szaro.

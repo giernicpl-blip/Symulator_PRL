@@ -4,6 +4,11 @@ Gra przeglądarkowa 3D z widokiem z pierwszej osoby. Chodzisz po osiedlu z wielk
 
 Silnik gry jest napisany w **Ruście** i skompilowany do WebAssembly – działa w przeglądarce, bez serwera i bez instalowania czegokolwiek.
 
+## Sterowanie
+* **Komputer:** W A S D / strzałki – ruch, mysz – rozglądanie, **Spacja – skok**, **Shift – sprint**, E – wejdź, M – mapa, Esc – zamknij.
+* **Telefon:** lewy kciuk – ruch (do końca – bieg), prawy – rozglądanie, przyciski **Skok** i **Sprint** (przytrzymaj).
+* Sprint zużywa kondycję (pasek na dole ekranu); po wyczerpaniu jest zadyszka i tylko marsz, aż kondycja wróci. Skok kosztuje odrobinę kondycji; w mieszkaniach nie przebijesz sufitu. Inni gracze w multiplayerze widzą Twoje skoki.
+
 ## Grafika
 
 * Niebo liczone na bieżąco: błękit, chmury przesuwające się z wiatrem, słońce zależne od godziny i pory roku (w grudniu nisko, w czerwcu wysoko), zachody słońca, gwiazdy w nocy. Pogoda zmienia się z dnia na dzień – latem pogodnie, zimą szaro.

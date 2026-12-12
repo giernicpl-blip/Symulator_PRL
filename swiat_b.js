@@ -384,11 +384,24 @@ S.init = async function (kontener) {
 };
 
 /* -------------------------------------------------------------- gracz i sterowanie */
-const G = S.gracz = { x: -39, z: 18, yaw: 0, pitch: -0.02, bob: 0 };
-S.wej = { przod: 0, bok: 0, bieg: false };
+const G = S.gracz = { x: -39, z: 18, yaw: 0, pitch: -0.02, bob: 0, y: 0, vy: 0, dip: 0 };
+S.wej = { przod: 0, bok: 0, bieg: false, sprint: false };
+/* kondycja (0..1): sprint ją zużywa, odpoczynek odnawia; po wyczerpaniu – zadyszka, aż wróci ponad 30% */
+S.kond = 1; S.zadyszka = false; S.sprintuje = false;
+const SKOK_V = 3.9, GRAWITACJA = 12, SPRINT_V = 11.5, SPRINT_CZAS = 5, KOSZT_SKOKU = 0.06;
+S.wPowietrzu = () => G.y > 0 || G.vy !== 0;
+S.skocz = function () {
+  if (!S.aktywny || S.demo || S.wPowietrzu() || S.kond < KOSZT_SKOKU) return false;
+  G.vy = SKOK_V; S.kond = Math.max(0, S.kond - KOSZT_SKOKU); return true;
+};
 const klaw = {};
 function klawiatura() {
-  addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; klaw[e.code] = true; });
+  addEventListener('keydown', e => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    klaw[e.code] = true;
+    // spacja = skok; nie przeszkadzamy w oknach i przyciskach (wtedy S.aktywny jest wyłączone albo cel to przycisk)
+    if (e.code === 'Space' && S.aktywny && !S.demo && (!e.target || e.target === document.body || e.target.tagName === 'CANVAS')) e.preventDefault();
+  });
   addEventListener('keyup', e => { klaw[e.code] = false; });
   addEventListener('blur', () => { for (const k in klaw) klaw[k] = false; });
 }
@@ -412,7 +425,7 @@ S.teleport = function (id, naZewnatrz) {
   const p = PUNKTY.find(q => q.id === id); if (!p) return;
   const d = p.d || 3.2;
   S.wnetrze = (p.obszar && S.WNETRZA && S.WNETRZA[p.obszar]) || null;
-  G.x = p.x + Math.sin(p.rot) * d; G.z = p.z + Math.cos(p.rot) * d;
+  G.x = p.x + Math.sin(p.rot) * d; G.z = p.z + Math.cos(p.rot) * d; G.y = 0; G.vy = 0; G.dip = 0;
   G.yaw = p.rot + (naZewnatrz ? Math.PI : 0); G.pitch = naZewnatrz ? 0.08 : (p.obszar ? -0.12 : -0.05);
   [G.x, G.z] = kolizja(G.x, G.z);
   if (S.onObszar) S.onObszar(S.wnetrze);
@@ -566,18 +579,44 @@ function petla(t) {
       if (klaw.KeyA) bk = -1; if (klaw.KeyD) bk = 1;
       if (klaw.ArrowLeft || klaw.KeyQ) G.yaw += dt * 2; if (klaw.ArrowRight) G.yaw -= dt * 2;
     } else { pr = 0; bk = 0; }
-    const v = (S.wej.bieg || klaw.ShiftLeft ? 9 : 5.2) * dt;
     const dl = Math.hypot(pr, bk);
-    if (dl > 0.05) {
+    const rusza = dl > 0.05;
+    // sprint (Shift / przycisk) zużywa kondycję; zadyszka = tylko zwykły marsz
+    const chceSprint = S.aktywny && (klaw.ShiftLeft || klaw.ShiftRight || S.wej.sprint);
+    let sprint = false;
+    if (chceSprint && rusza && !S.zadyszka && S.kond > 0) {
+      sprint = true; S.kond -= dt / SPRINT_CZAS;
+      if (S.kond <= 0) { S.kond = 0; S.zadyszka = true; }
+    } else {
+      S.kond = Math.min(1, S.kond + dt * (rusza ? 0.12 : 0.3));
+      if (S.zadyszka && S.kond > 0.3) S.zadyszka = false;
+    }
+    S.sprintuje = sprint;
+    const vmax = sprint ? (S.wnetrze ? 8 : SPRINT_V) : (S.wej.bieg ? 9 : 5.2);
+    const v = vmax * dt;
+    // skok: spacja przytrzymana skacze znowu po wylądowaniu
+    if (klaw.Space && S.aktywny) S.skocz();
+    if (S.wPowietrzu()) {
+      G.vy -= GRAWITACJA * dt; G.y += G.vy * dt;
+      const sufit = S.wnetrze && S.wnetrze.H ? S.wnetrze.H - 0.3 - 1.65 : 99;
+      if (G.y > sufit) { G.y = sufit; if (G.vy > 0) G.vy = 0; }
+      if (G.y <= 0) { G.dip = Math.min(0.14, -G.vy * 0.02); G.y = 0; G.vy = 0; }
+    }
+    G.dip *= Math.exp(-dt * 9);
+    if (rusza) {
       const n = Math.min(1, dl);
       const fx = -Math.sin(G.yaw), fz = -Math.cos(G.yaw);
       const rx = Math.cos(G.yaw), rz = -Math.sin(G.yaw);
       let nx = G.x + (fx * pr + rx * bk) / dl * n * v, nz = G.z + (fz * pr + rz * bk) / dl * n * v;
       [nx, nz] = kolizja(nx, nz);
-      G.x = nx; G.z = nz; G.bob += v * 1.6;
+      G.x = nx; G.z = nz; if (!S.wPowietrzu()) G.bob += v * (sprint ? 1.25 : 1.6);
     }
-    S.kamera.position.set(G.x, 1.65 + Math.sin(G.bob) * 0.035, G.z);
+    const kolys = S.wPowietrzu() ? 0 : Math.sin(G.bob) * (sprint ? 0.055 : 0.035);
+    S.kamera.position.set(G.x, 1.65 + kolys + G.y - G.dip, G.z);
     S.kamera.rotation.set(G.pitch, G.yaw, 0, 'YXZ');
+    // przy sprincie szersze pole widzenia (wrażenie prędkości)
+    const fb = S.kamera.aspect < 1 ? 82 : 70, ft = fb + (sprint ? 7 : 0);
+    if (Math.abs(S.kamera.fov - ft) > 0.05) { S.kamera.fov += (ft - S.kamera.fov) * Math.min(1, dt * 7); S.kamera.updateProjectionMatrix(); }
   }
   aktualizujRuch(dt);
   aktualizujPrzechodniow(dt);

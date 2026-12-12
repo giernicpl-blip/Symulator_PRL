@@ -127,6 +127,19 @@ button{font-family:var(--sans);cursor:pointer}
 </style>
 <div id="sterowanie"><div id="joy"></div><div id="joy-baza"><div id="joy-galka"></div></div><div id="joy-hint">◀ przeciągnij tu, by chodzić • w prawo – rozglądaj się ▶</div></div>
 <div id="celownik"></div>
+<style>
+#kond{position:fixed;left:50%;bottom:calc(8px + var(--safe-b));transform:translateX(-50%);width:130px;height:7px;z-index:6;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.55);opacity:0;transition:opacity .35s;pointer-events:none}
+#kond i{display:block;height:100%;width:100%;background:#e9c46a}
+#kond.zadyszka i{background:#c0392b}
+.bt-ruch{position:fixed;right:calc(16px + var(--safe-r,0px));z-index:7;display:none;width:66px;height:66px;border-radius:50%;border:3px solid var(--atr);background:rgba(246,239,220,.78);color:var(--atr);font:700 13px var(--sans);align-items:center;justify-content:center;text-align:center;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.bt-ruch.wcisniety{background:var(--czer);color:#fff}
+#b-skok{bottom:calc(150px + var(--safe-b))}
+#b-sprint{bottom:calc(76px + var(--safe-b))}
+@media (pointer:coarse){#sterowanie[style*="block"] ~ .bt-ruch{display:flex}}
+</style>
+<div id="kond"><i id="kond-i"></i></div>
+<button class="bt-ruch" id="b-skok" aria-label="Skok">Skok</button>
+<button class="bt-ruch" id="b-sprint" aria-label="Sprint">Sprint</button>
 <button id="wejdz"></button>
 
 <style>

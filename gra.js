@@ -755,8 +755,8 @@ function menu() {
       <div class="sekcja">Jak grać</div><pre class="maj">${esc(F.pomoc())}
 
 STEROWANIE 3D
-• Telefon: przeciągnij palcem po lewej części ekranu, żeby chodzić (do końca – biegniesz); po prawej – żeby się rozglądać.
-• Komputer: W A S D lub strzałki, Shift – bieg, przeciąganie myszą – rozglądanie, E – wejdź, M – mapa, Esc – zamknij.
+• Telefon: przeciągnij palcem po lewej części ekranu, żeby chodzić (do końca – biegniesz); po prawej – żeby się rozglądać. Przyciski „Skok” i „Sprint” są nad prawym kciukiem.
+• Komputer: W A S D lub strzałki, Spacja – skok, Shift – sprint (męczy – patrz pasek kondycji), przeciąganie myszą – rozglądanie, E – wejdź, M – mapa, Esc – zamknij.
 • Podejdź do drzwi i naciśnij „WEJDŹ”. Śpisz w swoim bloku (klatka B).
 • Kolejki przed sklepami są prawdziwe – im dłuższa, tym dłużej postoisz.
 
@@ -842,13 +842,13 @@ function mpMojStan() {
   if (performance.now() - statyMp.t > 10000) { statyMp.t = performance.now(); try { const m = JSON.parse(F.majatek()); statyMp.v = m ? { usd: m.usd, data: m.data, miasto: m.miasto, misje: m.misje || 0 } : null; } catch (e) { statyMp.v = null; } }
   return { v: 1, imie: KONTO ? KONTO.imie : (MP.imie || (ST && ST.imie) || 'Gracz'), plec: ST ? ST.plec : 'M', kolor: MP.kolor,
     miasto: ST ? (ST.w_podrozy || ST.miasto) : '', data: ST ? ST.data : '',
-    x: Math.round(g.x * 100) / 100, z: Math.round(g.z * 100) / 100, yaw: Math.round(Swiat.mpYaw() * 100) / 100,
+    x: Math.round(g.x * 100) / 100, z: Math.round(g.z * 100) / 100, yaw: Math.round(Swiat.mpYaw() * 100) / 100, y: Math.round((g.y || 0) * 100) / 100,
     msg: MP.msg, daj: MP.daj, konto: mojaTozsamosc(), staty: statyMp.v };
 }
 function mpCzysc(s) {
   if (!s || typeof s !== 'object') return null;
   const o = { imie: str(s.imie, 24) || 'Gracz', plec: s.plec === 'K' ? 'K' : 'M', kolor: /^#[0-9a-f]{6}$/i.test(s.kolor || '') ? s.kolor : '#6a4a3a',
-    miasto: str(s.miasto, 30), data: str(s.data, 40), x: num(s.x, -400, 400), z: num(s.z, -400, 400), yaw: num(s.yaw, -50, 50), msg: null, daj: null };
+    miasto: str(s.miasto, 30), data: str(s.data, 40), x: num(s.x, -400, 400), z: num(s.z, -400, 400), yaw: num(s.yaw, -50, 50), y: num(s.y, 0, 2), msg: null, daj: null };
   if (s.msg && typeof s.msg === 'object') o.msg = { n: num(s.msg.n, 0, 1e9), t: str(s.msg.t, 140), c: num(s.msg.c, 0, 1e15), sig: str(s.msg.sig, 120) };
   if (s.daj && typeof s.daj === 'object') o.daj = { n: num(s.daj.n, 0, 1e9), do: str(s.daj.do, 80), kw: num(s.daj.kw, 0, 50000), c: num(s.daj.c, 0, 1e15), sig: str(s.daj.sig, 120) };
   if (s.konto && typeof s.konto === 'object') o.konto = { imie: str(s.konto.imie, 24), pub: str(s.konto.pub, 60), kod: str(s.konto.kod, 19), t: num(s.konto.t, 0, 1e15), sig: str(s.konto.sig, 120) };
@@ -1578,6 +1578,21 @@ joy.addEventListener('pointermove', (e) => {
 const joyKoniec = (e) => { if (e.pointerId !== joyId) return; joyId = null; baza.style.display = 'none'; Swiat.wej.przod = 0; Swiat.wej.bok = 0; Swiat.wej.bieg = false; };
 joy.addEventListener('pointerup', joyKoniec); joy.addEventListener('pointercancel', joyKoniec);
 const ster = $('sterowanie');
+const bSkok = $('b-skok'), bSprint = $('b-sprint'), kond = $('kond'), kondPasek = $('kond-i');
+const przyc = (el, dol, gora) => {
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* brak */ } dol(); el.classList.add('wcisniety'); });
+  const koniec = (e) => { e.stopPropagation(); if (gora) gora(); el.classList.remove('wcisniety'); };
+  el.addEventListener('pointerup', koniec); el.addEventListener('pointercancel', koniec);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+};
+przyc(bSkok, () => Swiat.skocz());
+przyc(bSprint, () => { Swiat.wej.sprint = true; }, () => { Swiat.wej.sprint = false; });
+setInterval(() => {                          // pasek kondycji widać tylko, gdy nie jest pełny
+  const k = Swiat.kond == null ? 1 : Swiat.kond;
+  const pelny = k > 0.995 && !Swiat.zadyszka;
+  kond.style.opacity = pelny ? '0' : '1';
+  if (!pelny) { kondPasek.style.width = Math.round(k * 100) + '%'; kond.classList.toggle('zadyszka', !!Swiat.zadyszka); }
+}, 90);
 ster.addEventListener('pointerdown', (e) => {
   if (e.target === joy || lookId !== null) return;
   lookId = e.pointerId; lx = e.clientX; ly = e.clientY;

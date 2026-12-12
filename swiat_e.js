@@ -141,7 +141,7 @@ S.mpGracz = function (id, d) {
     INNI.set(id, o);
   }
   if (d.imie !== o.imie) { o.imie = d.imie; o.nap.material.map.dispose(); o.nap.material.map = napisTex(d.imie || 'Gracz', 'rgba(163,31,31,.9)', '#fff', 256); }
-  o.tx = d.x; o.tz = d.z; o.tyaw = d.yaw || 0; o.widoczny = d.widoczny !== false;
+  o.tx = d.x; o.tz = d.z; o.ty = d.y || 0; o.tyaw = d.yaw || 0; o.widoczny = d.widoczny !== false;
   return o;
 };
 S.mpDymek = function (id, txt) {
@@ -169,7 +169,7 @@ function ruchInnych(dt) {
     const dx = o.tx - o.g.position.x, dz = o.tz - o.g.position.z, d = Math.hypot(dx, dz);
     if (d > 25) o.g.position.set(o.tx, 0, o.tz);
     else { const a = Math.min(1, dt * 8); o.g.position.x += dx * a; o.g.position.z += dz * a; }
-    o.g.position.y = d > 0.05 ? Math.abs(Math.sin(t / 150)) * 0.04 : 0;
+    o.g.position.y = (o.ty || 0) + (d > 0.05 && !o.ty ? Math.abs(Math.sin(t / 150)) * 0.04 : 0);
     let dy = o.tyaw - o.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     o.g.rotation.y += dy * Math.min(1, dt * 8);
     if (o.dymek && t > o.dymekDo) { o.g.remove(o.dymek); o.dymek.material.map.dispose(); o.dymek.material.dispose(); o.dymek = null; }

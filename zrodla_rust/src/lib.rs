@@ -12,6 +12,7 @@ pub mod akcje2;
 pub mod podroze;
 pub mod milicja;
 pub mod zadania;
+pub mod zadania_gen;
 pub mod most;
 pub mod konta;
 pub mod wasm;

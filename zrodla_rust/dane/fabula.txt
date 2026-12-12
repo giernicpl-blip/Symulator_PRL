@@ -1,0 +1,739 @@
+// KRONIKA 1976–1989: 100 misji fabularnych. Każda kończy się wyborem: dobra albo zła strona.
+// Format opisany w ZADANIA.md. Daty misji muszą rosnąć.
+
+# f001 | 1976-01-12 | Majster Kowalczyk | z_stanowisko | Norma na papierze
+W: Majster Kowalczyk ściszonym głosem: „Brakuje nam trzystu sztuk do planu. Wpisz w karcie, że zrobione – nikt nie sprawdza, a premia będzie dla całej brygady”.
+P: dniowki 2
+A: Wypełnij kartę pracy
+Q: Karta pracy leży przed Tobą. Wpisać prawdziwą liczbę czy tę „planową”, z którą brygada dostanie premię?
++: Wpisuję prawdę | Wpisujesz, ile naprawdę zrobiliście. Majster kręci głową: „Uczciwy {się znalazł/się znalazła}…”. Brygada przez tydzień patrzy krzywo. | n+2 r-2 z-1
+-: Wpisuję normę | Trzysta sztuk powstaje długopisem. Premia przychodzi z wypłatą, a w magazynie brakuje części do maszyn w innym zakładzie. | k+250 r+2 n-1
+
+# f002 | 1976-02-16 | Pani Halina z parteru | blok | List z Kanady
+W: Pani Halina drży: „Syn napisał z Kanady, że nie wróci. Dzielnicowy pyta po klatkach, kto co wie. Pan… pani… nikomu nie powie?”.
+A: Porozmawiaj z dzielnicowym w bramie
+Q: Dzielnicowy zapala „Sporta” i pyta, czy wiesz coś o synu pani Haliny. Za „współpracę” obiecuje przyspieszyć wniosek o telefon.
++: Nic nie wiem | Wzruszasz ramionami. Dzielnicowy odchodzi z niczym, a pani Halina wieczorem przynosi Ci słoik konfitur. | n+2 z+3 t:przetwory+1
+-: Mówię, co wiem | Dzielnicowy notuje skrzętnie. Pani Halina od tej pory odwraca wzrok na schodach. | r+2 sb-1 z-3 n-2
+
+# f003 | 1976-03-22 | Sekretarz POP Wróbel | z_pop | Lista na pochód
+W: Sekretarz Wróbel rozkłada listę obecności: „Na Pierwszego Maja idzie cały wydział. Kto się wymiga – do mnie z nazwiskiem”.
+A: Odbierz listę obecności
+Q: Wróbel prosi, żebyś po pochodzie dopisał{/a} nazwiska tych, co uciekli spod trybuny na piwo.
++: Lista była pełna | Oddajesz listę z samymi „obecnymi”. Wróbel mruży oczy, ale nic nie może udowodnić. | z+4 n+1 r-2
+-: Dopisuję uciekinierów | Trzech kolegów traci trzynastkę. Wróbel klepie Cię po ramieniu: „Na takich ludziach opiera się zakład”. | r+5 k+100 z-4 n-2
+
+# f004 | 1976-05-04 | Kuzyn Mietek | garaze | Benzyna z bazy
+W: Kuzyn Mietek, kierowca w PKS, uchyla bagażnik: „Kanistry z bazy, po połowie ceny. Brać, póki są”.
+A: Zajrzyj do bagażnika Mietka
+Q: W bagażniku stoją cztery kanistry z państwową benzyną. Mietek chce, żebyś pomógł{/a} je sprzedać sąsiadom z garaży.
++: Nie wchodzę w to | Odmawiasz. Mietek obraża się na miesiąc, ale to jego kanistry odkrywa potem kontrola NIK, nie Twoje. | n+1 z-2
+-: Pomagam sprzedać | Kanistry znikają w godzinę. Zarabiasz, a kierowcy autobusu z Twojej linii w czwartek brakuje paliwa na kurs. | k+300 z+2 n-1 sb+1
+
+# f005 | 1976-06-26 | Staszek z wydziału | z_swietlica | Czerwiec ’76
+W: Po podwyżkach cen ludzie wyszli na ulice w Radomiu i Ursusie. Staszek wrócił z komendy posiniaczony – przeszedł „ścieżkę zdrowia”. Na świetlicy zbierają podpisy pod potępieniem „warchołów”.
+A: Wejdź na zebranie potępiające
+Q: Przewodniczący podsuwa listę: „Potępiamy chuliganów, którzy podnieśli rękę na władzę ludową”. Staszek stoi pod ścianą i patrzy na Ciebie.
++: Nie podpisuję | Odkładasz długopis. Na sali robi się cicho. Wieczorem Staszek ściska Ci rękę bez słowa. | o+2 n+2 r-4 sb+2
+-: Podpisuję | Podpis jak każdy inny. Staszek wychodzi z sali i długo się do Ciebie nie odzywa. | r+4 n-3 z-2
+
+# f006 | 1976-08-16 | Pani Krysia z ławki | lawka | Cukier na kartki
+W: Od dziś cukier na kartki. Pani Krysia zebrała kartki od starszych sąsiadów: „Postoisz za nas wszystkich? Ty masz młode nogi”.
+P: kolejka 4
+D: towar cukier 2
+A: Rozdaj cukier sąsiadom z ławki
+Q: Masz cukier dla sąsiadów. Pani Krysia nie liczyła dokładnie – nikt by nie zauważył, gdyby dwa kilo zostały w Twojej spiżarni.
++: Oddaję co do grama | Rozdajesz wszystko. Staruszki błogosławią Cię na ławce, a pani Krysia mówi, kiedy rzucą masło. | z+5 n+2
+-: Zostawiam sobie dwa kilo | Dwa kilo zostają u Ciebie. Pani Weronika z czwartego piętra nie ma czym posłodzić herbaty. | t:cukier+2 n-2 z-2
+
+# f007 | 1976-09-27 | Pan Jacek, student | park | Zbiórka dla rodzin
+W: Młody człowiek w okularach zaczepia Cię w parku: „Zbieramy na adwokatów i chleb dla rodzin aresztowanych z Radomia. Komitet Obrony Robotników. Pomoże pan… pani?”.
+A: Porozmawiaj ze studentem
+Q: Student czeka. Za drzewem stoi dwóch panów w identycznych prochowcach i udaje, że czyta gazetę.
++: Daję pieniądze | Wrzucasz banknoty do koperty. Student szepcze „dziękuję” i znika. Prochowce zapisują coś w notesie. | k-150 o+2 n+2 sb+2
+-: Wskazuję go prochowcom | Kiwasz głową w stronę studenta. Prochowce ruszają. Ktoś na ławce pluje Ci pod nogi. | r+3 sb-2 n-3 z-3
+
+# f008 | 1976-11-08 | Tata | m_kuchnia | Węgiel na zimę
+W: Tata stuka w kaloryfer: „Spółdzielnia grzeje, ale u babci na wsi piec węglowy, a w składzie opału pustki. Kierownik składu bierze w łapę”.
+P: dni 3
+A: Pogadaj z tatą o węglu dla babci
+Q: Kierownik składu opału bierze łapówki. Możesz mu dać w kopertę – albo zgłosić to w urzędzie, choć babcia może zostać bez węgla.
++: Zgłaszam do urzędu i pomagam babci rąbać drewno | Kierownik dostaje naganę, babcia zimuje na drewnie z lasu, które sam{/a} rąbiesz. Bolą plecy, ale czysto. | n+2 zd-2 z+2
+-: Daję w łapę | Koperta znika w szufladzie, węgiel przyjeżdża nazajutrz. Kolejka pod składem stoi dalej. | k-120 z+3 n-1
+
+# f009 | 1977-01-10 | Kierownik wydziału | z_kierownik | Wypadek przy maszynie
+W: Na nocnej zmianie Romek stracił dwa palce przy prasie bez osłony. Kierownik: „Wypadek z winy pracownika. Był pijany, prawda? Napiszesz, że widziałeś”.
+P: dniowki 2
+A: Złóż zeznanie u kierownika
+Q: Romek był trzeźwy, a osłonę zdjęto, bo spowalniała produkcję. Jeśli to napiszesz, Romek dostanie rentę, a kierownik – kłopoty.
++: Zeznaję prawdę | Piszesz o zdjętej osłonie. Romek dostaje rentę wypadkową. Kierownik od tej pory pamięta Twoje nazwisko. | n+3 z+3 r-5
+-: Romek był pijany | Romek zostaje bez renty. Kierownik obiecuje „pamiętać przy premii” – i pamięta. | k+200 r+5 n-3 z-3
+
+# f010 | 1977-03-07 | Wujek Zenek | blok2 | Talon na Fiata
+W: Wujek Zenek ma talon na Fiata 125p, ale woli gotówkę: „Odsprzedam, jak znajdziesz kupca. A podatek? Jaki podatek?”.
+P: znajomosci 15 | Popytaj znajomych o kupca na talon (znajomości 15)
+A: Przedstaw wujkowi kupca
+Q: Kupiec jest. Wujek chce podać w urzędzie, że to „darowizna w rodzinie”. Możesz potwierdzić jako świadek – albo nie mieszać się do przekrętu.
++: Nie będę świadkiem | Wujek musi zrobić to oficjalnie i płaci podatek. Kręci nosem, ale zostawia Ci flaszkę za fatygę. | t:wyborowa+1 n+1
+-: Podpisuję jako świadek | Prowizja od wujka ląduje w Twojej kieszeni. W urzędzie skarbowym jedna teczka mniej. | k+400 z+2 n-1
+
+# f011 | 1977-05-16 | Kolega z akademika | kosciol | Czarny marsz
+W: W Krakowie zginął student Stanisław Pyjas. Mówią, że to nie był wypadek. W kościele zbierają się ludzie na mszę za niego.
+A: Wejdź na mszę za studenta
+Q: Po mszy ludzie mają pójść w milczeniu z czarnymi flagami. Przy wyjściu stoi radiowóz. Kolega z zakładu prosi, żebyś zapamiętał{/a}, kto szedł.
++: Idę w milczącym marszu | Idziesz z czarną wstążką w klapie. Nikt nic nie mówi, ale to milczenie jest głośne. | o+2 n+2 sb+2
+-: Zapamiętuję nazwiska dla kolegi | Mówisz koledze kilka nazwisk. Za tydzień dwóch studentów wyrzucają z uczelni. | sb-3 r+2 n-3 o-2
+
+# f012 | 1977-07-11 | Pani Bożenka, sekretarka | z_kadry | Wczasy pracownicze
+W: Pani Bożenka z kadr rozdziela skierowania na wczasy w Mielnie: „Jest jedno wolne. Pan Józek ma chorą żonę, ale ty… ty przecież lubisz morze?”.
+A: Pomów z panią Bożenką o skierowaniu
+Q: Jedno skierowanie do Mielna. Pan Józek z narzędziowni prosi o nie od trzech lat dla chorej żony. Bożenka może je dać Tobie.
++: Niech jedzie Józek | Józek ze łzami w oczach ściska Ci rękę. Żona po raz pierwszy od lat widzi morze. | n+3 z+4
+-: Biorę skierowanie | Dwa tygodnie w Mielnie, gofry i parawan. Józek patrzy na Ciebie jak na złodzieja. | n+2 zd+4 z-4 r-1
+
+# f013 | 1977-09-19 | Dzielnicowy | urzad | Meldunek
+W: Dzielnicowy wzywa Cię do urzędu: „U sąsiadów pomieszkuje jakaś obca dziewczyna bez meldunku. Wy na pewno coś wiecie”.
+A: Stawiennictwo u dzielnicowego
+Q: To siostrzenica sąsiadów ze wsi, przyjechała do szkoły pielęgniarskiej. Bez meldunku nie dostanie miejsca w internacie i może wrócić na wieś.
++: Nic nie widział{em/am} | Dzielnicowy wzdycha i zamyka teczkę. Dziewczyna kończy szkołę, a sąsiedzi zapraszają Cię na sernik. | z+4 n+1
+-: Podaję adres | Dziewczyna dostaje mandat i wraca na wieś. Dzielnicowy pisze o Tobie pochlebną notatkę. | r+3 sb-2 n-2 z-3
+
+# f014 | 1977-11-21 | Syn sąsiadów, Marek | lawka | Płyty z Zachodu
+W: Marek spod piątki przywiózł z rejsu płyty Beatlesów i Pink Floydów: „Zrób mi reklamę w zakładzie, podzielimy się zarobkiem”.
+A: Obejrzyj płyty Marka
+Q: Płyty są oryginalne, ale Marek chce je sprzedawać po cenie miesięcznej pensji, a do tego przegrywać na kasety i wciskać jako oryginał.
++: Pomagam uczciwie | Namawiasz Marka, żeby kasety sprzedawał jako kopie. Ludzie słuchają Floydów, nikt nie czuje się oszukany. | t:b_kaseta+1 z+3 n+1
+-: Wciskamy kopie jako oryginał | Kasety „z Londynu” idą jak woda. Kolega z wydziału płaci tygodniówkę za kopię kopii. | k+350 z-2 n-1
+
+# f015 | 1978-01-23 | Mama | m_kuchnia | Mięso od rzeźnika
+W: Mama ma znajomego rzeźnika, który handluje mięsem „z tyłu”: „Daj mu flaszkę, a dostaniemy schab na niedzielę”.
+D: wodka 1
+A: Zanieś flaszkę rzeźnikowi
+Q: Rzeźnik bierze flaszkę i daje dwa kilo schabu. Na koniec mówi: „Mogę dać i więcej, a ty sprzedasz po bloku drożej. Spółka?”.
++: Tylko na niedzielę | Bierzesz schab na rodzinny obiad i więcej się w to nie mieszasz. | t:mieso+2 n+2
+-: Wchodzę w spółkę | Co tydzień kilka kilo mięsa przechodzi przez Twoje ręce. Sąsiedzi płacą podwójnie, a półki w mięsnym puste jak zawsze. | t:mieso+2 k+400 n-1 sb+1
+
+# f016 | 1978-03-13 | Brygadzista Zieliński | z_stanowisko | Fałszywe zwolnienie
+W: Brygadzista Zieliński „choruje” od tygodnia, a w rzeczywistości kładzie płytki u prywaciarza. Kontrola z ZUS dzwoni do wydziału.
+P: dniowki 3
+A: Odbierz telefon od kontrolera
+Q: Kontroler ZUS pyta, czy brygadzista naprawdę leży w łóżku. Zieliński ma troje dzieci, ale przez jego „L4” robisz za dwóch.
++: Nie wiem, gdzie jest | Mówisz, że nie wiesz. Zieliński wraca po tygodniu z kiełbasą od wdzięcznej żony. | t:kielbasa+1 z+3 n+1
+-: Mówię, gdzie pracuje | Kontrola zastaje Zielińskiego na rusztowaniu. Traci zasiłek i stanowisko – a Ty jesteś p.o. brygadzisty. | k+250 r+4 z-4 n-2
+
+# f017 | 1978-06-05 | Pan Józef z ROD | dzialki | Altanka
+W: Zarząd ogródków chce rozebrać altankę pana Józefa – za duża o pół metra. Ale prezes ROD sam ma przyczepę kempingową na działce.
+A: Idź na zebranie zarządu działek
+Q: Prezes proponuje: poprzesz rozbiórkę altanki Józefa na zebraniu, a dostaniesz w przydziale działkę po zmarłym panu Bolesławie.
++: Bronię pana Józefa | Przypominasz prezesowi jego przyczepę. Sala się śmieje, altanka zostaje. Działki nie dostajesz. | z+4 n+2 r-2
+-: Popieram rozbiórkę | Altanka Józefa idzie pod młotek. Za miesiąc dostajesz przydział działki – z krzywą jabłonką. | z-4 n-2 t:przetwory+3 k+100
+
+# f018 | 1978-08-28 | Kierownik wydziału | z_kierownik | Hermaszewski w kosmosie
+W: Pierwszy Polak w kosmosie! Z tej okazji kierownik ma przygotować akademię i „spontaniczny” wiec poparcia. Potrzebny ktoś do mowy.
+A: Przyjdź do kierownika w sprawie akademii
+Q: Kierownik daje Ci gotowy tekst: „Dzięki przyjaźni z bratnim Związkiem Radzieckim…”. Możesz go wygłosić – albo powiedzieć coś od siebie o samym lotniku.
++: Mówię od siebie | Mówisz o chłopaku z Lipin, który poleciał w kosmos. Ludzie biją brawo szczerze. Kierownik – mniej. | n+2 z+2 r-2
+-: Czytam tekst z kartki | Odczytujesz przemówienie o przyjaźni z ZSRR. W „Trybunie” Twoje nazwisko w notce z wiecu. | r+5 k+100 n-1
+
+# f019 | 1978-10-17 | Ksiądz proboszcz | kosciol | Habemus Papam
+W: Kardynał Wojtyła papieżem! Dzwony biją w całym mieście. Proboszcz zbiera ochotników do dekoracji kościoła, a zakład nie chce dać wolnego.
+A: Zgłoś się do proboszcza
+Q: Proboszcz potrzebuje rąk do pracy jutro rano. Ty masz zmianę. Możesz wziąć urlop na żądanie – albo przekazać sekretarzowi POP listę parafian-ochotników, o którą prosił.
++: Biorę urlop i dekoruję | Wieszasz biało-żółte flagi od świtu. Ludzie płaczą z radości. Kierownik mruczy coś o urlopach. | n+3 z+3 r-1
+-: Daję listę sekretarzowi | Lista trafia do POP, a stamtąd wyżej. Sekretarz obiecuje Ci „pamięć przy przydziałach”. | r+4 sb-2 n-3 z-3
+
+# f020 | 1978-12-30 | Pani Halina z parteru | blok | Zima stulecia
+W: Zima stulecia! Śnieg po pas, pociągi stoją, w blokach zamarzają rury. Pani Halina nie ma czym palić w piecyku w komórce, a ma 80 lat.
+D: czas 2
+A: Odkop przejście do pani Haliny
+Q: Po odkopaniu przejścia okazuje się, że pani Halina nie ma ani węgla, ani jedzenia. Twoje zapasy też są skromne.
++: Dzielę się zapasami | Zanosisz konserwy i koc. Pani Halina przeżywa mrozy, a cały blok wie, kto pomógł. | t:konserwa-2 z+5 n+3
+-: Każdy sobie | Mówisz, że spółdzielnia na pewno pomoże. Spółdzielnia nie pomaga. Sąsiedzi z trzeciego piętra zabierają ją do siebie. | n-2 z-3
+
+# f021 | 1979-02-19 | Kolega Staszek | garaze | Bibuła w garażu
+W: Staszek ma powielacz w garażu: „Drukujemy „Robotnika”. Potrzebuję kogoś do kręcenia korbą w nocy. Wchodzisz?”.
+A: Zajrzyj do garażu Staszka
+Q: Powielacz stoi pod brezentem. Jeśli pomożesz, ryzykujesz. Jeśli zgłosisz, dostaniesz spokój – i może nagrodę.
++: Kręcę korbą do rana | Do świtu wychodzi czterysta egzemplarzy. Ręce czarne od farby, w głowie dziwna lekkość. | o+2 n+2 sb+3 t:bibula+2
+-: Zgłaszam garaż | Dwa dni później garaż Staszka jest pusty, a on sam na 48 godzin w dołku. Ktoś zostawia Ci kopertę w skrzynce. | k+500 sb-3 o-2 n-4 z-5
+
+# f022 | 1979-04-23 | Prezes Spółdzielni | spoldzielnia | Kolejka mieszkaniowa
+W: Prezes spółdzielni zaprasza do gabinetu: „Mam jedno M-3 poza kolejką. Rodzina Nowaków czeka od dwunastu lat… ale życie, wie pan, jest elastyczne”.
+A: Wejdź do gabinetu prezesa
+Q: Prezes daje do zrozumienia, że za kopertę z dziesięcioma tysiącami M-3 może trafić do znajomego, którego wskażesz. Twój szwagier szuka mieszkania.
++: Niech dostaną Nowakowie | Wychodzisz z gabinetu bez koperty. Nowakowie po dwunastu latach dostają klucze. Szwagier czeka dalej. | n+2 z+2
+-: Załatwiam szwagrowi | Koperta, uścisk dłoni, szwagier dostaje M-3. Nowakowie czekają kolejny rok. Szwagier stawia Ci flaszkę i jest dłużny. | z+5 t:wyborowa+1 n-3 k-100
+
+# f023 | 1979-06-02 | Ksiądz wikary | kosciol | Pielgrzymka Papieża
+W: Jan Paweł II przyjeżdża do Polski! Wikary organizuje wyjazd na mszę. Zakład dostał polecenie, żeby nikt nie dostał wolnego.
+A: Zapisz się u wikarego na wyjazd
+Q: „Niech zstąpi Duch Twój i odnowi oblicze ziemi. Tej ziemi!” – miliony ludzi na placu. Kierownik zapowiedział, że nieobecni stracą premię. Jedziesz?
++: Jadę mimo wszystko | Stoisz w tłumie i pierwszy raz widzisz, ilu was jest. Premia przepada, ale to nie ma znaczenia. | n+4 o+2 k-150
+-: Zostaję i donoszę, kto pojechał | Zostajesz w pracy i wieczorem przekazujesz kierownikowi nazwiska nieobecnych. Premia jest. Sumienie gryzie. | k+150 r+4 n-3 z-4
+
+# f024 | 1979-08-20 | Sąsiad Kazik | m_drzwi | Gość z ulicy Rakowieckiej
+W: Pod drzwiami stoi uprzejmy pan w szarym garniturze: „Pogadamy? Nie ma się czego bać. Chodzi tylko o sąsiada Kazika – podobno słucha Wolnej Europy i dużo gada”.
+A: Otwórz drzwi panu w garniturze
+Q: Pan proponuje „sporadyczne spotkania”. W zamian – paszport na wycieczkę do Bułgarii bez czekania. Kazik to gaduła, ale nikogo nie skrzywdził.
++: Nie będę donosić | Odmawiasz. Pan uśmiecha się chłodno: „Szkoda. Paszporty są w tych czasach takie trudne”. | n+2 sb+2
+-: Zgodzę się na rozmowy | Podpisujesz zobowiązanie. Pan zapisuje Twój pseudonim. Kazik zaczyna mieć dziwne kłopoty w pracy. | k+300 sb-3 n-4 r+2
+
+# f025 | 1979-11-05 | Pani Bożenka, sekretarka | z_kadry | Bony z przydziału
+W: Rada Zakładowa rozdziela bony na lodówki „Mińsk”. Pani Bożenka szepce: „Pierwsza na liście jest pani Gienia, wdowa z trójką dzieci. Ale ty masz znajomości…”.
+P: znajomosci 20 | Zbuduj znajomości w zakładzie (poziom 20)
+A: Porozmawiaj o przydziale lodówki
+Q: Bożenka może przesunąć Cię na listę przed panią Gienię. Lodówka jest jedna na cały wydział.
++: Niech dostanie Gienia | Wdowa Gienia płacze ze szczęścia, dzieci będą miały mleko w lodówce. | n+3 z+3
+-: Przesuwam się w kolejce | Masz bon na lodówkę. Gienia trzyma masło za oknem do wiosny. | k+300 n-3 z-3
+
+# f026 | 1980-01-14 | Majster Kowalczyk | z_magazyn | Śruby dla prywaciarza
+W: Majster Kowalczyk ma „boczny interes”: prywaciarz z Ursusa płaci za śruby z zakładowego magazynu. „Ty masz klucz do magazynu na drugiej zmianie…”.
+P: dniowki 2
+A: Otwórz magazyn na drugiej zmianie
+Q: Majster czeka z workiem. Jeśli wyniesiesz skrzynkę śrub, dostaniesz dolę. Jeśli nie – majster znajdzie sposób, żeby Ci uprzykrzyć życie.
++: Magazyn zostaje zamknięty | Zamykasz magazyn na dwa spusty. Majster przez miesiąc daje Ci najgorsze roboty. | n+2 r-2 zd-1
+-: Wynoszę skrzynkę | Skrzynka śrub ląduje w Żuku prywaciarza. W piątek majster wciska Ci kopertę. | k+300 t:material+1 n-2 sb+1
+
+# f027 | 1980-03-24 | Komisja wyborcza | urzad | Wybory do Sejmu
+W: Wybory do Sejmu PRL. Kto nie idzie głosować, ten „podpada”. Komisja wyborcza w urzędzie dzielnicy potrzebuje mężów zaufania.
+A: Stań przed komisją wyborczą
+Q: Przewodniczący komisji prosi, żeby po zamknięciu lokalu „dopisać” frekwencję do 98%. Mąż zaufania musi tylko podpisać protokół.
++: Nie podpiszę lewego protokołu | Odmawiasz. Przewodniczący bierze kogoś innego, a Ciebie skreśla z listy na przyszłość. | n+2 o+2 r-3 sb+1
+-: Podpisuję | Frekwencja 98,87%. Dostajesz dietę i talon do Domu Towarowego. | k+200 r+4 n-2
+
+# f028 | 1980-05-12 | Babcia Stasia | przychodnia | Kolejka do specjalisty
+W: Babcia Stasia czeka na kardiologa od pół roku. W rejestracji szepczą, że „koperta przyspiesza”. Babcia ma tylko emeryturę.
+A: Idź z babcią do rejestracji
+Q: Rejestratorka sugeruje kopertę. Możesz zapłacić – albo pójść do ordynatora i zrobić awanturę o kolejkę dla wszystkich.
++: Awantura u ordynatora | Ordynator, czerwony na twarzy, przyjmuje babcię jeszcze dziś – i trzech innych staruszków z korytarza. | n+2 z+3 r-1
+-: Koperta i po sprawie | Babcia wchodzi bez kolejki. Reszta korytarza czeka kolejne miesiące. | k-150 zd+1 n-1 z+1
+
+# f029 | 1980-07-08 | Koledzy z wydziału | z_swietlica | Lipcowe przestoje
+W: Po podwyżce cen mięsa w bufecie stają zakłady w Lublinie i Świdniku. U was na świetlicy ktoś przypiął kartkę: „Jutro o 10:00 stajemy”.
+A: Przeczytaj kartkę na świetlicy
+Q: Kierownik wie o kartce i prosi Cię o nazwisko autora. Ty wiesz, że napisał ją młody Paweł z narzędziowni.
++: Nie znam charakteru pisma | Kierownik przeklina. Nazajutrz o 10:00 wydział staje na godzinę, a dyrekcja obiecuje stare ceny w bufecie. | o+2 n+2 r-3
+-: Wskazuję Pawła | Paweł zostaje przeniesiony na najgorszą zmianę, a potem zwolniony „dyscyplinarnie”. | r+5 k+150 n-3 z-5 o-2
+
+# f030 | 1980-08-20 | Komitet strajkowy | z_swietlica | Brama zamknięta
+W: Strajk okupacyjny! Na bramie biało-czerwone flagi i portret Papieża. Komitet strajkowy szuka ludzi do straży robotniczej przy bramie.
+P: dniowki 1
+A: Zgłoś się do komitetu strajkowego
+Q: Komitet prosi, żebyś pilnował{/a} bramy w nocy. Dyrekcja prosi, żebyś w nocy otworzył{/a} bramę dla „ludzi z zewnątrz”.
++: Pilnuję bramy | Noc przy koksowniku, kanapki od żon, śpiewy. Nikt obcy nie wchodzi. Rano ktoś mówi „dzięki, kolego”. | o+2 n+3 sb+2 zd-1
+-: Otwieram bramę | O trzeciej w nocy brama się uchyla. Rano komitet nie może doliczyć się trzech ludzi. Dyrekcja pamięta. | r+6 k+400 sb-3 n-4 o-2
+
+# f031 | 1980-09-22 | Staszek z wydziału | z_swietlica | Komisja zakładowa
+W: Powstaje Komisja Zakładowa NSZZ „Solidarność”. Staszek chce, żebyś kandydował{/a} do komisji. Sekretarz POP sugeruje coś innego.
+A: Idź na wybory do komisji zakładowej
+Q: Sekretarz POP prosi, żebyś {wszedł/weszła} do komisji i raportował{/a} mu, co się tam mówi. Staszek liczy na Ciebie naprawdę.
++: Kandyduję uczciwie | Zostajesz członkiem komisji. Na zebraniach jest głośno, dymno i gorąco. | o+2 z+5 n+2 sb+1
+-: Wchodzę jako wtyczka | Zostajesz wybran{y/a} – i co tydzień jesz obiad z sekretarzem, opowiadając, co mówili. | r+4 sb-2 n-4 z-2
+
+# f032 | 1980-11-17 | Pani Halina z parteru | blok | Paczki z Zachodu
+W: Z RFN przyszły paczki dla parafii: kawa, czekolada, mleko w proszku. Pani Halina pyta, czy pomożesz rozdzielać je w salce katechetycznej.
+D: czas 2
+A: Pomóż rozdzielać paczki
+Q: Przy rozdzielaniu zostaje karton kawy i czekolad. Nikt go nie spisał. Na liście czekają wielodzietne rodziny.
++: Wszystko dla rodzin | Ostatni karton idzie do rodziny z siódemką dzieci. Matka całuje Cię w rękę, choć się wzbraniasz. | n+3 z+4
+-: Karton dla siebie | Karton kawy Jacobs ląduje w Twojej szafie. Na Pewexowym rynku jest wart majątek. | t:p_kawa+2 t:p_czekolada+3 n-3
+
+# f033 | 1981-01-12 | Komisja zakładowa | z_rada | Wolne soboty
+W: „Solidarność” walczy o wolne soboty. W zakładzie dyrekcja ogłasza sobotę pracującą. Komisja wzywa do nieprzychodzenia.
+A: Idź do Rady Zakładowej
+Q: Dyrektor obiecuje podwójną stawkę za sobotę dla każdego, kto przyjdzie – i „zapamięta” tych, co nie przyjdą.
++: Sobota jest nasza | Spędzasz sobotę z rodziną. W poniedziałek połowa wydziału uśmiecha się do siebie porozumiewawczo. | o+2 n+3 r-2
+-: Przychodzę za podwójną stawkę | Wydział jest pusty, a Ty przy maszynie. Pieniądze dobre, ale koledzy przestają podawać rękę. | k+250 r+3 z-4 n-1
+
+# f034 | 1981-03-23 | Staszek z wydziału | z_swietlica | Kryzys bydgoski
+W: W Bydgoszczy milicja pobiła związkowców. „Solidarność” ogłasza strajk ostrzegawczy. Staszek rozdaje opaski.
+P: dniowki 1
+A: Odbierz opaskę od Staszka
+Q: Strajk ostrzegawczy – cztery godziny. Kierownik mówi, że kto założy opaskę, ten nie dostanie premii kwartalnej.
++: Zakładam opaskę | Cztery godziny ciszy w całym kraju. Hale stoją, a Ty czujesz, że to ma sens. | o+2 n+2 k-100
+-: Pracuję i mówię o opaskach | Pracujesz dalej i wieczorem mówisz kierownikowi, kto nosił opaski. Premia jest. | r+4 k+150 n-3 z-4
+
+# f035 | 1981-05-14 | Ksiądz proboszcz | kosciol | Zamach na Papieża
+W: Na Placu Świętego Piotra strzelano do Papieża! Ludzie modlą się w kościołach całą noc. Proboszcz zbiera ochotników do czuwania i krwiodawców.
+A: Przyjdź na czuwanie do kościoła
+Q: Stacja krwiodawstwa prosi o krew. Ty masz jutro zmianę, a kierownik nie toleruje spóźnień.
++: Oddaję krew | Oddajesz krew, dostajesz czekoladę i dzień wolny. Kierownik musi to uznać. | zd-2 n+3 z+2 t:czekolada+1
+-: Idę spać, praca ważniejsza | Wysypiasz się. Rano w zakładzie wszyscy rozmawiają tylko o tym, kto oddał krew. | r+1 n-2
+
+# f036 | 1981-06-15 | Sąsiad Kazik | lawka | Pogłoski o mięsie
+W: Kartki na mięso wchodzą od kwietnia, a i tak nic nie ma. Kazik twierdzi, że w nocy z rzeźni wywożą mięso na wschód i chce zrobić zdjęcia.
+A: Pogadaj z Kazikiem na ławce
+Q: Kazik prosi, żebyś pożyczył{/a} mu aparat i poszedł z nim w nocy pod rzeźnię. Komendant MO mieszka w Twoim bloku.
++: Idę z Kazikiem | Zdjęcia ciężarówek trafiają do biuletynu „Solidarności”. Pół miasta mówi o tym przy kolejkach. | o+2 n+2 sb+2
+-: Ostrzegam komendanta | Kazik wpada z aparatem na gorącym uczynku. Film zostaje prześwietlony, Kazik siedzi 48 godzin. | sb-3 r+3 n-3 z-4
+
+# f037 | 1981-08-03 | Mama | m_kuchnia | Marsz głodowy
+W: Kobiety z dziećmi idą ulicami w „marszu głodowym” z garnkami. Mama chce iść. Tata się boi.
+A: Porozmawiaj z rodzicami w kuchni
+Q: Mama prosi, żebyś {poszedł/poszła} z nią. Szef zmiany zapowiedział, że kto wyjdzie z pracy wcześniej, ten ma nieobecność.
++: Idę z mamą | Garnki dzwonią na całej ulicy. Ktoś robi zdjęcie – możliwe, że nie tylko dziennikarz. | o+2 n+2 sb+1 r-1
+-: Zostaję w pracy, mówię mamie, że to bez sensu | Mama idzie sama. Wieczorem w kuchni panuje cisza. | r+2 n-2
+
+# f038 | 1981-10-05 | Majster Kowalczyk | z_stanowisko | I Zjazd „Solidarności”
+W: Zjazd „Solidarności” wysłał „Posłanie do ludzi pracy Europy Wschodniej”. W zakładzie wiszą plakaty, a majster Kowalczyk ma dość „polityki”.
+P: dniowki 3
+A: Porozmawiaj z majstrem przy stanowisku
+Q: Majster chce, żebyś {zdjął/zdjęła} plakaty związku z wydziału, bo „przyjedzie kontrola z ministerstwa”. Komisja zakładowa ma prawo je wieszać.
++: Plakaty zostają | Odmawiasz. Kontrola z ministerstwa ogląda plakaty z kwaśną miną. Majster wzdycha. | o+2 n+2 r-2
+-: Zdejmuję plakaty | Plakaty lądują w koszu. Majster stawia Ci piwo. Komisja szuka winnego. | r+3 t:piwo+2 z-3 n-1
+
+# f039 | 1981-12-14 | Sąsiad Kazik | m_drzwi | Noc z 12 na 13 grudnia
+W: Stan wojenny. W nocy zabrali Staszka i dwóch innych z komisji. Kazik puka do Ciebie o świcie: „Żona Staszka nie ma pieniędzy, a w domu dwoje dzieci”.
+A: Otwórz drzwi Kazikowi
+Q: Kazik zbiera na pomoc dla rodzin internowanych. Za takie zbiórki teraz idzie się do więzienia. Milicjant z klatki obok obiecał „spokój” temu, kto wskaże zbierających.
++: Daję, ile mogę | Wsuwasz Kazikowi banknoty i paczkę kaszy. Żona Staszka nigdy się nie dowie, od kogo. | k-200 t:kasza-1 o+2 n+3 sb+2
+-: Wskazuję Kazika milicjantowi | Kazika zabierają na „rozmowę ostrzegawczą”. Milicjant obiecuje, że Ciebie nikt nie ruszy. | sb-3 r+2 n-5 z-6
+
+# f040 | 1982-01-18 | Komisarz wojskowy | z_kadry | Deklaracja lojalności
+W: Do zakładu przyszedł komisarz wojskowy. Każdy ma podpisać „deklarację lojalności” – kto nie podpisze, może stracić pracę.
+A: Stań przed komisarzem w kadrach
+Q: „Zobowiązuję się do przestrzegania porządku prawnego i zaprzestania działalności w NSZZ „Solidarność””. Długopis leży na stole.
++: Nie podpisuję | Odkładasz długopis. Komisarz notuje Twoje nazwisko. Przez pół roku boisz się każdego dzwonka. | o+2 n+2 sb+3 r-5
+-: Podpisuję | Podpisujesz i wychodzisz szybko. Na korytarzu nikt nie patrzy nikomu w oczy. | r+3 sb-2 n-3
+
+# f041 | 1982-03-08 | Pani Krysia z ławki | lawka | Dzień Kobiet w stanie wojennym
+W: Ósmy marca. W sklepach pusto, ale goździki i rajstopy „dla pań” trzeba załatwić. Pani Krysia prowadzi kolejkę pod Domem Towarowym.
+P: kolejka 3
+A: Pogadaj z panią Krysią o liście kolejkowej
+Q: Pani Krysia prowadzi listę kolejkową. Za flaszkę możesz przesunąć się na początek listy przed starsze panie.
++: Stoję uczciwie | Stoisz swoje. Kupujesz rajstopy dla mamy i goździka dla pani Krysi. | n+2 z+3
+-: Przesuwam się za flaszkę | Rajstopy masz od razu. Starsze panie zostają z niczym, bo towaru starczyło na dwadzieścia osób. | n-2 z-2 k-50
+
+# f042 | 1982-05-03 | Kolega z podziemia | park | Trzeci Maja
+W: Podziemna „Solidarność” wzywa na manifestację 3 Maja. Na ulicach ZOMO i armatki wodne. Kolega z podziemia prosi o pomoc z transparentem.
+A: Spotkaj się z kolegą w parku
+Q: Kolega potrzebuje kogoś do niesienia transparentu. Inny „kolega”, z wydziału, chętnie dowiedziałby się, kto go niesie.
++: Niosę transparent | Gaz łzawiący, krzyki, ucieczka podwórkami. Wracasz do domu z mokrą chustką na twarzy i dumą w piersi. | o+2 n+2 zd-3 sb+3
+-: Daję cynk „koledze” | Transparent nie dochodzi nawet do rynku. Twój kolega z podziemia trafia do aresztu. | sb-3 r+3 k+300 n-5 o-2
+
+# f043 | 1982-06-21 | Kierownik wydziału | z_kierownik | Lista do zwolnienia
+W: Po stanie wojennym czystki: kierownik musi wskazać pięciu „nieprzydatnych” do zwolnienia. Pyta Cię o opinię – „nieoficjalnie”.
+P: dniowki 3
+A: Pomów z kierownikiem w cztery oczy
+Q: Kierownik chce, żebyś wskazał{/a}, kto z wydziału był najaktywniejszy w związku. On „tylko porządkuje kadry”.
++: Wszyscy są niezbędni | Mówisz, że bez każdego wydział stanie. Kierownik musi szukać gdzie indziej. Zapamiętuje to. | n+2 z+3 r-4
+-: Podaję nazwiska | Pięć nazwisk, pięć rodzin bez pracy. Kierownik daje Ci awans na przodownika. | r+6 k+300 n-4 z-6
+
+# f044 | 1982-08-31 | Matka internowanego | blok2 | Paczka do Białołęki
+W: Matka Staszka pakuje paczkę do ośrodka internowania. Brakuje jej kawy, czekolady i papierosów. Sama nie ma siły stać w kolejkach.
+P: ma czekolada 1 | Zdobądź tabliczkę czekolady na paczkę
+A: Zanieś matce Staszka czekoladę
+Q: Czekolada jest. Matka Staszka prosi jeszcze, żebyś {zawiózł/zawiozła} paczkę osobiście i podpisał{/a} się jako nadawca.
++: Wiozę i podpisuję się | Twoje nazwisko na paczce do internowanego. W zakładzie ktoś już o tym wie. | t:czekolada-1 o+2 n+3 sb+2
+-: Dam czekoladę, ale bez nazwiska | Zostawiasz czekoladę i odchodzisz szybko. Matka Staszka rozumie. Albo tylko udaje. | t:czekolada-1 n+1
+
+# f045 | 1982-10-11 | Nowe związki | z_rada | Delegalizacja
+W: Sejm delegalizował „Solidarność”. Dyrekcja tworzy nowe, „neo-związki”. Kto się zapisze – dostanie talony i wczasy.
+A: Pójdź na spotkanie w Radzie Zakładowej
+Q: Przewodniczący nowych związków podsuwa deklarację członkowską. W szufladzie czekają talony na pralkę automatyczną.
++: Nie zapisuję się | Wychodzisz. Na drzwiach Rady Zakładowej ktoś później dopisuje kredą: „Solidarność żyje”. | o+2 n+2 r-2
+-: Zapisuję się i biorę talon | Deklaracja podpisana, talon w kieszeni. Pralkę dostaniesz za pół roku. Koledzy szepczą „kolaborant”. | k+400 r+4 n-3 z-4
+
+# f046 | 1982-12-20 | Wikary | kosciol | Paczka z Holandii
+W: Do parafii przyszedł transport darów z Holandii. Wikary prosi o pomoc przy rozładunku – i o zawiezienie paczki do rodziny ukrywającego się działacza.
+D: czas 2
+A: Rozładuj dary z ciężarówki
+Q: Adres rodziny ukrywającego się jest tajny. Wikary podaje Ci go szeptem. Przy bramie kościoła stoi „turysta” w kurtce z kapturem.
++: Zawożę paczkę okrężną drogą | Jedziesz trzema tramwajami, zmieniasz kierunki. Paczka dociera. Dzieci w tamtym domu dostaną na Święta pomarańcze. | o+2 n+3 sb+1
+-: Podaję adres „turyście” | Adres trafia gdzie trzeba. Za tydzień w gazecie notka o „ujęciu ekstremisty”. | sb-3 k+500 n-5 o-2 z-4
+
+# f047 | 1983-02-14 | Pani Bożenka, sekretarka | z_kadry | Nadgodziny dla wybranych
+W: Pani Bożenka układa grafik nadgodzin – płatnych podwójnie. Kto jest w łaskach, ten zarabia. „Ty zawsze byłeś miły…”.
+P: dniowki 2
+A: Zajrzyj do pani Bożenki z grafikiem
+Q: Bożenka może wpisać Cię na wszystkie nadgodziny w miesiącu. Pan Rysiek, któremu urodziły się bliźnięta, nie dostałby żadnej.
++: Podzielmy nadgodziny | Prosisz, żeby podzieliła nadgodziny po równo. Rysiek kupuje bliźniętom wózek. | n+2 z+3 k+100
+-: Biorę wszystkie | Cały miesiąc nadgodzin. Pieniądze świetne, Rysiek ledwo wiąże koniec z końcem. | k+500 zd-2 n-2 z-3
+
+# f048 | 1983-05-19 | Sąsiadka Barbara | blok2 | Pogrzeb Grzegorza
+W: Milicjanci na komisariacie skatowali maturzystę Grzegorza Przemyka. Na jego pogrzeb idą tysiące ludzi. Sąsiadka Barbara zna jego matkę.
+A: Odwiedź sąsiadkę Barbarę
+Q: Barbara prosi, żebyś {poszedł/poszła} na pogrzeb. Zakład ostrzega, że udział w „zbiegowisku” grozi zwolnieniem.
++: Idę na pogrzeb | Dziesiątki tysięcy ludzi w milczeniu. Nikt nie krzyczy, nikt nie śpiewa. To milczenie mówi wszystko. | o+2 n+2 sb+2 r-2
+-: Zostaję – i zgłaszam, kto z bloku idzie | Zostajesz i przekazujesz administracji nazwiska sąsiadów. Barbara nigdy już nie mówi Ci dzień dobry. | sb-2 r+3 n-4 z-5
+
+# f049 | 1983-06-17 | Ksiądz proboszcz | kosciol | Druga pielgrzymka
+W: Papież znów w Polsce, w czasie stanu wojennego. Proboszcz organizuje autokar na mszę na Błoniach. Służba porządkowa potrzebuje ochotników.
+A: Zgłoś się do służby porządkowej
+Q: Jako porządkowy masz pilnować, żeby nie było transparentów „Solidarności”. Ludzie i tak je rozwijają. Milicja prosi porządkowych o „współpracę”.
++: Pilnuję ludzi, nie transparentów | Transparenty łopocą nad milionowym tłumem. Ty pilnujesz, żeby nikt nie zemdlał w upale. | o+2 n+4 zd-1
+-: Pomagam milicji zwijać transparenty | Wyrywasz ludziom transparenty. Ktoś w tłumie krzyczy na Ciebie „Judasz”. | r+3 sb-2 n-4 z-3
+
+# f050 | 1983-07-25 | Tata | m_tv | Koniec stanu wojennego
+W: Stan wojenny zniesiony. W telewizji generał w ciemnych okularach mówi o „normalizacji”. Tata chce iść na pierwsze od dawna zebranie w spółdzielni.
+A: Obejrzyj z tatą przemówienie
+Q: Na zebraniu w spółdzielni ma być głosowanie nad nowym zarządem. Tata chce kandydować przeciw starej ekipie. Stary prezes obiecuje Ci przydział garażu, jeśli namówisz tatę, żeby zrezygnował.
++: Wspieram tatę | Tata przegrywa o trzy głosy, ale stary prezes pierwszy raz musiał się tłumaczyć przed ludźmi. | n+2 z+3
+-: Namawiam tatę do rezygnacji | Tata rezygnuje. Dostajesz garaż blaszak za blokiem. Tata długo patrzy w okno. | k+300 z+1 n-3
+
+# f051 | 1983-09-26 | Szwagier | polmozbyt | Malucha bez kolejki
+W: Szwagier zna kierownika Polmozbytu: „Maluch bez kolejki – trzeba tylko dać w łapę i podpisać, że to dla inwalidy”.
+A: Pojedź ze szwagrem do Polmozbytu
+Q: Kierownik Polmozbytu ma przydział aut dla inwalidów. Wystarczy fałszywe zaświadczenie lekarskie – a prawdziwy inwalida poczeka.
++: Nie będę udawać inwalidy | Wracasz do domu pieszo. Pan Zbyszek z sąsiedniego bloku, bez nogi, dostaje swojego malucha w terminie. | n+2 z+1
+-: Biorę lewe zaświadczenie | Załatwiasz wszystko „na inwalidę” i odsprzedajesz przydział z zyskiem. Pan Zbyszek czeka kolejny rok. | k+600 n-3 sb+1
+
+# f052 | 1983-10-06 | Kolega z podziemia | m_meblosc | Nobel dla Wałęsy
+W: Lech Wałęsa dostał Pokojową Nagrodę Nobla! Wolna Europa podaje to co godzinę. Kolega z podziemia przynosi ulotki do rozrzucenia na osiedlu.
+P: akcja Wolna Europa 1 | Posłuchaj Wolnej Europy o Noblu
+A: Odbierz ulotki od kolegi
+Q: Paczka ulotek: „Nobel dla Lecha – Nobel dla Polski”. Możesz je rozłożyć po skrzynkach w blokach albo wyrzucić do zsypu i mieć spokój.
++: Rozkładam po skrzynkach | O świcie każda skrzynka na osiedlu ma swoją ulotkę. Dozorca kręci głową z uśmiechem. | o+2 n+2 sb+2
+-: Do zsypu – i zgłaszam kolegę | Ulotki lądują w zsypie, a nazwisko kolegi w notesie dzielnicowego. | sb-3 r+2 n-4 o-2
+
+# f053 | 1983-12-12 | Mama | m_kuchnia | Karp ze spółdzielni
+W: Przed Wigilią w spółdzielni rybnej rzucili karpie. Mama mówi: „Sąsiadka z pierwszego piętra ma sześcioro dzieci i nic na Wigilię”.
+P: kolejka 3
+A: Porozmawiaj z mamą o Wigilii
+Q: Udało się kupić dwa karpie. Jeden na Waszą Wigilię. Drugi możesz oddać sąsiadce – albo sprzedać na bazarze trzy razy drożej.
++: Karp dla sąsiadki | Sąsiadka z pierwszego piętra przynosi na Pasterkę opłatek dla całej Twojej rodziny. | t:karp+1 n+3 z+4
+-: Sprzedaję na bazarze | Karp idzie za trzykrotność ceny. Za ścianą szóstka dzieci je na Wigilię ziemniaki. | t:karp+1 k+250 n-3
+
+# f054 | 1984-02-20 | Dyrektor zakładu | z_kierownik | Raport dla zjednoczenia
+W: Dyrektor musi wysłać do zjednoczenia raport o wykonaniu planu. Plan nie jest wykonany. Potrzebuje kogoś „z dołu”, kto podpisze zestawienie.
+P: dniowki 3
+A: Stawiennictwo u dyrektora
+Q: Zestawienie jest zawyżone o 20%. Jeśli podpiszesz, zakład dostanie nagrodę, a Ty premię. Jeśli nie – zakład dostanie kontrolę.
++: Podpisuję tylko prawdę | Dyrektor wścieka się, ale zjednoczenie przysyła inżyniera, który w końcu naprawia linię produkcyjną. | n+2 r-4
+-: Podpisuję zawyżone | Zakład dostaje proporczyk „Przodującego”. Linia produkcyjna dalej się sypie. | k+400 r+5 n-2
+
+# f055 | 1984-04-16 | Babcia Stasia | apteka | Leki z darów
+W: W aptece brakuje leków na serce. Babcia Stasia słyszała, że w parafii są leki z darów zachodnich, ale tylko dla potrzebujących z zaświadczeniem.
+A: Zapytaj w aptece o leki
+Q: Farmaceutka proponuje: leki z darów może Ci sprzedać „spod lady”, za dolary. Te same leki parafia rozdaje za darmo – trzeba tylko postać w kolejce i mieć zaświadczenie.
++: Idę do parafii z babcią | Czekacie trzy godziny w salce, ale babcia dostaje leki. Farmaceutka mruczy coś pod nosem. | zd+2 n+2 z+2
+-: Kupuję spod lady i zgłaszam darmowe | Płacisz farmaceutce dolarami, a w parafii przyjmujesz drugą porcję leków na odsprzedaż. | $-5 k+200 n-2
+
+# f056 | 1984-06-04 | Kolega z zakładu | z_swietlica | Bojkot olimpiady
+W: Polska bojkotuje olimpiadę w Los Angeles. Sportowcy płaczą, a w zakładzie ma się odbyć „spontaniczny” wiec poparcia dla decyzji władz.
+P: dniowki 2
+A: Przyjdź na wiec na świetlicy
+Q: Organizator prosi Cię o wygłoszenie tekstu o „amerykańskiej prowokacji”. Twój kolega z wydziału trenuje syna na olimpijczyka.
++: Odmawiam przemówienia | Wychodzisz z wiecu. Kolega mówi potem: „Mój syn nigdy tego nie zapomni”. | n+2 z+3 r-3
+-: Wygłaszam przemówienie | Brawa są krótkie. W gazecie zakładowej Twoje zdjęcie. Syn kolegi rzuca sport. | r+5 k+150 n-2 z-3
+
+# f057 | 1984-08-27 | Wujek Zenek | gielda | Samochód z przebiegiem
+W: Wujek Zenek sprzedaje swojego Poloneza na giełdzie: „Licznik cofnięty o sto tysięcy, silnik umyty naftą. Pomóż mi go sprzedać – podzielimy się”.
+A: Idź z wujkiem na giełdę
+Q: Na giełdzie zjawia się młoda para z dzieckiem – odkładali na auto przez pięć lat. Pytają Cię, czy auto jest w dobrym stanie.
++: Mówię prawdę o aucie | Para dziękuje i odchodzi. Wujek klnie, ale w końcu sprzedaje Poloneza na części. | n+2 z-1
+-: Auto jak nowe! | Para płaci gotówką. Za dwa tygodnie silnik się zaciera na trasie nad morze. | k+500 n-3 z+1
+
+# f058 | 1984-10-22 | Wikary | kosciol | Ksiądz Jerzy
+W: Zaginął ksiądz Jerzy Popiełuszko, kapelan „Solidarności”. W kościołach trwają czuwania. Wikary prosi o pomoc przy całonocnej modlitwie.
+A: Przyjdź na czuwanie
+Q: Przy czuwaniu krąży lista podpisów z żądaniem wyjaśnienia sprawy. Pan w prochowcu proponuje Ci, żebyś zabrał{/a} ją „do sprawdzenia”.
++: Podpisuję i pilnuję listy | Lista z tysiącami podpisów trafia do kurii. Ty czuwasz do rana. Kilka dni później wyławiają ciało z Wisły. | o+2 n+2 sb+2
+-: Przekazuję listę prochowcowi | Lista znika w teczce. Kilka dni później wyławiają ciało z Wisły i nie możesz spać po nocach. | sb-3 k+400 n-6
+
+# f059 | 1985-01-21 | Pan Józef z ROD | dzialki | Prąd na działkach
+W: Prezes ROD załatwił „po znajomości” podłączenie prądu – tylko do swojej działki i działek kolegów. Reszta ma płacić za linię.
+A: Idź na walne zebranie działkowców
+Q: Prezes proponuje Ci podłączenie do linii za darmo, jeśli zagłosujesz za „składką celową” dla wszystkich pozostałych.
++: Głosuję przeciw składce | Składka przepada. Prezes musi zapłacić za linię z własnej kieszeni. Pan Józef stawia Ci kompot. | n+2 z+4
+-: Głosuję za i mam prąd | Masz prąd na działce za darmo. Emeryci płacą składkę z głodowych emerytur. | k+200 n-2 z-2
+
+# f060 | 1985-03-18 | Kierownik wydziału | z_kierownik | Racjonalizacja
+W: Wymyślił{eś/aś} usprawnienie, które oszczędza materiał. Kierownik chce zgłosić wniosek racjonalizatorski – ale pod swoim nazwiskiem.
+P: dniowki 3
+A: Porozmawiaj z kierownikiem o wniosku
+Q: Kierownik proponuje: wniosek idzie pod jego nazwiskiem, Ty dostajesz część nagrody pod stołem. Inaczej wniosek „zaginie”.
++: Zgłaszam sam{/a} do BIPR | Składasz wniosek w biurze racjonalizacji. Kierownik się wścieka, ale nagroda przychodzi na Twoje nazwisko. | k+200 n+2 r-2
+-: Niech będzie pod jego nazwiskiem | Kierownik dostaje nagrodę i medal. Ty – kopertę z jedną czwartą. Wiesz już, jak to działa. | k+100 r+3 n-1
+
+# f061 | 1985-05-13 | Dzielnicowy | mo | Mandat dla babci
+W: Dzielnicowy wlepił mandat babci handlującej pietruszką pod blokiem – „spekulacja”. Babcia nie ma z czego zapłacić.
+A: Idź na komendę w sprawie babci
+Q: Dzielnicowy proponuje: anuluje mandat, jeśli powiesz mu, kto z bloku handluje dolarami. Wiesz, że to pan Edek z trzeciego.
++: Zapłacę mandat sam{/a} | Płacisz mandat babci. Dzielnicowy wzrusza ramionami. Babcia przynosi Ci pęczek pietruszki. | k-150 n+2 z+3
+-: Wskazuję pana Edka | Mandat babci znika. Pan Edek trafia na przesłuchanie i traci dolary. | sb-2 r+2 n-3 z-3
+
+# f062 | 1985-07-15 | Koledzy z garaży | garaze | Ukradzione koło
+W: Z garażu sąsiada zniknęły koła od Fiata. Wszyscy podejrzewają młodego Darka z czwartego piętra, który „kręci się z cinkciarzami”.
+A: Zajrzyj do garaży
+Q: Widział{eś/aś}, kto naprawdę wynosił koła – syn prezesa spółdzielni. Koledzy z garaży chcą „dać nauczkę” Darkowi.
++: Mówię, że to nie Darek | Mówisz prawdę. Prezes spółdzielni robi się czerwony. Darek kiwa Ci głową na klatce. | n+3 z+2 r-2
+-: Milczę, niech biją Darka | Darek dostaje lanie za cudze winy. Prezes spółdzielni załatwia Ci miejsce na parkingu. | z+2 n-3 k+100
+
+# f063 | 1985-10-14 | Komisja wyborcza | urzad | Wybory 1985
+W: Wybory do Sejmu. Podziemie wzywa do bojkotu, a władza do „pełnej frekwencji”. W zakładzie sprawdzają, kto głosował.
+A: Idź do urzędu dzielnicy
+Q: Urzędnik proponuje: dopisze Cię do listy głosujących, nawet jak nie przyjdziesz – jeśli Ty dopiszesz kilku nieobecnych sąsiadów jako „głosujących”.
++: Bojkotuję i niczego nie dopisuję | Nie idziesz do urny. Podziemie podaje frekwencję 66%. Władza – 78%. | o+2 n+2 r-3 sb+1
+-: Dopisuję sąsiadów | Lista „głosujących” rośnie. Ty masz spokój w zakładzie i bon do Domu Towarowego. | r+4 k+150 n-2 o-2
+
+# f064 | 1985-12-09 | Brygadzista Zieliński | z_stanowisko | Przydział mieszkania zakładowego
+W: Zakład ma jedno mieszkanie zakładowe do przydzielenia. Komisja mieszkaniowa wybiera między Tobą a Zielińskim, który mieszka z żoną i dwójką dzieci w jednym pokoju u teściów.
+P: dniowki 3
+A: Idź na posiedzenie komisji mieszkaniowej
+Q: Komisja jest przekupna. Za kopertę mieszkanie może być Twoje. Zieliński kopert nie daje, bo nie ma z czego.
++: Niech dostanie Zieliński | Zieliński z rodziną wprowadzają się przed Świętami. Na parapetówce stawia Cię na honorowym miejscu. | n+3 z+5
+-: Daję kopertę | Klucze są Twoje – ale nie możesz w nich zamieszkać, bo masz już miejsce u rodziców. Wynajmujesz je na czarno. | k+500 n-3 z-5
+
+# f065 | 1986-02-17 | Szef zmiany | z_stanowisko | Pijany operator
+W: Kolega Heniek przychodzi na nocną zmianę pijany i siada przy suwnicy. Szef zmiany śpi w kanciapie.
+P: dniowki 2
+A: Podejdź do suwnicy Heńka
+Q: Jeśli zgłosisz Heńka, wyleci z roboty dyscyplinarnie – ma żonę i trójkę dzieci. Jeśli nic nie zrobisz, może kogoś zabić.
++: Odsuwam go i zastępuję | Odprowadzasz Heńka do szatni i sam{/a} przejmujesz suwnicę. Rano Heniek dziękuje Ci z płaczem. | n+3 z+3 zd-2
+-: Zgłaszam do kadr | Heniek wylatuje z pracy. Szef zmiany chwali Twoją „czujność”. | r+4 k+100 z-4 n-1
+
+# f066 | 1986-04-30 | Pani doktor z przychodni | przychodnia | Czarnobyl
+W: W Związku Radzieckim wybuchł reaktor w Czarnobylu. Telewizja milczy, ale w przychodniach rozdają płyn Lugola dzieciom.
+A: Idź do przychodni po płyn Lugola
+Q: Pielęgniarka daje Ci płyn dla dzieci z całej klatki. Sąsiad z drugiego piętra proponuje dobrą cenę za wszystkie dawki – dla swoich „ludzi”.
++: Rozdaję dzieciom z klatki | Obchodzisz mieszkania z buteleczką. Dzieci krzywią się na gorzki smak, matki dziękują. | n+3 z+5
+-: Sprzedaję sąsiadowi | Dawki idą „dla swoich”. Dzieci z Twojej klatki nie dostają nic. | k+300 n-4 z-4
+
+# f067 | 1986-06-23 | Pani Bożenka, sekretarka | z_kadry | Wyjazd do NRD
+W: Zakład wysyła ekipę montażową do NRD – dobra dieta w markach. Pani Bożenka: „Jest jedno miejsce. Może być twoje, jak zapomnisz, że widziałeś, jak dyrektor wywozi materiał”.
+A: Zapytaj w kadrach o wyjazd
+Q: Bożenka i dyrektor wywożą materiał budowlany na swoje działki. Wyjazd do NRD to dobre pieniądze.
++: Nie zapominam i nie jadę | Nie jedziesz. Kiedyś przy okazji opowiadasz o tym kontroli NIK. | n+2 o+1 r-3
+-: Jadę i milczę | Trzy miesiące w Lipsku, diety w markach, kryształy na prezent. Dyrektor dalej buduje daczę. | k+500 $+20 n-2
+
+# f068 | 1986-09-15 | Sąsiad Kazik | lawka | Amnestia
+W: Amnestia! Z więzień wychodzą więźniowie polityczni. Kazik ma wrócić po roku. Na ławce rozmowa o tym, kto go wtedy wsypał.
+A: Usiądź na ławce z sąsiadami
+Q: Ktoś na ławce podejrzewa młodego Darka. Wiesz, że to nie on – Kazika wsypał pan z administracji. Darek nie ma nic na swoją obronę.
++: Biorę Darka w obronę | Mówisz, co wiesz. Na ławce cisza. Pan z administracji przestaje przychodzić na ławkę. | n+3 z+3 o+1
+-: Niech myślą, że to Darek | Darka zaczynają omijać na klatce. Pan z administracji robi Ci remont łazienki poza kolejką. | z+1 n-3
+
+# f069 | 1986-11-17 | Wujek Zenek | blok2 | Przemyt z Turcji
+W: Wujek Zenek wrócił z „wycieczki” do Stambułu z torbami kurtek skórzanych i złota: „Trzeba to opchnąć. Ty masz ludzi w zakładzie”.
+A: Obejrzyj towar u wujka
+Q: Kurtki są ok, ale złoto to tombak. Wujek chce je wciskać jako prawdziwe dziewczynom z zakładu na pierścionki zaręczynowe.
++: Kurtki tak, tombak nie | Sprzedajesz kurtki uczciwie, tombak wraca do wujka. Mniej zarobku, ale nikt nie płacze przed ołtarzem. | k+200 n+1 z+2
+-: Sprzedaję wszystko jako złoto | Pierścionki idą jak woda. Za miesiąc jubiler wycenia jeden z nich na trzy złote. | k+600 z-4 n-3
+
+# f070 | 1987-01-26 | Komitet blokowy | spoldzielnia | Pieniądze z funduszu remontowego
+W: Komitet blokowy zbierał przez rok na remont dachu. Skarbniczka zmarła, a w kasie brakuje połowy pieniędzy. Spółdzielnia szuka kogoś do przejęcia kasy.
+A: Idź do spółdzielni w sprawie kasy
+Q: Przejmujesz kasę. Nikt nie wie, ile dokładnie powinno w niej być. Dach przecieka nad mieszkaniem pani Haliny.
++: Rozliczam co do grosza i dokładam | Wyliczasz wszystko, dokładasz z własnej kieszeni i dach jest zrobiony przed jesienią. | k-200 n+3 z+5
+-: Część zostaje u mnie | Kilka banknotów znika w Twoim portfelu. Dach będzie „może w przyszłym roku”. | k+300 n-3 z-2
+
+# f071 | 1987-03-30 | Syn sąsiadów, Marek | park | Pomarańczowa Alternatywa
+W: Młodzież z Pomarańczowej Alternatywy przebiera się za krasnoludki i robi happeningi. Marek chce zrobić to samo u was w parku.
+A: Pogadaj z Markiem w parku
+Q: Marek prosi o pomoc w uszyciu czapek krasnoludków. Milicja nie wie, co z tym zrobić – a kierownik prosi, żebyś mu doniósł{/a}, kto organizuje.
++: Szyję czapki krasnoludków | Sto krasnoludków w parku śpiewa „Sto lat” milicjantom. Nawet milicjanci się śmieją. | n+3 o+2 sb+1
+-: Donoszę kierownikowi | Marek zostaje zabrany do radiowozu w czapce krasnala. Nikt się nie śmieje. | r+3 sb-2 n-3 z-3
+
+# f072 | 1987-06-08 | Ksiądz proboszcz | kosciol | Trzecia pielgrzymka
+W: Papież po raz trzeci w Polsce. Mówi o „solidarności” – to słowo wraca. Proboszcz organizuje transport dla niepełnosprawnych parafian.
+P: akcja Msza 1 | Bądź na mszy w parafii
+A: Zgłoś się do proboszcza z pomocą
+Q: Proboszcz prosi, żebyś {zawiózł/zawiozła} wózkiem pana Antoniego na mszę – to cały dzień. Kierownik zakładu proponuje w tym czasie płatną „fuchę” przy budowie trybuny.
++: Wiozę pana Antoniego | Pan Antoni po raz pierwszy od wojny widzi Papieża. Płacze jak dziecko. | n+4 z+4 zd-1
+-: Biorę fuchę przy trybunie | Zarabiasz przy trybunie. Pan Antoni zostaje w domu przy telewizorze. | k+300 n-2
+
+# f073 | 1987-09-14 | Cinkciarz Józek | pewex | Kurs pod Peweksem
+W: Pod Peweksem cinkciarz Józek proponuje „współpracę”: masz naganiać mu klientów z zakładu, a on daje lepszy kurs.
+A: Pogadaj z cinkciarzem pod Peweksem
+Q: Józek ma plik „dolarów” – połowa to „lewizna”, fałszywki. Chce, żebyś je puszczał{/a} wśród naiwnych kolegów.
++: Ostrzegam kolegów | Rozpowiadasz w zakładzie o fałszywkach. Józek znika spod Peweksu na pół roku. | n+2 z+4
+-: Puszczam fałszywki | Koledzy dostają „dolary”. W Peweksie kasjerka wzywa milicję – do nich, nie do Ciebie. | k+600 n-4 z-5 sb+1
+
+# f074 | 1987-11-23 | Komisja wyborcza | urzad | Referendum
+W: Referendum w sprawie reform gospodarczych i „demokratyzacji”. Pierwszy raz władza może przegrać głosowanie. W komisji brakuje ludzi.
+A: Zgłoś się do komisji referendalnej
+Q: Przewodniczący chce „zaokrąglić” wyniki tak, żeby przekroczyć 50% uprawnionych. Ty liczysz głosy.
++: Liczę uczciwie | Referendum nie osiąga progu. Pierwszy raz w PRL władza przegrywa głosowanie – i musi to przyznać. | o+2 n+3 r-3
+-: Zaokrąglam | Twoja komisja wykazuje wspaniały wynik. Reszta kraju – nie. Dostajesz nagrodę od przewodniczącego. | k+250 r+3 n-3
+
+# f075 | 1988-02-15 | Babcia Stasia | blok2 | Dolary babci
+W: Babcia Stasia trzyma w puszce po herbacie 200 dolarów od syna z Chicago. Wnuk babci, Krzysiek, chce je „pożyczyć” na interes.
+A: Odwiedź babcię Stasię
+Q: Babcia prosi Cię o radę. Krzysiek obiecuje, że jak mu pomożesz przekonać babcię, odpali Ci 50 dolarów.
++: Radzę babci nie dawać | Babcia zostawia dolary w puszce. Krzysiek obraża się na całą rodzinę. | n+2 z+2
+-: Przekonuję babcię | Babcia oddaje dolary. Krzysiek daje Ci 50 – i w miesiąc przepuszcza resztę. | $+50 n-3 z-2
+
+# f076 | 1988-03-14 | Pan inżynier Kubiak | z_stanowisko | Spółka nomenklaturowa
+W: Inżynier Kubiak zakłada z dyrektorem prywatną spółkę „przy zakładzie”. Zakład produkuje, spółka sprzedaje – i zgarnia zysk.
+P: dniowki 2
+A: Porozmawiaj z inżynierem przy linii
+Q: Kubiak proponuje Ci udziały w spółce, jeśli przeniesiesz do niej najlepsze zamówienia z działu zbytu. Zakład zostanie z „ogonami”.
++: Nie biorę udziałów | Odmawiasz. Kubiak wzrusza ramionami: „Twoja strata. Za rok wszyscy tak będą robić”. | n+2 r-1
+-: Wchodzę w spółkę | Zamówienia płyną do spółki. Zakład zaczyna mieć „problemy finansowe”. Twoje konto rośnie. | k+800 n-3 z-2
+
+# f077 | 1988-04-28 | Koledzy z wydziału | z_swietlica | Strajki wiosenne
+W: Strajkuje Nowa Huta, potem Stocznia Gdańska. Młodzi robotnicy, którzy nie pamiętają Sierpnia, żądają podwyżek i legalizacji „Solidarności”.
+A: Idź na świetlicę, gdzie zbierają się młodzi
+Q: Młodzi chcą stanąć solidarnie z Hutą. Dyrekcja obiecuje Ci kierownika zmiany, jeśli przekonasz ich do rozejścia się.
++: Staję z młodymi | Strajk trwa dwa dni. ZOMO nie wchodzi. Młodzi patrzą na Ciebie jak na weterana. | o+2 n+2 r-3 sb+1
+-: Namawiam do rozejścia | Młodzi rozchodzą się, przeklinając pod nosem. Dostajesz awans. | r+6 k+300 n-3 z-4
+
+# f078 | 1988-05-23 | Ksiądz wikary | kosciol | Komitet Obywatelski
+W: Przy parafii powstaje Duszpasterstwo Ludzi Pracy. Wikary szuka ludzi, którzy przyjdą na spotkanie i opowiedzą o warunkach w zakładach.
+A: Przyjdź na spotkanie w salce parafialnej
+Q: Na spotkaniu ktoś nagrywa wypowiedzi na magnetofon. Możesz mówić otwarcie albo milczeć – a potem powiedzieć kierownikowi, kto co mówił.
++: Mówię otwarcie | Opowiadasz o normach, wypadkach i premiach. Ludzie kiwają głowami. Ktoś to spisuje do biuletynu. | o+2 n+2 sb+1
+-: Milczę, potem raportuję | Nazwiska trafiają na biurko kierownika. Wikary odtąd wita Cię chłodno. | r+3 sb-2 n-3 z-3
+
+# f079 | 1988-06-20 | Pani Halina z parteru | blok | Emerytura pani Haliny
+W: Pani Halina dostała pismo z ZUS – odebrano jej część emerytury przez błąd w papierach. Nie umie napisać odwołania.
+D: czas 1
+A: Pomóż pani Halinie z odwołaniem
+Q: Pisząc odwołanie, widzisz w papierach, że pani Halina ma w domu walutę z Kanady, której nie zgłosiła. Możesz to przemilczeć – albo zgłosić i dostać procent od urzędu skarbowego.
++: Przemilczam i piszę odwołanie | Odwołanie jest skuteczne. Pani Halina piecze Ci szarlotkę. | n+3 z+3 t:przetwory+2
+-: Zgłaszam walutę | Urząd zabiera pani Halinie dolary syna. Dostajesz znaleźne. Pani Halina już nigdy nie otwiera Ci drzwi. | k+300 n-4 z-5
+
+# f080 | 1988-08-22 | Komitet strajkowy | z_swietlica | Sierpień ’88
+W: Drugie strajki w ciągu roku. Kopalnie na Śląsku, porty, stocznia. Komitet strajkowy w Twoim zakładzie szuka ludzi do okupacji.
+P: dniowki 1
+A: Zgłoś się do komitetu strajkowego
+Q: Komitet pyta, czy zostaniesz na noc w hali. Dyrekcja dzwoni do domu i mówi rodzinie, że stracisz pracę, jeśli zostaniesz.
++: Zostaję w hali | Noc na kartonach. Po tygodniu władza zaprasza Wałęsę do rozmów. Coś drgnęło. | o+2 n+2 zd-2 sb+1
+-: Idę do domu i mówię dyrekcji, kto został | Śpisz we własnym łóżku. Lista nazwisk ląduje u dyrektora. | r+4 sb-2 n-3 z-4
+
+# f081 | 1988-09-26 | Kierownik wydziału | z_kierownik | Likwidacja zakładu
+W: Rząd Rakowskiego chce zamknąć „nierentowne” zakłady – w tym Stocznię Gdańską. U was też mówi się o redukcjach. Kierownik układa listę.
+A: Pomów z kierownikiem o redukcjach
+Q: Kierownik daje Ci wybór: albo Ty, albo starszy pan Wacek, dwa lata przed emeryturą. Jedno nazwisko musi być na liście.
++: Niech zostanie Wacek | Bierzesz odprawę i szukasz pracy. Wacek dociąga do emerytury i co roku przysyła Ci kartkę na Święta. | k+300 n+3 r-2
+-: Wpisuję Wacka | Wacek dostaje wypowiedzenie dwa lata przed emeryturą. Ty zostajesz. | r+3 n-4 z-3
+
+# f082 | 1988-10-24 | Pan Kowalski, prywaciarz | bazar | Firma polonijna
+W: Pan Kowalski otwiera firmę polonijną – produkuje swetry z importowanej przędzy. Szuka ludzi do pracy na czarno po godzinach.
+A: Porozmawiaj z panem Kowalskim na bazarze
+Q: Kowalski płaci dobrze, ale chce, żebyś przyprowadził{/a} kilka szwaczek z zakładu na „próbny tydzień” – bez zapłaty.
++: Pracuję sam{/a} i uczciwie | Szyjesz wieczorami za dobre pieniądze. Szwaczek nie prowadzisz na darmowy tydzień. | k+300 zd-1 n+1
+-: Przyprowadzam szwaczki | Szwaczki szyją tydzień za darmo. Kowalski płaci Ci prowizję i „zapomina” o nich. | k+600 n-3 z-4
+
+# f083 | 1988-11-30 | Tata | m_tv | Debata Wałęsa–Miodowicz
+W: Wieczorem w telewizji debata: Wałęsa kontra szef OPZZ Miodowicz. Cała Polska siedzi przed ekranami. Tata zaprosił sąsiadów.
+P: akcja Oglądaj telewizję 1 | Obejrzyj debatę w telewizji
+A: Pogadaj z tatą i sąsiadami po debacie
+Q: Wałęsa wygrał debatę w cuglach. Sąsiad z OPZZ prosi, żebyś podpisał{/a} oświadczenie, że „debata była sterowana przez Zachód”.
++: Nie podpisuję | Sąsiad wychodzi obrażony. Tata otwiera „Wyborową” i stuka się z Tobą kieliszkiem. | o+2 n+3
+-: Podpisuję dla świętego spokoju | Twój podpis ląduje pod oświadczeniem w zakładowej gazetce. Tata wychodzi do kuchni. | r+3 n-3
+
+# f084 | 1988-12-27 | Wujek Zenek | blok2 | Ustawa Wilczka
+W: Nowa ustawa o działalności gospodarczej: „co nie jest zabronione, jest dozwolone”. Wujek Zenek chce otworzyć budkę z hot-dogami.
+A: Odwiedź wujka w sprawie budki
+Q: Wujek chce kupować kiełbasę z państwowego mięsnego „bocznymi drzwiami” po cenie urzędowej i sprzedawać drożej. Potrzebuje Twoich znajomości w mięsnym.
++: Pomagam kupować uczciwie w hurtowni | Wujek płaci więcej za towar z hurtowni, ale budka działa legalnie. Pierwszy hot-dog dla Ciebie gratis. | n+2 z+2 k+100
+-: Załatwiam kiełbasę bocznymi drzwiami | Kiełbasa płynie bokiem, w mięsnym puste haki. Wujek się bogaci, Ty dostajesz dolę. | k+500 n-2 sb+1
+
+# f085 | 1989-01-23 | Koledzy z wydziału | z_swietlica | Legalizacja związku
+W: Plenum KC zgadza się na rozmowy z „Solidarnością”. W zakładzie reaktywuje się Komisja Zakładowa. Potrzebny ktoś do spisania listy członków.
+A: Zgłoś się na świetlicę do komisji
+Q: Byli „neo-związkowcy” chcą się dopisać do „Solidarności” z datą wsteczną, jakby byli w niej od 1980. Proszą Cię o wpis.
++: Spisuję uczciwie | Każdy zapisuje się od dziś. Kto był, ten był. Kto nie był – zaczyna od nowa. | o+2 n+2 z+2
+-: Wpisuję z datą wsteczną | Kilku „nawróconych” ma teraz piękne życiorysy. Stawiają Ci kolację w restauracji. | k+200 z+3 n-2
+
+# f086 | 1989-02-20 | Sąsiad Kazik | lawka | Teczki
+W: Okrągły Stół obraduje. Kazik mówi, że SB pali akta po nocach. Twierdzi, że wie, kto z bloku donosił – i pyta Cię o radę.
+A: Usiądź z Kazikiem na ławce
+Q: Kazik chce wywiesić na klatce listę „kapusiów” na podstawie plotek. Część nazwisk jest pewnie niewinna.
++: Odradzam bez dowodów | Przekonujesz Kazika, żeby poczekał na dokumenty. Lista nie zawisa. Niewinni śpią spokojnie. | n+2 z+3
+-: Dopisuję kogoś, kogo nie lubię | Lista wisi na klatce z jednym nazwiskiem więcej. Sąsiad z piątego piętra wyprowadza się po miesiącu. | n-4 z-3
+
+# f087 | 1989-03-20 | Komitet Obywatelski | domkultury | Komitet Obywatelski
+W: Powstaje Komitet Obywatelski „Solidarność” przygotowujący wybory. W Domu Kultury zbiórka ochotników do roznoszenia ulotek.
+A: Przyjdź do Domu Kultury
+Q: Komitet potrzebuje kogoś do pilnowania drukarni po nocach. Stara ekipa w zakładzie proponuje premię, jeśli „nie będziesz się angażować”.
++: Pilnuję drukarni | Noc w drukarni, zapach farby, plakaty z Gary Cooperem „W samo południe”. | o+2 n+3 zd-1
+-: Biorę premię za niezaangażowanie | Premia jest, kampania idzie bez Ciebie. | k+250 n-2
+
+# f088 | 1989-04-17 | Pani Krysia z ławki | lawka | Zdjęcie z Wałęsą
+W: Kandydaci „Solidarności” robią sobie zdjęcia z Wałęsą. Pani Krysia zbiera podpisy pod kandydaturą lokalnego działacza.
+P: akcja Odwiedź znajomych 1 | Zbierz podpisy u znajomych
+A: Oddaj podpisy pani Krysi
+Q: Brakuje kilkunastu podpisów do wymaganej liczby. Ktoś proponuje dopisać je „za tych, co na pewno by poparli”.
++: Zbieram dalej po domach | Chodzisz od drzwi do drzwi przez dwa wieczory. Podpisy są prawdziwe – i jest ich dość. | n+2 z+4 o+1
+-: Dopisuję fikcyjne podpisy | Lista kompletna. Ale komisja wyborcza jednego z „podpisanych” znajduje na cmentarzu. Skandal. | n-3 z-3
+
+# f089 | 1989-05-15 | Kierownik wydziału | z_kierownik | Kampania w zakładzie
+W: Kierownik, członek PZPR, kandyduje do Sejmu z listy krajowej. Prosi Cię o zorganizowanie spotkania przedwyborczego w zakładzie.
+A: Przyjdź do kierownika w sprawie spotkania
+Q: Kierownik chce, żebyś na spotkaniu zrywał{/a} plakaty kandydatów „Solidarności” wiszące w zakładzie i rozdawał{/a} jego ulotki.
++: Plakaty zostają | Odmawiasz. Na spotkaniu kierownika jest siedem osób, na spotkaniu „Solidarności” – pełna świetlica. | o+2 n+2 r-3
+-: Zrywam plakaty | Plakaty lądują w koszu. Kierownik obiecuje „pamiętać po wyborach”. Pamięta tylko do 5 czerwca. | r+3 k+100 n-2 z-2
+
+# f090 | 1989-06-04 | Komisja wyborcza | urzad | Czwarty czerwca
+W: Dzień wyborów! Pierwsze częściowo wolne wybory w PRL. Komisja wyborcza szuka mężów zaufania z Komitetu Obywatelskiego.
+A: Idź do lokalu wyborczego
+Q: W nocy liczycie głosy. Przewodniczący komisji „gubi” paczkę kart z głosami na „Solidarność”. Tylko Ty to widział{eś/aś}.
++: Zgłaszam to głośno | Karty się znajdują. Wynik jest miażdżący: „Solidarność” bierze prawie wszystko. | o+2 n+4 sb+1
+-: Milczę | Karty przepadają. W tym okręgu kandydat władzy przechodzi do drugiej tury. W skali kraju to i tak nic nie zmienia. | n-3 r+2
+
+# f091 | 1989-06-26 | Dyrektor zakładu | z_kierownik | Teczki w piecu
+W: Po wyborach dyrektor nerwowo pali papiery w kotłowni. Prosi Cię, żebyś pomógł{/a} przenieść kartony z jego gabinetu.
+A: Przyjdź do gabinetu dyrektora
+Q: W kartonach są teczki personalne z notatkami SB o pracownikach – w tym o Tobie. Możesz je oddać do kotłowni albo zanieść do komisji zakładowej.
++: Zanoszę teczki do komisji | Komisja zabezpiecza teczki. Dyrektor jest wściekły, ale już nie może nic zrobić. | o+2 n+3 r-3
+-: Palę teczki z dyrektorem | Papiery idą z dymem. Dyrektor obiecuje Ci miejsce w „swojej” spółce. | k+400 r+3 n-3 sb-2
+
+# f092 | 1989-07-19 | Pani Bożenka, sekretarka | z_kadry | Prezydent
+W: Zgromadzenie Narodowe wybrało generała Jaruzelskiego na prezydenta – jednym głosem. Bożenka mówi, że w zakładzie zbierają podpisy pod gratulacjami.
+A: Zajrzyj do kadr
+Q: Lista gratulacji wisi w kadrach. Kto się nie podpisze, „będzie widać”. A może już nie będzie widać?
++: Nie podpisuję | Lista ma kilkanaście podpisów na pięciuset pracowników. Coś się naprawdę zmieniło. | o+2 n+2
+-: Podpisuję na wszelki wypadek | Podpisujesz „na wszelki wypadek”. Bożenka uśmiecha się porozumiewawczo. | r+2 n-2
+
+# f093 | 1989-08-07 | Szwagier | bazar | Ceny wolne
+W: Uwolniono ceny żywności. Mięso drożeje z dnia na dzień, kolejki znikają, ale pensje nie nadążają. Szwagier skupił zapasy cukru i chce sprzedać drożej.
+A: Spotkaj się ze szwagrem na bazarze
+Q: Szwagier ma pół tony cukru z magazynów, kupionego przed podwyżką „po znajomości”. Chce, żebyś sprzedawał{/a} na bazarze po pięciokrotności ceny.
++: Nie spekuluję | Odmawiasz. Szwagier sprzedaje sam i robi majątek. Ty zostajesz z czystymi rękami i pustym portfelem. | n+2
+-: Sprzedaję po pięciokrotności | Emeryci płacą za cukier do przetworów ostatnie grosze. Twój portfel puchnie. | k+800 n-3 z-3
+
+# f094 | 1989-08-28 | Ksiądz wikary | kosciol | Premier Mazowiecki
+W: Tadeusz Mazowiecki pierwszym niekomunistycznym premierem w bloku wschodnim! W kościele msza dziękczynna. Wikary zbiera na fundusz pomocy dla najuboższych.
+P: akcja Msza 1 | Bądź na mszy dziękczynnej
+A: Porozmawiaj z wikarym po mszy
+Q: Wikary prosi o datek i o pomoc w rozwożeniu paczek dla emerytów, którym inflacja zjada renty. To cały weekend.
++: Daję i rozwożę | Weekend z paczkami. Emeryci z Twojego osiedla dostają mąkę, cukier i olej przed zimą. | k-200 n+3 z+4
+-: Nie mam czasu | Spędzasz weekend na działce. Paczki rozwożą inni, ale nie do wszystkich zdążają. | zd+2 n-1
+
+# f095 | 1989-09-18 | Brygadzista Zieliński | z_stanowisko | Prywatyzacja
+W: Zakład ma być przekształcony. Zieliński zbiera pracowników na „akcjonariat pracowniczy”. Dyrektor chce sprzedać zakład zagranicznej firmie za bezcen.
+P: dniowki 2
+A: Porozmawiaj z Zielińskim przy stanowisku
+Q: Dyrektor obiecuje Ci posadę kierownika w nowej firmie, jeśli przekonasz ludzi do sprzedaży. Zieliński chce, żeby zakład został w rękach załogi.
++: Wspieram akcjonariat | Załoga głosuje za akcjonariatem. Dyrektor odchodzi, zakład zostaje wasz – z długami, ale wasz. | n+3 z+4 o+1
+-: Przekonuję do sprzedaży | Zakład zostaje sprzedany. Masz posadę kierownika. Połowa załogi dostaje wypowiedzenia. | k+800 r+5 n-4 z-5
+
+# f096 | 1989-10-02 | Mama | m_kuchnia | Oszczędności rodziców
+W: Hiperinflacja zjada oszczędności. Rodzice mają na książeczce PKO pieniądze odkładane przez 30 lat. Mama pyta, co robić.
+A: Usiądź z mamą w kuchni
+Q: Znajomy „bankier” z piramidy finansowej obiecuje 50% miesięcznie. Ty dostaniesz prowizję, jeśli przyprowadzisz rodziców.
++: Doradzam dolary albo złoto | Rodzice kupują dolary u legalnego kantoru. Część oszczędności przetrwa. | n+2 z+2
+-: Przyprowadzam rodziców do piramidy | Prowizja w kieszeni. Za pół roku „bankier” znika, a z nim oszczędności rodziców. | k+500 n-5
+
+# f097 | 1989-10-23 | Sąsiad Kazik | blok2 | Nowe czasy, starzy ludzie
+W: Pan w szarym garniturze, który kiedyś pukał do drzwi, prowadzi teraz kantor walutowy. Kazik chce zrobić mu awanturę na całe osiedle.
+A: Pójdź z Kazikiem pod kantor
+Q: Pan z kantoru proponuje Ci pracę w swojej firmie – „dawne sprawy zostawmy w spokoju”. Kazik patrzy na Ciebie.
++: Nie będę pracować dla niego | Odchodzisz z Kazikiem. Może nie zmienicie świata, ale nie dacie się kupić. | n+3 z+3 o+1
+-: Biorę posadę | Ciepła posadka w kantorze, dobra pensja. Kazik nigdy więcej nie siada z Tobą na ławce. | k+600 n-3 z-4
+
+# f098 | 1989-11-13 | Koledzy z garaży | garaze | Mur berliński
+W: Upadł mur berliński! W garażach koledzy piją za wolność. Ktoś przynosi z NRD kawałek muru „na sprzedaż”.
+D: wodka 1
+A: Postaw flaszkę w garażach
+Q: Kolega ma worek „kawałków muru” – zwykłego betonu z budowy, pomalowanego sprayem. Chce, żebyś pomógł{/a} sprzedawać to turystom jako prawdziwy mur.
++: Pijemy za wolność, nie sprzedaję | Toast za wolność, za Berlin i za Gdańsk. Beton zostaje w garażu. | n+3 z+3
+-: Sprzedaję „mur” | Turyści płacą markami za pomalowany beton z budowy. Koledzy rechoczą. | $+30 n-2 z+1
+
+# f099 | 1989-12-04 | Pani Halina z parteru | blok | Pierwsze wolne Święta
+W: Pani Halina ma 90 lat. Pierwszy raz od dziesięcioleci jej syn przyjedzie z Kanady na Święta – bez strachu. Ale nie ma za co kupić świątecznych rzeczy.
+P: ma pomarancze 1 | Zdobądź pomarańcze na święta pani Haliny
+A: Zanieś pomarańcze pani Halinie
+Q: Pani Halina chce Ci zapłacić dolarami, które przywiózł syn. Możesz je wziąć – albo powiedzieć, że to prezent.
++: To prezent | Pani Halina płacze i ściska Cię jak wnuka. W Wigilię dostajesz zaproszenie na opłatek. | t:pomarancze-1 n+4 z+4
+-: Biorę dolary | Bierzesz dolary. Pani Halina dziękuje grzecznie, ale już nie zaprasza na opłatek. | t:pomarancze-1 $+20 n-2
+
+# f100 | 1989-12-15 | Cała rodzina | m_kuchnia | Rzeczpospolita Polska
+W: Sejm zmienia nazwę państwa na Rzeczpospolita Polska, a orzeł znów ma koronę. Przy wigilijnym stole rodzina pyta Cię o to, jak przeżył{eś/aś} te czternaście lat.
+A: Usiądź przy wigilijnym stole
+Q: Wujek Zenek wznosi toast: „Za tych, co się nie dali!”. Ktoś patrzy na Ciebie. Co powiesz o sobie przy tym stole?
++: Opowiem prawdę – z błędami i wszystkim | Mówisz o wszystkim: o tym, co było dobre, i o tym, czego się wstydzisz. Przy stole robi się cicho, potem ktoś Cię przytula. | n+4 z+3
+-: Opowiem bajkę o bohaterze | Opowiadasz piękną historię o swoim bohaterstwie. Wujek Zenek kiwa głową. Ty wiesz swoje. | r+3 n-1

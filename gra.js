@@ -618,13 +618,14 @@ function kartaZadania(z) {
   } else {
     const st = z.stan === 'nieudane' ? '✖ nie udało się' : z.stan === 'porzucone' ? 'porzucone' : z.stan === 'dostepne' ? 'znów do wzięcia' : '✔ wykonane';
     h += `<p class="zad-n">${st}${z.razy > 0 ? ` • wykonane ${liczba(z.razy)} ${z.razy === 1 ? 'raz' : 'razy'}` : ''}</p>`;
+    if (Array.isArray(z.wybor)) h += `<p class="zad-${z.wybor[1] === 'dobro' ? 'ok' : 'p'}">${z.wybor[1] === 'dobro' ? '☼ dobra strona' : '☾ zła strona'}: „${esc(z.wybor[0])}”</p>`;
   }
   return h + '</div>';
 }
 function zadania(start) {
   let zak = start || (zadAktywne().length ? 'Aktywne' : 'Do wzięcia');
   otworzArkusz({
-    typ: 'zadania', tytul: 'Zadania', pod: () => `misje fabularne i sprawy dla rodziny, sąsiadów i kolegów • ${ST.data}`,
+    typ: 'zadania', tytul: 'Zadania', pod: () => `misje fabularne i sprawy dla rodziny, sąsiadów i kolegów • ${ST.data}${Array.isArray(ST.sumienie) && (ST.sumienie[0] || ST.sumienie[1]) ? ` • sumienie: ${liczba(ST.sumienie[0])} dobrych, ${liczba(ST.sumienie[1])} złych wyborów` : ''}`,
     render: () => {
       const Z = Array.isArray(ST.zadania) ? ST.zadania : [];
       const G = {
@@ -770,6 +771,8 @@ MULTIPLAYER
 
 ZADANIA
 • Przycisk „Zadania” (gwiazdka): misje fabularne – od pierwszej dniówki, przez książeczkę mieszkaniową i własne M, po Sierpień ’80, stan wojenny i 1989 – oraz zlecenia rodziny, sąsiadów i kolegów.
+• Kronika 1976–1989: sto misji, z których każda kończy się wyborem – dobra albo zła strona. Zła zwykle się opłaca, dobra kosztuje, ale „sumienie” liczy wszystko, a na koniec gry czeka bilans.
+• Ponad trzysta drobnych zleceń pojawia się z czasem – po kilka naraz, pasujących do roku i pory roku.
 • Nad drzwiami i w pomieszczeniach wiszą znaczniki: czerwona gwiazdka – cel misji, zielony „?” – cel zadania, żółty „!” – ktoś ma do Ciebie sprawę. Te same znaki są na mapie.
 • Pasek pod gazetą pokazuje śledzone zadanie i postęp. „Idź” w panelu zadań zawiezie Cię na miejsce.
 • Zlecenia mają terminy i nagrody (pieniądze, przetwory, znajomości, reputacja, a nawet podwyżka). Niektóre wracają co jakiś czas – pomarańcze na Wigilię co roku.

@@ -1,0 +1,733 @@
+// ZADANIA POBOCZNE 1/3 (p001–p100). Format opisany w ZADANIA.md.
+// # id | kto | gdzie | tytuł | lata | miesiące | termin (dni) | co ile wraca (0 – jednorazowe)
+
+# p001 | Pani Weronika z czwartego | blok | Mleko dla wnuczki | 1976-1989 | 1-12 | 7 | 150
+W: „Wnuczka u mnie na tydzień, a ja do mleczarni o szóstej nie zdążę. Kupisz mi dwie butelki mleka, dziecko?”
+D: towar mleko 2
+A: Zanieś mleko pani Weronice
+K: Pani Weronika oddaje butelki zwrotne i pieniądze, a wnuczka macha Ci z okna.
+N: k+20 z+2 n+2
+
+# p002 | Pan Edek z trzeciego | lawka | Partyjka na ławce | 1976-1989 | 4-9 | 14 | 120
+W: „Brakuje nam czwartego do tysiąca. Przyjdź wieczorem, tylko przynieś coś na gardło – piwo, ze trzy butelki.”
+D: towar piwo 3
+A: Siądź do tysiąca z panem Edkiem
+K: Grasz do zmroku. Pan Edek dwa razy melduje sto dwadzieścia i dwa razy przegrywa. Śmiechu co niemiara.
+N: n+5 z+3
+
+# p003 | Pani Zosia, woźna | z_swietlica | Herbata dla zmiany | 1976-1989 | 1-12 | 10 | 120
+W: „Herbata się skończyła, a chłopaki bez szklanki herbaty na nockę nie wytrzymają. Masz jakąś Popularną w domu?”
+D: towar herbata 1
+A: Daj pani Zosi herbatę
+K: Pani Zosia parzy w wielkim czajniku. Na nockę cała zmiana pije „Popularną” w szklankach z koszyczkami.
+N: z+3 r+1 n+1
+
+# p004 | Mama | m_kuchnia | Mąka na pierogi | 1976-1989 | 1-12 | 7 | 120
+W: „Robię pierogi na niedzielę, a mąki zabrakło. Skocz, kup dwa kilo, bo inaczej będzie zupa.”
+D: towar maka 2
+A: Daj mamie mąkę na pierogi
+K: Ruskie, z mięsem i z kapustą. Mama zostawia dla Ciebie całą michę w lodówce.
+N: n+4 t:przetwory+1
+?: rodzice
+
+# p005 | Tata | m_drzwi | Papierosy dla taty | 1976-1989 | 1-12 | 7 | 100
+W: „Skończyły mi się Popularne, a w kiosku kolejka. Kup mi dwie paczki, to oddam z odsetkami.”
+D: towar popularne 2
+A: Daj tacie papierosy
+K: Tata zapala od razu na balkonie i mruczy: „No, teraz to można żyć”.
+N: k+25 n+1 z+1
+?: rodzice
+
+# p006 | Ksiądz proboszcz | kosciol | Sprzątanie kościoła | 1976-1989 | 3-4 | 14 | 365
+W: „Przed Wielkanocą trzeba wymyć posadzkę i wypolerować ławki. Siostry z Różańca już nie dają rady. Pomoże ktoś młody?”
+D: czas 2
+A: Posprzątaj kościół przed świętami
+K: Pastowane ławki lśnią jak nowe. Proboszcz daje Ci obrazek z pieczątką parafii i błogosławi na drogę.
+N: n+4 z+2 r+1
+
+# p007 | Pan Józef z ROD | dzialki | Wykopki | 1976-1989 | 9-10 | 14 | 300
+W: „Ziemniaki trzeba wykopać przed przymrozkami. Pomóż, to dostaniesz worek i słoiki.”
+D: czas 3
+A: Kop ziemniaki z panem Józefem
+K: Ręce czarne od ziemi, plecy bolą. Pan Józef piecze ziemniaki w ognisku i opowiada o Monte Cassino.
+N: t:przetwory+3 n+3 zd+1
+
+# p008 | Kolega Zbyszek z wydziału | z_stanowisko | Zmiana za Zbyszka | 1976-1989 | 1-12 | 14 | 150
+W: „Żona rodzi, a mnie nie puszczą z nocki. Zostaniesz za mnie na nadgodzinach? Odpłacę się, słowo.”
+P: akcja Nadgodziny 1 | Zostań na nadgodzinach za Zbyszka
+A: Powiedz Zbyszkowi, że załatwione
+K: Zbyszek wraca jako ojciec bliźniaków. Na wydziale krąży flaszka i pudełko cukierków.
+N: z+4 t:wyborowa+1 n+2
+?: praca
+
+# p009 | Pani Krysia z ławki | lawka | Kolejka po masło | 1976-1989 | 1-12 | 10 | 120
+W: „W mleczarni ma być masło o siódmej. Postój za mnie, kochanie, bo nogi już nie te.”
+P: kolejka 3
+D: towar maslo 1
+A: Oddaj pani Krysi masło
+K: Pani Krysia wyciąga z siatki pieniądze i torebkę cukierków-krówek „dla wytrwałych”.
+N: k+20 z+3 n+1
+
+# p010 | Jacuś spod trzepaka | park | Piłka dla podwórka | 1976-1989 | 4-9 | 14 | 0
+W: „Panie, piłkę nam przebili! Mamy zebrane trzydzieści złotych, ale w Domu Towarowym piłki są tylko spod lady…”
+D: placi 60
+A: Kup chłopakom piłkę
+K: Chłopaki z podwórka grają do zmroku. Ktoś krzyczy „Lato! Lato!” po każdej bramce.
+N: n+5 z+3
+
+# p011 | Pani Halina z parteru | blok | Proszek do prania | 1976-1989 | 1-12 | 14 | 150
+W: „Pranie się zbiera, a IXI nie było od miesiąca. Jakbyś gdzieś trafił, weź mi paczkę.”
+D: towar proszek 1
+A: Zanieś pani Halinie proszek
+K: Pani Halina od razu nastawia Franię. Z łazienki niesie się zapach proszku i pary.
+N: k+30 t:przetwory+1 z+2
+
+# p012 | Sąsiad Rysiek | garaze | Pomoc przy maluchu | 1976-1989 | 1-12 | 14 | 120
+W: „Gaźnik mi się zalewa. Potrzymasz latarkę i podasz klucze? Postawię piwo.”
+D: czas 2
+A: Pomóż Ryśkowi przy samochodzie
+K: Po dwóch godzinach maluch zapala za pierwszym razem. Rysiek wyciąga z bagażnika dwa piwa.
+N: t:piwo+2 z+3 n+2
+
+# p013 | Wujek Zenek | blok2 | Śledzie na imieniny | 1976-1989 | 1-12 | 10 | 365
+W: „Imieniny! Bez śledzia nie ma imienin. Kup dwa kilo, a ja wiem, co z nimi zrobić.”
+D: towar sledz 2
+A: Zanieś wujkowi śledzie
+K: Śledzie w oleju, w śmietanie i po kaszubsku. Wujek wznosi toast za Twoje zdrowie trzy razy.
+N: n+5 z+3 t:wyborowa+1
+
+# p014 | Pani Bożenka, sekretarka | z_kadry | Kawa dla kadr | 1976-1989 | 1-12 | 14 | 150
+W: „Panie z kadr bez kawy są nie do życia. Jakbyś przyniósł paczkę prawdziwej, to urlop dostaniesz, kiedy zechcesz.”
+D: towar kawa 1
+A: Daj pani Bożence kawę
+K: Pani Bożenka parzy „szwagierkę” w szklankach. Od dziś Twoje wnioski leżą na wierzchu.
+N: r+3 z+3
+?: praca
+
+# p015 | Ciotka Józefa | blok2 | Cukier na przetwory | 1976-1989 | 6-8 | 14 | 300
+W: „Truskawki są, wiśnie są, a cukru nie ma. Dwa kilo i zrobię dla ciebie też kilka słoików.”
+D: towar cukier 2
+A: Zanieś ciotce cukier
+K: W kuchni ciotki bulgoczą gary. Dostajesz słoiki konfitur jeszcze ciepłe.
+N: t:przetwory+4 n+2
+
+# p016 | Babcia Stasia | blok2 | Spacer z babcią | 1976-1989 | 5-9 | 14 | 120
+W: „Doktor mówi, że mam chodzić. Ale sama boję się przejść przez ulicę. Przejdziesz się ze mną do parku?”
+P: akcja Spacer po osiedlu 1 | Przejdź się z babcią po osiedlu i parku
+A: Odprowadź babcię do domu
+K: Babcia opowiada o przedwojennych lodach u Bliklego i karmi gołębie bułką.
+N: n+4 z+2 zd+1
+
+# p017 | Kierownik wydziału | z_kierownik | Wazon na jubileusz | 1976-1989 | 1-12 | 21 | 0
+W: „Pan Wacek kończy trzydzieści lat w zakładzie. Złożymy się na prezent – ty zbierasz pieniądze i kupujesz.”
+D: placi 200
+A: Wręcz panu Wackowi prezent
+K: Wazon z Krosna, kwiaty i dyplom. Pan Wacek wzrusza się i mówi o dawnych czasach.
+N: r+4 z+3 n+2
+?: praca
+
+# p018 | Pani Weronika z czwartego | blok | Lekarstwo na przeziębienie | 1976-1989 | 10-3 | 7 | 120
+W: „Rozłożyło mnie, a do apteki nie zejdę. Kup mi Polopirynę, będę wdzięczna.”
+D: towar leki 1
+A: Zanieś pani Weronice lekarstwo
+K: Pani Weronika leży pod pierzyną z herbatą z sokiem malinowym. Dziękuje słabym głosem.
+N: k+15 z+2 n+2
+
+# p019 | Majster Kowalczyk | z_stanowisko | Flaszka dla kontrolera | 1976-1989 | 1-12 | 10 | 200
+W: „Jutro odbiór techniczny. Kontroler z ministerstwa lubi „Wyborową”. Załatw jedną, bo inaczej nas obsmaruje.”
+D: wodka 1
+A: Daj majstrowi flaszkę
+K: Kontroler podpisuje protokół bez patrzenia. Majster oddycha z ulgą.
+N: r+3 k+80
+?: praca
+
+# p020 | Kuzyn Mietek | bazar | Bazarowy handel | 1976-1989 | 1-12 | 10 | 150
+W: „Stań za mnie godzinkę przy łóżku polowym na bazarze, muszę skoczyć do urzędu. Podzielimy się utargiem.”
+D: czas 2
+A: Popilnuj stoiska Mietka
+K: Sprzedajesz trzy pary rajstop i sweter z Turcji. Mietek wraca i odlicza Twoją dolę.
+N: k+120 z+2
+
+# p021 | Pani Krysia z ławki | lawka | Rajstopy dla Krysi | 1976-1989 | 1-12 | 14 | 0
+W: „W Domu Towarowym mają rzucić rajstopy. Pójdziesz za mnie? Moje mają już więcej oczek niż sieć rybacka.”
+P: kolejka 3
+A: Przekaż pani Krysi rajstopy
+K: Pani Krysia przymierza rajstopy pod światło i aż piszczy z radości.
+N: z+3 n+3 k+30
+
+# p022 | Sąsiad Kazik | m_drzwi | Kartka do Kazika | 1976-1989 | 1-12 | 7 | 120
+W: „Wyjeżdżam na dwa dni. Odbierz moje kartki z administracji i podlej kwiatki, dobra?”
+D: czas 1
+A: Zrób przysługę Kazikowi
+K: Kwiatki podlane, kartki odebrane. Kazik po powrocie przynosi kiełbasę wiejską.
+N: t:kielbasa+1 z+3
+
+# p023 | Mama | m_kuchnia | Jajka na Wielkanoc | 1976-1989 | 3-4 | 10 | 300
+W: „Do koszyczka i na pisanki potrzeba jajek. Kup dwie dziesiątki, tylko patrz, żeby nie były stłuczone.”
+D: towar jajka 2
+A: Daj mamie jajka na święta
+K: Pisanki w cebuli, koszyczek z bukszpanem. W Wielką Sobotę idziecie razem święcić.
+N: n+5 z+1
+?: rodzice
+
+# p024 | Ksiądz wikary | kosciol | Ministranci na wycieczkę | 1976-1989 | 5-7 | 21 | 365
+W: „Ministranci jadą na wycieczkę do Częstochowy. Brakuje nam na autokar. Może dorzuci pan coś do puszki?”
+D: placi 100
+A: Wrzuć datek do puszki wikarego
+K: Wikary zapisuje Twoje imię w zeszycie i obiecuje modlitwę za Twoją intencję.
+N: n+4 z+2
+
+# p025 | Pan Zdzisio, hydraulik | m_lazienka | Uszczelka do kranu | 1976-1989 | 1-12 | 14 | 300
+W: „Uszczelki mam, ale do ręki pracy potrzeba czegoś na rozgrzewkę. Załatw flaszkę, a zrobię cały pion.”
+D: wodka 1
+A: Postaw hydraulikowi flaszkę
+K: Kran przestaje kapać pierwszy raz od roku. Pan Zdzisio zostawia numer do siebie na pudełku od zapałek.
+N: n+4 z+2
+
+# p026 | Pani Gienia z bloku | blok2 | Śledź dla Gieni | 1976-1989 | 12 | 14 | 300
+W: „Wigilia bez śledzia to nie Wigilia. Kup dla mnie kilo, bo ja z dziećmi w tej kolejce nie wystoję.”
+D: towar sledz 1
+A: Zanieś pani Gieni śledzia
+K: Pani Gienia daje Ci w zamian opłatek i talerz pierników upieczonych przez dzieci.
+N: n+5 z+3
+
+# p027 | Pan Bolek z kotłowni | z_brama | Termos kawy | 1976-1989 | 11-2 | 7 | 120
+W: „Na portierni zimno jak w psiarni, a ja mam nocną wartę. Masz może puszkę Inki, coby się rozgrzać?”
+D: towar inka 1
+A: Daj panu Bolkowi Inkę
+K: Pan Bolek parzy Inkę w termosie. Od dziś przepuszcza Cię przez bramę bez rewizji.
+N: z+3 r+1
+?: praca
+
+# p028 | Kolega Henio | garaze | Słuchawki do radia | 1976-1989 | 1-12 | 14 | 0
+W: „Mam radiotelefon na baterie, słuchamy w garażu meczu. Przynieś jakieś piwo, będzie wesoło.”
+D: towar piwo 4
+A: Przynieś piwo do garażu Henia
+K: Szmer w radiu, krzyk komentatora, cztery piwa i jeden wspólny okrzyk. Gol!
+N: n+5 z+3
+
+# p029 | Pani doktor z przychodni | przychodnia | Witaminy dla dzieci | 1976-1989 | 10-3 | 14 | 300
+W: „Dzieci w przedszkolu chorują jedno po drugim. Rodzice by się złożyli, ale nikt nie ma czasu stać w aptece.”
+D: towar witaminy 3
+A: Oddaj witaminy pani doktor
+K: Pani doktor rozdaje Rutinoscorbin w przedszkolu na osiedlu. Dzieci kaszlą trochę mniej.
+N: n+4 z+3 r+1
+
+# p030 | Ciotka Józefa | blok2 | Kryształ na wesele | 1976-1989 | 5-9 | 21 | 0
+W: „Na wesele Gośki trzeba coś porządnego. Złożysz się ze mną na kryształowy wazon?”
+D: placi 300
+A: Daj ciotce pieniądze na prezent
+K: Kryształ z Krosna w pudełku z kokardą. Na weselu ciotka mówi wszystkim, że to od Was dwojga.
+N: z+4 n+3
+
+# p031 | Sekretarz POP Wróbel | z_pop | Akademia na 22 lipca | 1976-1988 | 7 | 14 | 365
+W: „Na Święto Odrodzenia akademia w świetlicy. Potrzebuję ludzi do udekorowania sali i ustawienia krzeseł.”
+D: czas 2
+A: Udekoruj świetlicę na akademię
+K: Flagi, goździki i portret na ścianie. Sekretarz dziękuje „w imieniu organizacji”.
+N: r+4 k+50
+?: praca
+
+# p032 | Pani Halina z parteru | blok | Papier przed świętami | 1976-1989 | 12 | 14 | 300
+W: „Przed świętami zjadą się goście, a papieru tyle, co kot napłakał. Przynieś cztery rolki, kochanie.”
+D: towar papier 4
+A: Zanieś pani Halinie papier
+K: Pani Halina chowa rolki do szafy jak skarb i daje Ci makowiec.
+N: z+3 n+3 k+15
+
+# p033 | Jacuś spod trzepaka | park | Gumy z historyjkami | 1977-1989 | 1-12 | 21 | 200
+W: „Panie, w Peweksie są gumy Donald! Brakuje mi pięciu historyjek do kompletu. Kupi pan, a ja oddam swoje kapsle?”
+D: towar p_guma 3
+A: Daj Jacusiowi gumy Donald
+K: Jacuś zamienia historyjki z kolegami i ma prawie cały komplet. Kapsle dostajesz w spadku.
+N: n+5 z+2
+
+# p034 | Pan Tadek z rybnego | rybny | Karton po rybach | 1976-1989 | 1-12 | 7 | 0
+W: „Mam nadmiar mintaja, a lodówka siadła. Kupisz trzy kilo po cenie hurtowej? Ratujesz mi skórę.”
+D: placi 50
+A: Odbierz mintaja od pana Tadka
+K: Pan Tadek pakuje mintaja w gazetę i dorzuca rybę w galarecie gratis.
+N: t:mintaj+3 z+2
+
+# p035 | Tata | garaze | Wymiana opon | 1976-1989 | 10-11 | 14 | 300
+W: „Przed zimą trzeba przełożyć koła. Sam nie dam rady, kręgosłup. Pomożesz w garażu?”
+D: czas 2
+A: Przełóż z tatą koła
+K: Tata dokręca ostatnią śrubę i mówi: „Dobra robota. Masz ręce po dziadku”.
+N: n+4 z+1 zd-1
+?: rodzice
+
+# p036 | Pani Basia z apteki | apteka | Watę do apteki | 1976-1989 | 1-12 | 14 | 0
+W: „Brakuje nam waty i bandaży, a dostawa dopiero za miesiąc. Jakby pan miał w zakładzie apteczkę… Nie, nie, nic nie mówiłam.”
+D: czas 1
+A: Pomóż pani Basi rozładować dostawę
+K: Rozładowujesz z panią Basią kartony leków. W zamian odkłada Ci Polopirynę „na zaś”.
+N: t:leki+2 z+2
+
+# p037 | Kolega Staszek | z_swietlica | Szachy na świetlicy | 1976-1989 | 1-12 | 14 | 150
+W: „Turniej szachowy na świetlicy! Brakuje nam zawodnika. Zagrasz? Nagroda – dwie flaszki od Rady Zakładowej.”
+D: czas 2
+A: Zagraj w turnieju szachowym
+K: Przegrywasz w finale z panem Wackiem z narzędziowni. Ale nagroda za drugie miejsce też jest.
+N: n+4 z+3 t:wodka+1
+?: praca
+
+# p038 | Pani Halina z parteru | blok | Kartofle z piwnicy | 1976-1989 | 10-3 | 7 | 120
+W: „W piwnicy mam worek kartofli, a nie dam rady go wnieść na górę. Pomożesz?”
+D: czas 1
+A: Wnieś pani Halinie kartofle
+K: Wnosisz worek po schodach na parter. Pani Halina mówi, że jesteś jedyn{ym/ą} porządn{ym/ą} w bloku.
+N: z+3 n+2 t:przetwory+1
+
+# p039 | Ksiądz proboszcz | kosciol | Kolęda | 1976-1989 | 1 | 14 | 300
+W: „Po kolędzie trzeba odnieść zebrane ofiary do kurii. Samemu z gotówką po mieście strach chodzić.”
+D: czas 2
+A: Pojedź z proboszczem do kurii
+K: Proboszcz w autobusie opowiada o swojej wsi. W kurii dostajesz herbatę i kremówkę.
+N: n+3 z+2
+
+# p040 | Pan Józef z ROD | dzialki | Nasiona na wiosnę | 1976-1989 | 3-4 | 14 | 300
+W: „W sklepie ogrodniczym nie ma nic. Ale w Domu Towarowym mają nasiona marchwi i pietruszki. Kupisz?”
+D: placi 40
+A: Daj panu Józefowi nasiona
+K: Pan Józef sieje w równych rzędach i obiecuje część plonów.
+N: t:przetwory+2 z+2
+
+# p041 | Kuzyn Mietek | blok2 | Kaseta z nagraniami | 1977-1989 | 1-12 | 21 | 0
+W: „Na prywatkę potrzebuję czegoś z Zachodu. Masz jakąś kasetę? Abba, Boney M., cokolwiek!”
+D: towar b_kaseta 1
+A: Daj Mietkowi kasetę
+K: Na prywatce u Mietka wszyscy tańczą do „Rasputina”. Sąsiedzi walą w kaloryfer.
+N: n+3 z+4 k+50
+
+# p042 | Pani Zosia, woźna | z_swietlica | Firanki w świetlicy | 1976-1989 | 1-12 | 21 | 0
+W: „Firanki w świetlicy szare jak ściana. Jakbyś przyniósł proszku, to je wypiorę.”
+D: towar proszek 1
+A: Daj pani Zosi proszek
+K: Nowe, białe firanki. Świetlica wygląda jak z „Przyjaciółki”.
+N: z+2 r+2
+?: praca
+
+# p043 | Kierownik wydziału | z_kierownik | Raport na czas | 1976-1989 | 1-12 | 14 | 150
+W: „Sprawozdanie kwartalne trzeba przepisać na maszynie, a pani Bożenka na urlopie. Umiesz pisać na maszynie?”
+D: czas 2
+A: Przepisz sprawozdanie dla kierownika
+K: Stukasz na Łuczniku dwie godziny. Kierownik zerka przez ramię i kiwa głową.
+N: r+5 k+60
+?: praca
+
+# p044 | Pani Weronika z czwartego | blok | Kiełbasa dla męża | 1976-1989 | 1-12 | 10 | 150
+W: „Mąż po szpitalu, chciałby kiełbasy, a ja w mięsnym nic nie dostanę. Może Ty masz szczęście?”
+D: towar kielbasa 1
+A: Zanieś pani Weronice kiełbasę
+K: Pan Weronikowy je kiełbasę z chlebem i od razu jakoś zdrowszy na twarzy.
+N: k+60 z+3 n+2
+
+# p045 | Wujek Zenek | garaze | Bimber u wujka | 1976-1989 | 1-12 | 14 | 0
+W: „Pędzę w piwnicy, ale potrzebuję cukru. Przynieś trzy kilo, to dostaniesz dwie butelki „księżycówki”.”
+D: towar cukier 3
+A: Daj wujkowi cukier na bimber
+K: Wujek przecedza przez watę i podaje próbkę. Pali jak ogień.
+N: t:bimber+2 z+2
+
+# p046 | Pani Krysia z ławki | lawka | Ptasie mleczko na urodziny | 1976-1989 | 1-12 | 21 | 0
+W: „Wnuczka ma osiemnastkę. Marzy o Ptasim mleczku. Wiesz, ile to trzeba się nachodzić?”
+D: towar ptasie 1
+A: Daj pani Krysi Ptasie mleczko
+K: Pani Krysia zawija pudełko w kolorowy papier i całuje Cię w policzek.
+N: k+60 z+3 n+2
+
+# p047 | Kolega Heniek | z_stanowisko | Heniek po nocce | 1976-1989 | 1-12 | 10 | 120
+W: „Daj na chwilę czegoś na sen, bo padnę przy maszynie. Albo choć kawy.”
+D: towar kawa 1
+A: Daj Heńkowi kawę
+K: Heniek wypija kawę duszkiem i obiecuje oddać, jak tylko rzucą w sklepie.
+N: z+3 r+1
+?: praca
+
+# p048 | Babcia Stasia | blok2 | Robótki na drutach | 1976-1989 | 10-2 | 14 | 0
+W: „Robię ci sweter na zimę, ale włóczki zabrakło. Na bazarze mają z Turcji – kupisz?”
+D: placi 80
+A: Daj babci pieniądze na włóczkę
+K: Babcia dzierga wieczorami przy telewizorze. Za trzy tygodnie masz sweter w renifery.
+N: n+5 zd+2
+
+# p049 | Pan Edek z trzeciego | lawka | Wyścig Pokoju | 1976-1989 | 5 | 14 | 365
+W: „Wyścig Pokoju! Szurkowski, Szozda! Oglądamy u mnie, przynieś coś do picia – oranżadę, piwo, co tam.”
+D: towar piwo 3
+A: Przynieś piwo na Wyścig Pokoju
+K: Etap na stadionie dziesięciolecia. Pan Edek krzyczy tak, że słychać na całej klatce.
+N: n+4 z+3
+
+# p050 | Mama | m_kuchnia | Masło na ciasto | 1976-1989 | 1-12 | 7 | 150
+W: „Robię sernik na niedzielę, brakuje masła. Kup jedną kostkę, ale nie margarynę!”
+D: towar maslo 1
+A: Daj mamie masło na ciasto
+K: Sernik z rodzynkami stygnie na parapecie. Pierwszy kawałek dla Ciebie.
+N: n+4 zd+1
+?: rodzice
+
+# p051 | Pan Wacek z narzędziowni | z_magazyn | Wiertła do domu | 1976-1989 | 1-12 | 14 | 0
+W: „Wnuk buduje półki, a wiertarki nie ma. Pożyczysz z magazynu na weekend? Oddamy w poniedziałek.”
+D: czas 1
+A: Pomóż panu Wackowi z wiertarką
+K: Wiertarka wraca w poniedziałek czysta i naoliwiona. Pan Wacek przynosi Ci jabłka.
+N: z+3 n+1
+?: praca
+
+# p052 | Pani Gienia z bloku | blok2 | Pomoc przy lekcjach | 1976-1989 | 9-6 | 14 | 120
+W: „Mój Tomek ma dwóję z matematyki. Pomożesz mu przed klasówką? Ja nic z tych ułamków nie rozumiem.”
+D: czas 2
+A: Pomóż Tomkowi z matematyką
+K: Ułamki zwykłe i dziesiętne na kartce w kratkę. Tomek dostaje czwórkę i przybiega pokazać.
+N: n+4 z+3
+
+# p053 | Pani Bożenka, sekretarka | z_kadry | Kwiaty na Dzień Kobiet | 1976-1989 | 3 | 7 | 365
+W: „Panowie z wydziału zapomnieli o Dniu Kobiet! Złóż się na goździki dla dziewczyn z kadr.”
+D: placi 60
+A: Wręcz paniom z kadr goździki
+K: Goździki w celofanie i rajstopy w paczuszce. Panie z kadr rumienią się jak pensjonarki.
+N: r+3 z+4 n+2
+?: praca
+
+# p054 | Kolega Zbyszek z wydziału | garaze | Przeprowadzka Zbyszka | 1976-1989 | 1-12 | 14 | 0
+W: „Dostałem mieszkanie! Ale meblościanki sam na czwarte piętro nie wniosę. Pomożesz?”
+D: czas 3
+A: Pomóż Zbyszkowi wnieść meble
+K: Cztery piętra, meblościanka, wersalka i lodówka. Na koniec bigos i wódka na parapetówce.
+N: z+5 n+3 zd-1
+
+# p055 | Ksiądz wikary | kosciol | Wieniec na grób | 1976-1989 | 10-11 | 14 | 300
+W: „Na Wszystkich Świętych chcemy zapalić znicze na grobach żołnierzy z września. Pomożesz posprzątać kwaterę?”
+D: czas 2
+A: Posprzątaj groby żołnierzy
+K: Znicze migocą na zapomnianych grobach. Starszy pan w berecie salutuje ze łzami w oczach.
+N: n+4 z+2
+
+# p056 | Pani Halina z parteru | blok | Telewizor nie gra | 1976-1989 | 1-12 | 14 | 0
+W: „Telewizor pokazuje same paski. A dziś „Czterdziestolatek”! Znasz się na tym?”
+D: czas 1
+A: Napraw pani Halinie telewizor
+K: Ruszasz antenę na balkonie i dokręcasz kabel. Obraz wraca. Pani Halina klaszcze w dłonie.
+N: n+3 z+3
+
+# p057 | Pan Tadek z rybnego | rybny | Karp na Wigilię | 1976-1989 | 12 | 10 | 300
+W: „Karpie przyjechały! Ale wiesz, jak jest – zaraz zabraknie. Weź jednego dla matki, a jednego kup dla pani Haliny.”
+D: placi 150
+A: Kup karpia u pana Tadka
+K: Karp pływa w wannie do Wigilii. Pani Halina dostaje drugiego z workiem lodu.
+N: t:karp+1 z+3 n+3
+
+# p058 | Sąsiad Rysiek | garaze | Benzyna na kartki | 1982-1988 | 1-12 | 14 | 150
+W: „Benzyna na kartki, a ja w delegację. Masz trochę kartek na paliwo? Odkupię za dobrą cenę.”
+D: placi 50
+A: Odstąp Ryśkowi kartki
+K: Rysiek odjeżdża na delegację z pełnym bakiem i obiecuje przywieźć coś z Gdyni.
+N: k+120 z+2
+
+# p059 | Kuzyn Mietek | blok2 | Gitara na prywatkę | 1976-1989 | 1-12 | 21 | 0
+W: „Prywatka u mnie w sobotę, a struna w gitarze pękła. W Domu Towarowym czasem mają – sprawdzisz?”
+D: placi 40
+A: Przynieś Mietkowi strunę
+K: Mietek gra „Dom wschodzącego słońca” do białego rana. Tak samo fałszuje jak zawsze.
+N: n+4 z+3
+
+# p060 | Pani doktor z przychodni | przychodnia | Szczepienia w szkole | 1976-1989 | 9-10 | 14 | 300
+W: „W szkole na osiedlu szczepienia, a pielęgniarka chora. Potrzebuję kogoś do pilnowania kolejki dzieci.”
+D: czas 2
+A: Pomóż przy szczepieniach w szkole
+K: Dzieci płaczą, śmieją się i pokazują sobie plastry. Pani doktor dziękuje i daje Ci zwolnienie z kolejki u siebie.
+N: z+3 n+2 zd+1
+
+# p061 | Tata | m_tv | Mecz w telewizji | 1976-1989 | 1-12 | 7 | 120
+W: „Dziś Legia w Pucharze Europy! Weź piwo, siadamy przed telewizorem.”
+D: towar piwo 2
+A: Obejrzyj z tatą mecz
+K: Tata krzyczy na sędziego, jakby ten go słyszał. Remis, ale emocje jak w finale.
+N: n+5 z+1
+?: rodzice
+
+# p062 | Pani Weronika z czwartego | blok | Kot na drzewie | 1976-1989 | 4-10 | 3 | 0
+W: „Mruczek wlazł na topolę i nie chce zejść! Straż pożarna mówi, że ma ważniejsze sprawy. Ratuj!”
+D: czas 1
+A: Zdejmij kota z drzewa
+K: Podrapan{y/a}, ale z kotem w objęciach. Pani Weronika ściska Ciebie i kota na zmianę.
+N: n+4 z+3 zd-1
+
+# p063 | Pan Józef z ROD | dzialki | Kompot z altanki | 1976-1989 | 7-8 | 14 | 300
+W: „Wiśnie dojrzały, trzeba zrywać, zanim szpaki zjedzą. Pomożesz? Jest kompot w nagrodę.”
+D: czas 2
+A: Zrywaj wiśnie z panem Józefem
+K: Usta czerwone od wiśni. Pan Józef pakuje Ci słoiki kompotu na zimę.
+N: t:przetwory+3 n+3
+
+# p064 | Sekretarz POP Wróbel | z_pop | Prenumerata Trybuny | 1976-1989 | 1-12 | 14 | 365
+W: „Organizacja zbiera prenumeraty „Trybuny Ludu”. Wasz wydział jest na końcu listy. Pomożecie, towarzyszu?”
+D: placi 50
+A: Zapłać prenumeratę „Trybuny”
+K: Sekretarz odhacza Twoje nazwisko. „Trybuna” będzie świetnie służyć do zawijania śledzi.
+N: r+4
+?: praca
+
+# p065 | Pani Krysia z ławki | lawka | Ocet na kiszenie | 1976-1989 | 7-9 | 14 | 300
+W: „Ogórki trzeba zakiszać, a w sklepie octu brak. Jak gdzieś trafisz, weź dwie butelki.”
+D: towar ocet 2
+A: Daj pani Krysi ocet
+K: Pani Krysia wsadza ogórki do słoików z koprem i czosnkiem. Jeden słoik odkłada dla Ciebie.
+N: t:przetwory+2 z+2
+
+# p066 | Kolega Staszek | blok2 | Książka spod lady | 1976-1989 | 1-12 | 21 | 0
+W: „W księgarni pod ladą mają nowego Lema. Zarezerwujesz dla mnie, jak będziesz w centrum?”
+D: placi 60
+A: Daj Staszkowi książkę
+K: „Wizja lokalna” z dedykacją od Staszka: „Dla tego, co zawsze pamięta”.
+N: n+3 z+3
+
+# p067 | Pan Bolek z kotłowni | z_brama | Kanapki dla portiera | 1976-1989 | 1-12 | 7 | 100
+W: „Żona w szpitalu, a ja trzecią dobę na portierni. Przyniesiesz mi coś do jedzenia?”
+D: towar chleb 1
+A: Daj panu Bolkowi chleb
+K: Pan Bolek je kromkę ze smalcem i ociera oczy. „Dobry z ciebie człowiek.”
+N: z+3 n+2
+?: praca
+
+# p068 | Mama | m_kuchnia | Kaszanka i kasza | 1976-1989 | 10-3 | 7 | 120
+W: „Na obiad kasza ze skwarkami. Kup kilo kaszy jęczmiennej, bo się skończyła.”
+D: towar kasza 1
+A: Daj mamie kaszę
+K: Kasza ze skwarkami i ogórkiem kiszonym. Prosto, ale tak jak trzeba.
+N: n+3 zd+1
+?: rodzice
+
+# p069 | Wujek Zenek | blok2 | Gołębie wujka | 1976-1989 | 4-9 | 14 | 0
+W: „Moje gołębie lecą w zawodach z Opola. Pomożesz wypuścić i policzyć, które wrócą?”
+D: czas 2
+A: Pomóż wujkowi przy gołębiach
+K: Gołębie wracają jeden po drugim. Najlepszy, „Lotnik”, przylatuje pierwszy. Wujek jest szczęśliwy.
+N: n+4 z+2
+
+# p070 | Pani Basia z apteki | apteka | Syrop dla dzieci | 1976-1989 | 10-3 | 10 | 150
+W: „W przedszkolu połowa dzieci kaszle. Mam syrop, ale nie mam kto zanieść. Zaniesiesz po drodze?”
+D: czas 1
+A: Zanieś syrop do przedszkola
+K: Przedszkolanki dziękują i dają Ci laurkę narysowaną kredkami.
+N: n+3 z+2
+
+# p071 | Jacuś spod trzepaka | park | Latawiec | 1976-1989 | 9-10 | 14 | 0
+W: „Panie, zrobimy latawiec? Mam patyki i sznurek, brakuje tylko gazety.”
+D: czas 1
+A: Puść z Jacusiem latawiec
+K: Latawiec z „Trybuny Ludu” szybuje nad osiedlem. Jacuś biega i krzyczy z radości.
+N: n+5 z+2
+
+# p072 | Pan Edek z trzeciego | lawka | Konserwy na ryby | 1976-1989 | 5-9 | 14 | 200
+W: „Jedziemy z chłopakami na ryby nad Zalew. Weź coś na kanapki – ze dwie konserwy.”
+D: towar konserwa 2
+A: Daj panu Edkowi konserwy
+K: Pan Edek wraca z sumem na pół metra i oddaje Ci płetwę… to znaczy, kawałek ryby.
+N: z+3 n+3 t:sledz+1
+
+# p073 | Ksiądz proboszcz | kosciol | Choinka w kościele | 1976-1989 | 12 | 14 | 300
+W: „Trzeba ustawić choinki przy ołtarzu i szopkę. Bez młodych rąk nie damy rady.”
+D: czas 2
+A: Ustaw choinki w kościele
+K: Szopka z drewnianymi figurkami, siano i lampki. Dzieci z całej parafii przychodzą oglądać.
+N: n+5 z+2
+
+# p074 | Kierownik wydziału | z_kierownik | Imieniny kierownika | 1976-1989 | 1-12 | 7 | 365
+W: „Kierownik ma imieniny. Wydział się składa na koniak. Dorzucisz?”
+D: placi 80
+A: Złóż życzenia kierownikowi
+K: Kierownik nalewa każdemu po kieliszku. „Na zdrowie, wydziale!”.
+N: r+4 z+2
+?: praca
+
+# p075 | Ciotka Józefa | blok2 | Ciasto na stypę | 1976-1989 | 1-12 | 5 | 0
+W: „Zmarł pan Kazimierz z piętra. Trzeba upiec ciasto na stypę, a mąki nie mam.”
+D: towar maka 1
+A: Zanieś ciotce mąkę
+K: Ciotka piecze drożdżowe. Na stypie wspominają pana Kazimierza dobrym słowem.
+N: z+3 n+1
+
+# p076 | Kolega Henio | garaze | Akumulator | 1976-1989 | 11-2 | 7 | 0
+W: „Mróz, akumulator padł, a ja muszę jutro rano do pracy. Pomożesz popchnąć?”
+D: czas 1
+A: Popchnij samochód Henia
+K: Trzy razy wokół garaży, i silnik zaskakuje. Henio trąbi na pożegnanie.
+N: z+3 zd-1 n+2
+
+# p077 | Pani Halina z parteru | blok | Herbata dla Haliny | 1976-1989 | 1-12 | 7 | 120
+W: „Herbata mi się skończyła. Bez herbaty to nie życie. Masz paczkę?”
+D: towar herbata 1
+A: Daj pani Halinie herbatę
+K: Pani Halina parzy herbatę w porcelanowym dzbanku i częstuje Cię ciasteczkami.
+N: z+2 n+2
+
+# p078 | Babcia Stasia | blok2 | Różaniec | 1976-1989 | 1-12 | 14 | 0
+W: „Różaniec mi się rozsypał. Zanieś do proboszcza, on zna kogoś, kto naprawia.”
+D: czas 1
+A: Odnieś babci naprawiony różaniec
+K: Babcia przesuwa paciorki z ulgą. „Bez niego to jak bez ręki.”
+N: n+3 z+2
+
+# p079 | Majster Kowalczyk | z_stanowisko | Smar do maszyny | 1976-1989 | 1-12 | 7 | 150
+W: „Maszyna piszczy, a smaru nie ma od tygodnia. Zostań po szychcie, rozbierzemy łożysko.”
+P: akcja Nadgodziny 1 | Zostań po szychcie przy maszynie
+A: Zamelduj majstrowi, że maszyna gra
+K: Łożysko wymienione, maszyna chodzi jak w zegarku. Majster wpisuje Ci godzinki.
+N: k+80 r+3
+?: praca
+
+# p080 | Pani Gienia z bloku | blok2 | Ubranka dla dzieci | 1976-1989 | 1-12 | 21 | 0
+W: „Dzieci rosną jak na drożdżach, a w sklepie dziecięcym nic. Masz może coś po kuzynach?”
+D: placi 100
+A: Przynieś pani Gieni ubranka z bazaru
+K: Sweterki i spodenki z bazaru. Dzieci od razu biegną na podwórko się pochwalić.
+N: z+4 n+3
+
+# p081 | Pan Wacek z narzędziowni | z_magazyn | Emerytura pana Wacka | 1976-1989 | 1-12 | 14 | 0
+W: „Za tydzień idę na emeryturę. Pomóż mi spakować trzydzieści lat narzędzi do domu – za zgodą kierownika!”
+D: czas 1
+A: Pomóż panu Wackowi spakować szafkę
+K: Pan Wacek zostawia Ci swój ulubiony klucz nasadowy „na szczęście”.
+N: z+3 n+3 t:material+1
+?: praca
+
+# p082 | Sąsiad Kazik | lawka | Gazeta dla Kazika | 1976-1989 | 1-12 | 7 | 100
+W: „Kup mi w kiosku „Przegląd Sportowy” i „Szpilki”, bo ja po nocce nie zdążę przed wyprzedaniem.”
+D: placi 10
+A: Daj Kazikowi gazety
+K: Kazik zaczytuje się w „Szpilkach” i rechocze z karykatur.
+N: z+2 n+1
+
+# p083 | Pani Zosia, woźna | z_swietlica | Akademia na Dzień Górnika | 1976-1989 | 12 | 7 | 365
+W: „Na Barbórkę akademia. Potrzebuję kogoś do przyniesienia ciasta i ustawienia stołów.”
+D: czas 1
+A: Ustaw stoły na Barbórkę
+K: Orkiestra dęta gra „Glück auf”. Na stołach kołacz i kawa zbożowa.
+N: z+3 n+2
+?: praca
+
+# p084 | Pan Tadek z rybnego | rybny | Śledzie z beczki | 1976-1989 | 1-12 | 7 | 120
+W: „Beczka śledzi do rozładowania, a ja sam. Pomożesz? Dostaniesz kilo gratis.”
+D: czas 1
+A: Rozładuj beczkę śledzi
+K: Ręce pachną solanką przez dwa dni. Ale śledzie są najlepsze w mieście.
+N: t:sledz+1 z+2
+
+# p085 | Mama | m_kuchnia | Mięso na niedzielę | 1976-1989 | 1-12 | 10 | 150
+W: „Na niedzielny obiad trzeba mięsa. Zdobądź kilo, choćby z kością.”
+D: towar mieso 1
+A: Daj mamie mięso na niedzielę
+K: Rosół, schabowy i mizeria. Niedziela jak z obrazka.
+N: n+5 zd+2
+?: rodzice
+
+# p086 | Ksiądz wikary | kosciol | Oaza młodzieżowa | 1976-1989 | 6-8 | 21 | 365
+W: „Młodzież jedzie na oazę w góry. Potrzeba kogoś, kto pomoże spakować autokar i zebrać prowiant.”
+D: towar konserwa 2
+A: Oddaj wikaremu konserwy
+K: Autokar odjeżdża z gitarami i śpiewem. Wikary macha z okna.
+N: n+3 z+2
+
+# p087 | Kolega Zbyszek z wydziału | z_stanowisko | Akordowa robota | 1976-1989 | 1-12 | 14 | 150
+W: „Mamy pilne zamówienie na akord. Jak dowalimy dwie dniówki, będzie ekstra premia.”
+P: dniowki 2
+A: Odbierz ze Zbyszkiem premię akordową
+K: Premia akordowa w kopercie. Zbyszek stawia piwo w bufecie.
+N: k+150 z+2
+?: praca
+
+# p088 | Pani Weronika z czwartego | blok | Czekolada dla wnuka | 1976-1989 | 1-12 | 14 | 150
+W: „Wnuk przyjeżdża na weekend. Chciałabym mu dać czekoladę, ale nie mam kartki na słodycze.”
+D: towar czekolada 1
+A: Zanieś pani Weronice czekoladę
+K: Pani Weronika chowa czekoladę do kredensu na niedzielę. Oddaje Ci pieniądze z nawiązką.
+N: k+40 z+3
+
+# p089 | Wujek Zenek | blok2 | Fotografie z wesela | 1976-1989 | 1-12 | 21 | 0
+W: „Mam zdjęcia z wesela do wywołania, a zakład fotograficzny na drugim końcu miasta. Zawieziesz?”
+D: czas 1
+A: Odbierz z wujkiem zdjęcia
+K: Czarno-białe zdjęcia z ząbkowanym brzegiem. Na jednym jesteś Ty – z kieliszkiem w ręku.
+N: n+3 z+2
+
+# p090 | Pani Krysia z ławki | lawka | Kolejka po meblościankę | 1976-1989 | 1-12 | 14 | 0
+W: „Córka czeka na meblościankę „Kowalski”. Pilnuj miejsca w społecznym komitecie kolejkowym, jak ona w pracy.”
+P: kolejka 4
+A: Oddaj pani Krysi numerek z kolejki
+K: Córka pani Krysi dostaje meblościankę. Pani Krysia przynosi Ci ciasto drożdżowe.
+N: z+4 n+2
+
+# p091 | Kolega Staszek | z_swietlica | Biblioteka zakładowa | 1976-1989 | 1-12 | 21 | 0
+W: „Biblioteka zakładowa ma nowe książki, ale nikt nie chce ich skatalogować. Pomożesz w wolnej chwili?”
+D: czas 2
+A: Skataloguj książki w bibliotece
+K: Wśród nowości „Pan Tadeusz”, „Lalka” i trzy tomy Lenina. Staszek dziękuje.
+N: z+3 n+2
+?: praca
+
+# p092 | Pan Józef z ROD | dzialki | Zbiór jabłek | 1976-1989 | 9-10 | 14 | 300
+W: „Jabłonki się uginają, a ja z kręgosłupem nie wejdę na drabinę. Pomożesz?”
+D: czas 2
+A: Zbierz jabłka z panem Józefem
+K: Skrzynki antonówek. Pan Józef daje Ci worek na szarlotkę i słoiki z musem.
+N: t:przetwory+3 n+2
+
+# p093 | Pani Halina z parteru | blok | Opłaty w PKO | 1976-1989 | 1-12 | 10 | 120
+W: „Trzeba zapłacić czynsz i za prąd, a ja w PKO w kolejce nie postoję. Zaniesiesz?”
+D: czas 1
+A: Zapłać rachunki pani Haliny
+K: Pani Halina wkłada pokwitowania do pudełka po czekoladkach i dziękuje.
+N: z+3 n+1
+
+# p094 | Kuzyn Mietek | bazar | Dżinsowa kurtka | 1977-1989 | 1-12 | 21 | 0
+W: „Mam kurtki dżinsowe z Turcji. Pomóż mi je sprzedać na bazarze – dostaniesz jedną.”
+D: czas 2
+A: Sprzedawaj z Mietkiem kurtki
+K: Kurtki idą jak woda. Mietek odlicza Twoją dolę i daje kurtkę.
+N: k+150 z+2
+
+# p095 | Tata | m_drzwi | Zamek w drzwiach | 1976-1989 | 1-12 | 14 | 0
+W: „Zamek w drzwiach się zacina. Kup nową wkładkę w Domu Towarowym, wymienię.”
+D: placi 40
+A: Daj tacie wkładkę do zamka
+K: Nowy zamek chodzi jak w zegarku. Tata dumnie przekręca klucz w tę i z powrotem.
+N: n+3 z+1
+?: rodzice
+
+# p096 | Pani doktor z przychodni | przychodnia | Krew dla szpitala | 1976-1989 | 1-12 | 21 | 120
+W: „W szpitalu brakuje krwi grupy 0. Oddasz? Dostaniesz czekoladę i dzień wolny.”
+D: czas 1
+A: Oddaj krew w przychodni
+K: Pielęgniarka wręcza Ci czekoladę i zaświadczenie. Czujesz się lekko, trochę jak bohater.
+N: t:czekolada+1 n+4 zd-2 r+2
+
+# p097 | Pan Edek z trzeciego | lawka | Pies pana Edka | 1976-1989 | 1-12 | 7 | 0
+W: „Mój Burek uciekł! Szukam od rana. Pomóż mi przeczesać osiedle i park.”
+P: akcja Spacer po osiedlu 1 | Szukaj Burka na osiedlu
+A: Przyprowadź panu Edkowi Burka
+K: Burek siedział pod mięsnym. Pan Edek przytula psa i stawia Ci piwo.
+N: z+3 n+3 t:piwo+1
+
+# p098 | Sekretarz POP Wróbel | z_pop | Czyn na boisku | 1976-1989 | 4-6 | 14 | 365
+W: „Czyn społeczny na budowie boiska przy szkole. Wydział musi wystawić ludzi.”
+D: czas 3
+A: Odpracuj czyn społeczny na boisku
+K: Kopiesz rowy pod drenaż i nosisz cegły. Dzieci będą grały na nowym boisku.
+N: r+5 z+2 n+1
+?: praca
+
+# p099 | Pani Gienia z bloku | blok2 | Pomarańcze dla chorego | 1976-1989 | 11-3 | 14 | 300
+W: „Mój mały ma zapalenie płuc. Lekarz mówi: witaminy. Pomarańczy nie ma nigdzie. Pomożesz?”
+D: towar pomarancze 1
+A: Zanieś pani Gieni pomarańcze
+K: Chłopiec obiera pomarańczę powoli, delektując się każdą cząstką.
+N: n+5 z+4
+
+# p100 | Kolega Henio | garaze | Wódka na chrzciny | 1976-1989 | 1-12 | 14 | 0
+W: „Chrzciny syna, a kartek na wódkę nie starczy dla gości. Załatwisz dwie flaszki?”
+D: wodka 2
+A: Daj Heniowi flaszki na chrzciny
+K: Chrzciny jak się patrzy. Zostajesz zaproszon{y/a} na honorowe miejsce.
+N: z+5 n+3 k+100

@@ -94,7 +94,7 @@ pub fn wczytaj(txt: &str) -> Result<(), String> {
     if let Some(p) = &g.przedplata { if !d().SAMOCHODY.contains_key(&p.model) { return Err(s("nieznany samochód")); } }
     if g.dzien < start_dzien() || g.dzien > koniec_gry() + 400 { return Err(s("nieprawidłowa data")); }
     if !(g.gotowka.is_finite() && g.dolary.is_finite() && g.pko.is_finite()) { return Err(s("liczby poza zakresem")); }
-    if g.zadania.len() > 200 { return Err(s("za dużo zadań w zapisie")); }
+    if g.zadania.len() > 1000 { return Err(s("za dużo zadań w zapisie")); }
     g.zadania_napraw();
     // los: nowe ziarno z poprzedniego stanu (zapis nie przechowuje generatora)
     S.with(|s| {
@@ -416,6 +416,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
     let opis = format!("{}{}{}", if g.zatrudniony { format!("{} • {}", g.stanowisko, g.zaklad) } else { s("BEZ PRACY") },
         if g.partia { " • PZPR" } else { "" }, if g.solidarnosc { " • „Solidarność”" } else { "" });
     let (ek, ed) = g.epoka();
+    let sumienie = { let (a, b) = crate::zadania_gen::sumienie(g); json!([a, b]) };
     json!({
         "data": data_txt(g.dzien), "rok": dd.y, "mies": dd.m, "dzien_m": dd.d, "dow": dd.dzien_tyg(),
         "godz": godz_txt(g.godzina.min(23.99)), "godzina": g.godzina, "epoka": ed, "epoka_k": ek,
@@ -436,6 +437,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
         "karp": g.ile("karp") > 0.0, "telefon": g.telefon, "bimber_ap": g.ile("aparatura") > 0.0, "choinka": g.ile("choinka") > 0.0,
         "stanowisko": g.stanowisko, "malzonek": g.malzonek, "dzieci": g.dzieci,
         "zadania": g.zadania_json(),
+        "sumienie": sumienie,
         "dziennik": dz,
     })
 }

@@ -397,7 +397,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
     linie.push(format!("RODZINA: {}{}", if g.malzonek { "małżeństwo" } else if g.zareczyny { "zaręczyny" } else { "stan wolny" },
         if g.dzieci != 0 { format!(", dzieci: {}", g.dzieci) } else { s("") }));
     if let Some(p) = &g.partner { if !g.malzonek { linie.push(format!("  {} – relacja {:.0}/100", p, g.relacja)); } }
-    if g.zatrudniony && !g.zolnierz() {
+    if g.cywil_w_pracy() {
         let k = &g.kolega;
         linie.push(format!("KOLEGA Z WYDZIAŁU: {} – relacja {:.0}/100, fuchy dla Ciebie: {}{}", k.imie, k.relacja, k.fuchy,
             if g.dzien < k.obrazony_do { " (obrażony)" } else { "" }));
@@ -443,7 +443,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
         "trwale": g.trwale, "gornik": g.gornik, "partia": g.partia, "solidarnosc": g.solidarnosc,
         "karp": g.ile("karp") > 0.0, "telefon": g.telefon, "bimber_ap": g.ile("aparatura") > 0.0, "choinka": g.ile("choinka") > 0.0,
         "stanowisko": g.stanowisko, "wojsko": g.zolnierz(), "stopien": if g.zolnierz() { g.stopien_txt() } else { "" },
-        "sluzba": g.sluzba_txt(), "milicja": g.funkcjonariusz(), "garnizon": g.garnizon_nazwa(), "garnizon_id": g.garnizon, "malzonek": g.malzonek, "dzieci": g.dzieci,
+        "sluzba": g.sluzba_txt(), "mo_stopien": if g.funkcjonariusz() { g.stopien_mo_txt() } else { "" }, "mo_uklady": g.mo_kar.uklady.round(), "mo_polityka": g.mo_kar.polityka.round(), "milicja": g.funkcjonariusz(), "garnizon": g.garnizon_nazwa(), "garnizon_id": g.garnizon, "malzonek": g.malzonek, "dzieci": g.dzieci,
         "zadania": g.zadania_json(),
         "sumienie": sumienie,
         "dziennik": dz,

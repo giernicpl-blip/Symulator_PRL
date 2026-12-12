@@ -151,6 +151,7 @@ impl Gra {
                     &pierw_s(&[s(if self.dzis_praca { "" } else { "tylko w dzień służby" }), self.w_czas(1.0)]));
             }
         }
+        self.akcje_mo(&mut l);
         self.akcje2(&mut l);
         self.akcje_podroze(&mut l);
         self.akcje_zadan(&mut l);
@@ -445,7 +446,7 @@ impl Gra {
         let i = self.wybor("Biuro pośrednictwa pracy", "W PRL nie ma bezrobocia – urzędniczka od ręki ma kilka ofert:", &opcje)?;
         let (z, st, w) = oferty[(i.max(0) as usize).min(oferty.len() - 1)];
         self.zaklad = s(z); self.stanowisko = s(st); self.pensja_baza = bazowa * w;
-        self.gornik = false; self.wojsko = false;
+        self.gornik = false; self.wyjdz_ze_sluzby();
         self.zatrudniony = true; self.bezrobotny_od = None; self.reputacja = 50.0;
         let t = format!("Od jutra pracujesz: {}, {}.", z, st);
         self.log(&t, "dobry");

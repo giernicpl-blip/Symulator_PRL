@@ -1,0 +1,189 @@
+// KRONIKA WOJSKA 1976–1989: misje żołnierza zawodowego (podoficera). Każda kończy się wyborem: dobra albo zła strona.
+// Pojawiają się tylko u żołnierza (?: zolnierz). Miejsca g_… to garnizon; misje „z rozkazu” w miejscach z_… (zakład) mają ?: rozkaz_zaklad.
+// Format opisany w ZADANIA.md. Daty misji jednej ścieżki muszą rosnąć (razem z misjami wspólnymi z fabula.txt).
+
+# f101 | 1976-06-28 | Kapitan Zawadzki | g_dowodca | Alarm po Radomiu
+W: Po zamieszkach w Radomiu i Ursusie jednostka dostała pogotowie. Kapitan Zawadzki zamyka drzwi na klucz: „Z poboru mamy chłopaków z tych miast. Chcę wiedzieć, co gadają po nocach”.
+A: Zgłoś się do kapitana Zawadzkiego
+Q: Kapitan prosi o listę poborowych, którzy „krytykują władzę ludową”. Za dobry raport obiecuje Ci przepustkę na weekend i dobrą opinię.
++: Nikt nic nie mówi | Meldujesz, że w kompanii spokój i same żarty o kuchni. Kapitan mruży oczy, ale nie ma czym Cię przycisnąć. Poborowi wiedzą, kto za nimi stoi. | n+2 z+3 r-2
+-: Spisuję nazwiska | Trzech chłopaków z Radomia dostaje wiosną karną wartę, a jeden – przeniesienie na koniec Polski. Weekend masz wolny. | r+4 z-4 n-3 sb-1
+?: zolnierz
+
+# f102 | 1976-10-04 | Dowódca kompanii | g_plac | Wykopki
+W: Cała kompania jedzie „na wykopki” do PGR. Dowódca zarządził: „Żołnierz pomaga rolnikom, to nasz obowiązek”. Kierownik PGR już czeka z kwitami i kanapkami.
+P: dni 3
+A: Zamelduj się u kierownika PGR
+Q: Po trzech dniach worki z ziemniakami stoją pod wiatą. Kierownik PGR szepcze: „Kilkanaście worków nie wpisujemy do ewidencji – wy jedziecie do jednostki, a ja mam odbiorcę. Dla was ćwiartka i trochę do kuchni”.
++: Wszystko do ewidencji | Spisujesz każdy worek. Kierownik przeklina pod nosem, ale podpisuje. Jednostka dostaje ziemniaki do zimy. | n+1 r+3 z-2
+-: Biorę dolę | Worki jadą na bazar, ćwiartka i parę kilo trafia do kuchni. Kierownik jest zadowolony, a ewidencja – krótsza. | k+250 z+3 r-2 sb+1
+?: zolnierz
+
+# f103 | 1977-02-14 | Sierżant Nowak | g_koszary | Fala w koszarach
+W: Po apelu Nowak odciąga Cię w kąt: „Starsi poborowi znów robią falę – młodzi sprzątają za nich, oddają paczki z domu. Jeden płakał w latrynie. Ty jesteś dowódcą drużyny”.
+A: Wejdź do izby poborowych
+Q: W izbie siedzi dwóch starszych rocznikiem, a pod pryczą – chłopak z podbitym okiem. „Spokojnie, dowódco, to taka tradycja” – mówi jeden z nich.
++: Kończę z falą | Przenosisz zastraszanych do innej izby i meldujesz sprawę. Starsi rocznikiem mają kłopoty, a chłopak patrzy na Ciebie jak na wybawcę. | n+3 z-2 r+2
+-: Udaję, że nie widzę | „Tradycja to tradycja”. Starsi rocznikiem dziękują Ci flaszką, a młodzi uczą się, że nie ma do kogo iść. | t:wodka+1 z+2 n-3
+?: zolnierz
+
+# f104 | 1977-06-20 | Zastępca dowódcy ds. politycznych | g_pop | Szkolenie polityczne
+W: Podpułkownik Lis zbiera podoficerów na szkolenie: „Towarzysze, wróg działa wśród młodzieży. Chcę wiedzieć, kto czyta zachodnią prasę i słucha Wolnej Europy”.
+A: Stawiennictwo na szkoleniu politycznym
+Q: Lis rozdaje ankiety: kto z Twojej drużyny ma radio na krótkie fale? W ankiecie jest rubryka „uwagi”. Za gorliwość – wyróżnienie w rozkazie.
++: Wypełniam ankietę ogólnikowo | Piszesz „brak uwag”. Lis marszczy brwi, ale nie ma na Ciebie haka. Radia w drużynie grają dalej – ciszej. | n+2 z+3 r-3
+-: Wpisuję, kto słucha | Trzech poborowych ląduje na rozmowie u Lisa. W rozkazie dziennym Twoje nazwisko. | r+5 z-4 n-3 sb-1
+?: zolnierz
+
+# f105 | 1978-03-27 | Kwatermistrz | g_kwatermistrz | Spisane na straty
+W: Kwatermistrz poklepuje stos kartonów: „Mundury, buty, konserwy, kanistry. Wszystko komisyjnie spisane na straty. Magazyn będzie czysty, a ja – spokojny. Pomożesz wynieść?”.
+D: czas 1
+A: Podpisz protokół u kwatermistrza
+Q: Protokół zniszczenia wygląda dobrze. Tyle że buty i konserwy są całkiem nowe, a w kompanii poborowi marzną w dziurawych onucach.
++: Odmawiam podpisu | Kwatermistrz traci humor, protokół trafia do kosza, a nowe buty – do kompanii. Przez miesiąc omija Cię w stołówce. | n+2 z-2 r+2
+-: Podpisuję i biorę swoją część | Kartony znikają na tyłach jednostki. Ty masz konserwy i kilka tysięcy za buty, a poborowi – onuce. | k+450 t:konserwa+3 z+2 n-2 sb+1
+?: zolnierz
+
+# f106 | 1978-09-12 | Szeregowy Wojtek | g_koszary | Egzamin na kursie
+W: Szeregowy Wojtek z poboru ma jutro egzamin na kurs podoficerski. To jego jedyna szansa na życie poza rodzinnym PGR-em, a nie zna nic poza strzelaniem. Szepcze: „Pomoże mi {pan/pani} z regulaminem?”.
+A: Pomóż Wojtkowi w uczeniu się
+Q: Masz dostęp do kluczy odpowiedzi w kancelarii. Nikt by się nie zorientował, gdybyś Wojtkowi je przepisał{/a}.
++: Uczę go do rana | Całą noc przy regulaminach. Wojtek zdaje na trójkę. Sam. Jest Twoim dłużnikiem. | z+4 n+2 zd-1
+-: Przepisuję klucz | Wojtek zdaje na piątkę. Za miesiąc ktoś dostaje jego miejsce w kursie, bo wyniki wydały się podejrzane – a dowódca pyta, skąd miał klucz. | z+1 r-4 n-3
+?: zolnierz
+
+# f107 | 1979-11-12 | Szeregowy Marek | g_kancelaria | List z domu
+W: Do kancelarii przyszedł telegram: matka szeregowego Marka z poboru jest w szpitalu. Dowódca kompanii jest na odprawie, a oficer dyżurny mówi: „Bez rozkazu nie wypuszczę, nawet na godzinę”.
+A: Zajrzyj do oficera dyżurnego
+Q: Marek jest blady. Możesz wypisać mu fałszywą przepustkę służbową „do dentysty” albo zameldować sprawę oficjalnie – to dwa dni czekania.
++: Meldunek oficjalny | Idziesz z papierem od drzwi do drzwi. Zgoda przychodzi po dwóch dniach, Marek dojeżdża do szpitala w ostatniej chwili. Dowódca chwali procedurę. | r+3 n+1 z+2
+-: Fałszywa przepustka | Marek jedzie od razu. Wraca po tygodniu z dwoma kilogramami kiełbasy od matki. Ale oficer dyżurny coś zauważył… | t:kielbasa+2 z+3 r-3 sb+1
+?: zolnierz
+
+# f108 | 1980-02-18 | Dowódca kompanii | g_plac | Ćwiczenia zimowe
+W: Mróz minus dwadzieścia. Ćwiczenia w polu – cała kompania w wyziębionych namiotach. Kwatermistrz „zapomniał” o kożuchach. Dowódca nie chce przerwać ćwiczeń: „Wojsko ma twardnieć”.
+A: Przyjdź na plac po rozkazy
+Q: Dwóch poborowych ma odmrożone palce. Możesz przerwać ćwiczenie na własną odpowiedzialność albo „utwardzać” dalej – zameldować, że wszystko w normie.
++: Przerywam ćwiczenie | Prowadzisz ludzi do koszar. Dowódca wścieka się, ale odmrożeń jest tylko dwa, a nie dwadzieścia. | n+3 z+3 r-4 zd-1
+-: Meldunek: wszystko w normie | Ćwiczenie idzie do końca. Dowódca zadowolony, w izbie chorych – kolejka. | r+4 n-3 z-4
+?: zolnierz
+
+# f109 | 1980-08-18 | Podpułkownik Lis | g_pop | Sierpień ’80 w jednostce
+W: Wybrzeże strajkuje. Podpułkownik Lis każe zebrać w kompaniach wszystkie tranzystory i zakazuje słuchania „obcych rozgłośni”. Z Gdyni pochodzi pół drużyny – chłopcy chcą wiedzieć, co się dzieje w domu.
+A: Stań przed Lisem z listą radiowców
+Q: Lis żąda listy radioodbiorników i nazwisk właścicieli. Tymczasem poborowi z Wybrzeża szepczą, że ich rodziny są w strajku.
++: Radia zostają w szafkach | Meldujesz „brak sprzętu zakazanego”. Wieczorem w świetlicy po cichu szumi radio z Wybrzeża. Poborowi liczą dni do domu. | n+3 z+3 r-3 sb+1 o+1
+-: Wydaję listę | Tranzystory ląduje w kancelarii. Poborowi przestali Ci ufać. Lis zapisuje Twoje nazwisko w zeszycie. | r+5 z-4 n-3 sb-1
+?: zolnierz
+
+# f110 | 1981-03-24 | Dowódca jednostki | g_plac | Sojusz-81
+W: W Bydgoszczy milicja pobiła związkowców, a w kraju trwają ćwiczenia „Sojusz-81” z udziałem obcych wojsk. Wśród poborowych krąży plotka, że wkroczą po „porządek”. Dowódca zarządził zbiórkę.
+A: Zgłoś się na zbiórkę jednostki
+Q: Dowódca pyta, co mówią żołnierze. Kilku boi się, że „nasi” będą strzelać do robotników. Możesz uspokoić drużynę zgodnie z linią albo powiedzieć prawdę: nikt Wam niczego nie obiecał.
++: Mówię prawdę | „Nie wiem, co będzie, ale ja nie strzelam do ludzi”. Cisza w szeregu, potem ktoś mówi „ja też”. Dowódca przymyka oczy, Lis notuje. | n+2 z+4 r-3 sb+1 o+1
+-: Powtarzam linię partii | „Wróg się cieszy z naszej niepewności. Wykonujemy rozkazy.” Poborowi spuszczają głowy. Lis chwali. | r+5 n-2 z-3
+?: zolnierz
+
+# f111 | 1981-10-12 | Dowódca jednostki | z_kierownik | Wizyta w zakładzie na rozkaz
+W: Dowódca wzywa Cię do gabinetu: „Wojskowe grupy operacyjne jadą do zakładów i gmin. Ty jedziesz do sąsiedniej fabryki: sprawdzić stan magazynu mobilizacyjnego, porozmawiać z dyrektorem i – przy okazji – posłuchać, co mówi załoga”.
+A: Zgłoś się do dyrektora fabryki
+Q: Dyrektor wita Cię uprzejmie, ale pracownicy patrzą wilkiem. Dowódca prosi o „nieoficjalną notatkę” o nastrojach załogi, z nazwiskami przywódców.
++: Piszę ogólnikowo | Meldujesz o magazynie, a o załodze – „nastroje normalne, bez ekscesów”. Dowódca czyta krzywo, ale podpisuje. Robotnicy zauważają, że nie spisujesz ich nazwisk. | n+2 z+4 r-2
+-: Podaję nazwiska | Notatka z nazwiskami trafia do dowódcy, a stamtąd wyżej. W fabryce ludzie przestają mówić, gdy wchodzisz. | r+5 sb-2 z-4 n-3
+?: zolnierz rozkaz_zaklad
+
+# f112 | 1982-01-05 | Pułkownik Kowal | z_kadry | Komisarz wojskowy w zakładzie
+W: W stanie wojennym komisarze wojskowi rządzą w zakładach. Pułkownik Kowal przydziela Ci „etat doradcy komisarza” przy fabryce: „Masz pilnować, żeby nie było wywrotowych rozmów i żeby plan szedł. Kadrowa przygotowała listę podejrzanych do zwolnienia”.
+A: Przejrzyj z kadrową listę do zwolnienia
+Q: Na liście jest czterdzieści nazwisk, część to prawdziwi „nieprzychylni”, a część – tacy, co po prostu mieli zły dzień. Kowal liczy na Twój podpis.
++: Skreślam większość | Zostawiasz kilku, którzy naprawdę podpadli. Reszta zostaje w pracy. Kadrowa patrzy na Ciebie ze zdumieniem, Kowal – z niechęcią. | n+2 z+4 r-4 o+1
+-: Zatwierdzam listę | Czterdzieści teczek idzie do działu kadr. W fabryce panuje cisza, a Ty masz opinię „twardego”. | r+6 sb-2 z-5 n-3 k+300
+?: zolnierz rozkaz_zaklad
+
+# f113 | 1982-03-10 | Podpułkownik Lis | g_pop | Deklaracja lojalności
+W: W jednostce wraca „weryfikacja”. Lis kładzie na stole blankiet: „Deklaracja, że popieram stan wojenny i potępiam działalność ekstremy. Kto nie podpisze – raport o przeniesienie do rezerwy”.
+A: Stawiennictwo w kancelarii politycznej
+Q: Blankiet leży przed Tobą. Za Twoimi plecami stoi kapitan, który podpisał bez słowa. Kolega z sąsiedniej kompanii odmówił i już pakuje plecak.
++: Odmawiam | Odkładasz długopis. Lis kiwa głową: „Tak, tak. Porozmawiamy”. Kilka tygodni później dostajesz karne dyżury. Ale kolega, który odmówił, nie jest sam. | o+2 n+2 r-6 sb+2 z+3
+-: Podpisuję | Podpis jak każdy inny. Lis zapisuje w teczce „sprawdzony”. Kolega pakuje plecak bez Twojej pomocy. | r+5 n-3 z-3 sb-1
+?: zolnierz
+
+# f114 | 1982-09-02 | Sierżant Nowak | g_plac | Patrol mieszany
+W: W rocznicę Sierpnia ludzie wychodzą na ulice. Sierżant Nowak każe Ci dołączyć do patrolu mieszanego z ZOMO w centrum: „Sami nie dacie rady, ale przy ZOMO będziecie mieli posłuch”.
+A: Zgłoś się do dowódcy patrolu mieszanego
+Q: Patrol zatrzymuje dziewczynę z kwiatem i transparentem „Solidarność”. Zomowiec już ma kajdanki w ręku. Dziewczyna drży ze strachu.
++: Przepuszczam dziewczynę | „To tylko dziewczyna z kwiatkiem. Idź do domu”. Zomowiec patrzy na Ciebie ze złością, ale to Ty dowodzisz patrolem. | n+3 o+1 z+2 r-4 sb+1
+-: Zatrzymuję | Dziewczyna jedzie do aresztu na 48 godzin. Zomowiec klepie Cię po plecach, a w raporcie – „wzorowa postawa”. | r+5 n-4 z-3 sb-1
+?: zolnierz
+
+# f115 | 1984-04-11 | Dowódca kompanii | g_plac | Amunicja po strzelaniu
+W: Po ćwiczebnych strzelaniach na poligonie zostały skrzynki amunicji. Dowódca kompanii: „Pójdą do „zużytych na szkolenie”. Zaplanowane”. Ale Heniek z patrolu szepcze, że zna myśliwych, którzy płacą za nabój.
+A: Policz skrzynki na poligonie
+Q: Po rozliczeniu brakuje trzech skrzynek, a w protokole wszystko się zgadza. Heniek patrzy na Ciebie wyczekująco: „Podpisz i podzielimy się”.
++: Zdaję amunicję | Meldujesz brak. Dowódca blednie, skrzynki wracają do magazynu, Heniek spogląda na Ciebie krzywo. | r+3 n+1 z-3
+-: Podpisuję protokół | Skrzynki idą do leśniczówki, Ty dostajesz kopertę. Jedna nieszczęsna sprawa karna czeka gdzieś na przyszłość. | k+500 z+2 r-3 sb+1 n-2
+?: zolnierz
+
+# f116 | 1984-10-30 | Szeregowy Wojtek | g_swietlica | Ksiądz Jerzy
+W: W telewizji i radiu podają, że porwano księdza Popiełuszkę. W świetlicy panuje cisza, poborowi gapią się w ekran. Lis każe wyłączyć telewizor: „Sprawa jest w rękach organów”.
+A: Wejdź do świetlicy
+Q: Wojtek pyta wprost: „To prawda, że zrobili to nasi?”. Lis stoi w drzwiach i słucha.
++: Mówię, co wiem | „Nie wiem, kto to zrobił, ale to nie wygląda dobrze. Trzeba poczekać na śledztwo”. Lis marszczy brwi, ale poborowi doceniają szczerość. | n+2 z+3 r-3 sb+1
+-: Powtarzam komunikat | „Sprawa wyjaśni się w śledztwie. Prowokatorzy chcą skłócić naród z władzą”. Poborowi milkną, wychodzą pojedynczo. | r+4 n-3 z-3
+?: zolnierz
+
+# f123 | 1985-09-16 | Kapitan Rosiak z przedstawicielstwa wojskowego | z_magazyn | Odbiór partii w fabryce
+W: Fabryka sąsiadująca z jednostką robi dla wojska części i osprzęt. Kapitan Rosiak wysyła Cię do magazynu zakładu: „Pierwszy odbiór partii na dziś. Dyrektor naciska, bo plan kwartału wisi na włosku. Sprawdźcie, czy wszystko działa”.
+A: Odbierz partię w magazynie zakładu
+Q: Z trzydziestu skrzyń cztery mają pęknięte spawy, a majster uśmiecha się przymilnie: „Obcierka, panie, tego nikt nie zauważy. Dla Was ćwiartka i kawa, a plan się zamknie”.
++: Odrzucam wadliwe skrzynie | Cztery skrzynie wracają na halę. Majster klnie, dyrektor dzwoni do Twojego dowódcy, ale protokół jest podpisany tak, jak trzeba. | n+2 z-3 r+3
+-: Podpisuję całość | Cała partia idzie do jednostki. Majster dziękuje flaszką, a w kompanii za pół roku pęka pierwszy spaw. | t:wyborowa+1 k+300 r-3 n-2 z+2
+?: zolnierz rozkaz_zaklad
+
+# f117 | 1986-04-29 | Porucznik Dąbrowski | g_stanowisko | Czarnobyl na dozymetrze
+W: Pluton rozpoznania chemicznego mierzy wzrost promieniowania. Porucznik Dąbrowski, blady: „Odczyty są cztery razy wyższe od normy. Rozkaz z góry: nie rozpowszechniać. Ludzie jedzą świeże mleko i sałatę”.
+A: Zgłoś się do porucznika Dąbrowskiego
+Q: Z dozymetru wynika, że deszcz przyniósł skażenie. Żony oficerów, dzieci z kompanii… Możesz po cichu ostrzec rodziny albo zachować milczenie zgodnie z rozkazem.
++: Ostrzegam rodziny | Przez noc dzwonisz i pukasz do drzwi: „Nie dawajcie dzieciom mleka, płyn Lugola jest w medyku”. Za to dostajesz naganę. | n+3 z+5 zd+1 r-4 sb+1
+-: Zachowuję milczenie | Milczysz, bo taki rozkaz. Wieczorem na rodzinnym stole stoi świeża sałata. | r+3 n-4 zd-2 z-2
+?: zolnierz
+
+# f118 | 1987-05-18 | Kwatermistrz | g_stolowka | Mięso z kuchni
+W: Kucharz jednostki handluje mięsem „z kotła”: porcje dla żołnierzy są coraz mniejsze, a w piwnicy stoi lodówka z kilkunastoma kilogramami schabu. Kwatermistrz udaje, że nie wie.
+A: Zajrzyj do kuchni jednostki
+Q: Poborowi na stołówce dostają kaszę z tłuszczem. Kucharz proponuje Ci „działkę”: kilogram schabu tygodniowo, jeśli nic nie powiesz.
++: Melduję oficerowi dyżurnemu | Kucharz dostaje naganę, kwatermistrz – pytania z góry, a poborowi – mięso w gulaszu. Ktoś w kuchni trzaska garnkami. | n+3 z+3 r+2 t:mieso+1
+-: Biorę schab | Co tydzień kilogram idzie do Twojej lodówki. Poborowi jedzą kaszę z tłuszczem. | t:mieso+2 n-3 z-2 sb+1
+?: zolnierz
+
+# f119 | 1988-08-24 | Pułkownik Kowal | z_brama | Brama strajkującego zakładu
+W: Sierpień ’88: w kopalni i stoczni stają załogi. Pułkownik Kowal wzywa Cię na odprawę: „Zakład sąsiadujący z jednostką strajkuje. Ty z plutonem jedziesz zabezpieczyć bramę i dopilnować, żeby nikt nie wyniósł materiałów i żeby ludzie nie dołączali z zewnątrz”.
+A: Stań na bramie strajkującego zakładu
+Q: Pod bramą stoją żony z kanapkami, a w środku komitet strajkowy prosi o rozmowę. Pułkownik kazał nie wpuszczać nikogo – ani do środka, ani na zewnątrz.
++: Wpuszczam żony z jedzeniem | Odsuwasz szlaban dla dwóch kobiet z koszami. Ktoś z tłumu bije brawo. Kowal w raporcie pisze o „braku dyscypliny”. | n+3 z+3 r-4 sb+1 o+1
+-: Nikt nie wchodzi | Pluton trzyma szlaban. Po dwóch dniach strajkujący są głodni, a Ty – posłuszny. | r+5 n-3 z-4
+?: zolnierz rozkaz_zaklad
+
+# f120 | 1989-02-15 | Podpułkownik Lis | g_dowodca | Redukcja etatów
+W: Rząd ogłasza zmniejszenie armii. W jednostce zniknie sto etatów podoficerów. Lis kładzie na stole listę do zwolnienia: „Wskaż jeszcze dwa nazwiska, a ja zatwierdzę”.
+A: Przeczytaj listę redukcji
+Q: Na liście są sami kolejarze, kierowcy i magazynierzy, których wszyscy lubią. Ale jest też kapitan, który donosił na poborowych i od lat bije żołnierzy.
++: Wpisuję kapitana | Sprawiedliwość? Kapitan kończy służbę, a w koszarach robi się lżej. Lis spogląda na Ciebie: „Odważny jesteś”. | n+2 z+3 r-2
+-: Wpisuję kolegów z gorszą opinią | Dwóch niewygodnych kolegów traci pracę. Kapitan zostaje, a Ty masz święty spokój. | r+3 z-5 n-3
+?: zolnierz
+
+# f121 | 1989-06-02 | Podpułkownik Lis | g_pop | Głosowanie w kompanii
+W: Wybory 4 czerwca. Lis zarządza zbiorowe głosowanie: „Żołnierz głosuje jak ma rozkaz. Przy urnie stoi oficer polityczny. Lista krajowa i okręgowa – skreślamy tylko opozycję”.
+A: Idź na odprawę przed wyborami
+Q: Poborowi pytają Ciebie po cichu, czy mogą skreślić po swojemu. Lis przygląda się Tobie uważnie.
++: Zostaw ich w spokoju | Mówisz: „Nikt nie zagląda do kabiny”. W niedzielę lista krajowa dostaje w kompanii mniej skreśleń niż Lis zakładał. | n+3 z+4 r-4 o+1 sb+1
+-: Pilnuję, żeby skreślali zgodnie z rozkazem | Stoisz przy kabinie i patrzysz im na ręce. Lis jest zadowolony, poborowi – wściekli. | r+5 n-3 z-4
+?: zolnierz
+
+# f122 | 1989-11-06 | Podpułkownik Lis | g_pop | Teczki komórki politycznej
+W: Komórka polityczna jest zamykana. Lis zdejmuje portrety z biurka: „Zbieramy dokumenty do archiwum – lub do pieca. Wszystko, co kiedyś miało ciężar, dziś jest kłopotem”.
+A: Pomóż Lisowi spakować archiwum
+Q: W szafie leżą teczki z nazwiskami poborowych, którzy „krytykowali”, i Twoje własne raporty. Nikt nie sprawdza, co trafi do pieca.
++: Oddaję do archiwum | Wszystko trafia do kartonów i na półkę wojskowego archiwum. Ktoś kiedyś będzie mógł to przeczytać. Lis kręci głową. | n+2 z+3 r-3
+-: Do pieca | Dwa kartony Twoich raportów znikają w ogniu. Kominek grzeje, ale czy sumienie? | n-2 r+2
+?: zolnierz

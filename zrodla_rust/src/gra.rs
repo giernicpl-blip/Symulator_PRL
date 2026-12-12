@@ -120,6 +120,8 @@ pub struct Gra {
     pub mo_wypil: i64,
     pub mo_notowany: i64,
     pub mo_donosy: i64,
+    #[serde(default)] pub wojsko: bool,
+    #[serde(default)] pub stopien: i64,
     #[serde(default)] pub zadania: IndexMap<String, crate::zadania::StanZad>,
     #[serde(default)] pub kolega: crate::fuchy::Kolega,
     pub web_sesja: Option<Sesja>,
@@ -157,7 +159,7 @@ impl Gra {
             flagi: vec![], kupony: 0, kredyt: 0.0, zjedzone_dzis: 0.0, dni_bez_miesa: 0, glod_dni: 0,
             wczasy_termin: None, akcje_dzis: vec![], strajk_wujek: false, nieobecny: false, nieobecny_typ: None,
             przerwij: false, stat, koniec: None, w_podrozy: None, nocleg_rodzina: false,
-            mo_poszukiwany: 0, mo_wypil: 0, mo_notowany: 0, mo_donosy: 0, zadania: IndexMap::new(), web_sesja: None,
+            mo_poszukiwany: 0, mo_wypil: 0, mo_notowany: 0, mo_donosy: 0, wojsko: false, stopien: 0, zadania: IndexMap::new(), web_sesja: None,
             kolega: crate::fuchy::Kolega { imie: crate::fuchy::imie_kolegi(imie), ..Default::default() },
             ui, los, dziennik_nowe: vec![],
         };

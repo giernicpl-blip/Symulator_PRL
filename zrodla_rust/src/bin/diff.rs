@@ -23,7 +23,7 @@ fn main() {
     let dlugi = a.len() > 5;
     let (prog_a, prog_j, prog_z) = if dlugi { (1u64, 6.0, 65.0) } else { (4u64, 3.0, 45.0) };
     let mut x = Lcg(ziarno.wrapping_mul(7919).wrapping_add(1));
-    most::nowa_gra("Jan Testowy", &plec, &miasto, ziarno % 2 == 0, ziarno).unwrap();
+    most::nowa_gra("Jan Testowy", &plec, &miasto, ziarno % 2 == 0, ziarno, false).unwrap();
     let so = std::io::stdout();
     let mut out = std::io::BufWriter::new(so.lock());
     // pola, których nie ma w wersji w Pythonie (zadania), pomijamy w porównaniu

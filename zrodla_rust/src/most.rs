@@ -26,7 +26,7 @@ fn zbierz_log(sl: &mut Silnik) {
     }
 }
 
-pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64) -> Result<String, String> {
+pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64, wojsko: bool) -> Result<String, String> {
     if !d().MIASTA.contains_key(miasto) { return Err(s("nieznane miasto")); }
     let plec = if plec == "K" { "K" } else { "M" };
     let imie: String = imie.chars().filter(|c| !c.is_control()).take(40).collect();
@@ -37,10 +37,11 @@ pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64)
         let g = Gra::nowa(&imie, plec, miasto, palacz, Los::nowy(ziarno), ui).map_err(|_| s_("pytanie przy starcie"))?;
         let mut g = g;
         g.web_sesja = None;
+        if wojsko { g.wstap_do_wojska(); }
         g.zadania_sprawdz();
         sl.g = Some(g);
         sl.dziennik.clear();
-        Ok(d().MIASTA[miasto].opis.clone())
+        Ok(if wojsko { format!("{} Służysz w garnizonie jako żołnierz zawodowy.", d().MIASTA[miasto].opis) } else { d().MIASTA[miasto].opis.clone() })
     })
 }
 fn s_(x: &str) -> String { x.to_string() }
@@ -440,7 +441,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
         "poszukiwany": g.mo_poszukiwany >= g.dzien,
         "trwale": g.trwale, "gornik": g.gornik, "partia": g.partia, "solidarnosc": g.solidarnosc,
         "karp": g.ile("karp") > 0.0, "telefon": g.telefon, "bimber_ap": g.ile("aparatura") > 0.0, "choinka": g.ile("choinka") > 0.0,
-        "stanowisko": g.stanowisko, "malzonek": g.malzonek, "dzieci": g.dzieci,
+        "stanowisko": g.stanowisko, "wojsko": g.zolnierz(), "stopien": if g.zolnierz() { g.stopien_txt() } else { "" }, "malzonek": g.malzonek, "dzieci": g.dzieci,
         "zadania": g.zadania_json(),
         "dziennik": dz,
     })

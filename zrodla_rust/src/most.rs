@@ -26,7 +26,7 @@ fn zbierz_log(sl: &mut Silnik) {
     }
 }
 
-pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64) -> Result<String, String> {
+pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64, wojsko: bool) -> Result<String, String> {
     if !d().MIASTA.contains_key(miasto) { return Err(s("nieznane miasto")); }
     let plec = if plec == "K" { "K" } else { "M" };
     let imie: String = imie.chars().filter(|c| !c.is_control()).take(40).collect();
@@ -37,10 +37,11 @@ pub fn nowa_gra(imie: &str, plec: &str, miasto: &str, palacz: bool, ziarno: u64)
         let g = Gra::nowa(&imie, plec, miasto, palacz, Los::nowy(ziarno), ui).map_err(|_| s_("pytanie przy starcie"))?;
         let mut g = g;
         g.web_sesja = None;
+        if wojsko { g.wstap_do_wojska(); }
         g.zadania_sprawdz();
         sl.g = Some(g);
         sl.dziennik.clear();
-        Ok(d().MIASTA[miasto].opis.clone())
+        Ok(if wojsko { format!("{} Służysz w garnizonie jako żołnierz zawodowy.", d().MIASTA[miasto].opis) } else { d().MIASTA[miasto].opis.clone() })
     })
 }
 fn s_(x: &str) -> String { x.to_string() }
@@ -94,8 +95,9 @@ pub fn wczytaj(txt: &str) -> Result<(), String> {
     if let Some(p) = &g.przedplata { if !d().SAMOCHODY.contains_key(&p.model) { return Err(s("nieznany samochód")); } }
     if g.dzien < start_dzien() || g.dzien > koniec_gry() + 400 { return Err(s("nieprawidłowa data")); }
     if !(g.gotowka.is_finite() && g.dolary.is_finite() && g.pko.is_finite()) { return Err(s("liczby poza zakresem")); }
-    if g.zadania.len() > 200 { return Err(s("za dużo zadań w zapisie")); }
+    if g.zadania.len() > 1000 { return Err(s("za dużo zadań w zapisie")); }
     g.zadania_napraw();
+    g.kolega_napraw();
     // los: nowe ziarno z poprzedniego stanu (zapis nie przechowuje generatora)
     S.with(|s| {
         let mut sl = s.borrow_mut();
@@ -395,6 +397,11 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
     linie.push(format!("RODZINA: {}{}", if g.malzonek { "małżeństwo" } else if g.zareczyny { "zaręczyny" } else { "stan wolny" },
         if g.dzieci != 0 { format!(", dzieci: {}", g.dzieci) } else { s("") }));
     if let Some(p) = &g.partner { if !g.malzonek { linie.push(format!("  {} – relacja {:.0}/100", p, g.relacja)); } }
+    if g.zatrudniony && !g.zolnierz() {
+        let k = &g.kolega;
+        linie.push(format!("KOLEGA Z WYDZIAŁU: {} – relacja {:.0}/100, fuchy dla Ciebie: {}{}", k.imie, k.relacja, k.fuchy,
+            if g.dzien < k.obrazony_do { " (obrażony)" } else { "" }));
+    }
     linie.push(s(""));
     linie.push(s("SPRZĘTY:"));
     if g.trwale.is_empty() { linie.push(s("  (nic poza tym, co mają rodzice)")); } else { for x in &g.trwale { linie.push(format!("  • {}", tow(x).n)); } }
@@ -416,6 +423,7 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
     let opis = format!("{}{}{}", if g.zatrudniony { format!("{} • {}", g.stanowisko, g.zaklad) } else { s("BEZ PRACY") },
         if g.partia { " • PZPR" } else { "" }, if g.solidarnosc { " • „Solidarność”" } else { "" });
     let (ek, ed) = g.epoka();
+    let sumienie = { let (a, b) = crate::zadania_gen::sumienie(g); json!([a, b]) };
     json!({
         "data": data_txt(g.dzien), "rok": dd.y, "mies": dd.m, "dzien_m": dd.d, "dow": dd.dzien_tyg(),
         "godz": godz_txt(g.godzina.min(23.99)), "godzina": g.godzina, "epoka": ed, "epoka_k": ek,
@@ -434,8 +442,9 @@ pub fn stan_g(g: &Gra, dz: Vec<Value>) -> Value {
         "poszukiwany": g.mo_poszukiwany >= g.dzien,
         "trwale": g.trwale, "gornik": g.gornik, "partia": g.partia, "solidarnosc": g.solidarnosc,
         "karp": g.ile("karp") > 0.0, "telefon": g.telefon, "bimber_ap": g.ile("aparatura") > 0.0, "choinka": g.ile("choinka") > 0.0,
-        "stanowisko": g.stanowisko, "malzonek": g.malzonek, "dzieci": g.dzieci,
+        "stanowisko": g.stanowisko, "wojsko": g.zolnierz(), "stopien": if g.zolnierz() { g.stopien_txt() } else { "" }, "malzonek": g.malzonek, "dzieci": g.dzieci,
         "zadania": g.zadania_json(),
+        "sumienie": sumienie,
         "dziennik": dz,
     })
 }

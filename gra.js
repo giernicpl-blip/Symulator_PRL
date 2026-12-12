@@ -56,7 +56,7 @@ async function silnikPadl() {
 }
 const losowe = (n) => { const a = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const x of a) s += String.fromCharCode(x); return btoa(s); };
 const ziarno = () => { const a = crypto.getRandomValues(new Uint32Array(2)); return (a[0] & 0x1fffff) * 4294967296 + a[1]; };
-F.nowa_gra = (imie, plec, miasto, palacz) => wywolaj('nowa_gra', [imie, plec, miasto, !!palacz, ziarno()]);
+F.nowa_gra = (imie, plec, miasto, palacz, wojsko) => wywolaj('nowa_gra', [imie, plec, miasto, !!palacz, ziarno(), !!wojsko]);
 for (const n of ['wczytaj', 'zapisz', 'start', 'odpowiedz', 'stan', 'sklep_kup', 'sklep_spod_lady', 'sklep_lista', 'sklep_wyjdz',
   'podsumowanie', 'pomoc', 'miasta', 'majatek', 'konto_utworz', 'konto_zaloguj', 'konto_wyloguj', 'konto_zmien_haslo', 'szyfruj',
   'odszyfruj', 'podpisz', 'kod', 'zadanie_porzuc']) F[n] = (...a) => wywolaj(n, a);
@@ -119,18 +119,28 @@ function pokazNowa() {
   if (KONTO && $('n-imie').value === 'Jan Kowalski') $('n-imie').value = KONTO.imie;
   $('n-konto').textContent = KONTO ? `Konto: ${KONTO.imie} (${KONTO.login}) • kod znajomego: ${KONTO.kod}` : 'Grasz jako gość – zapis tylko w tej przeglądarce.';
   if (uszk) $('n-konto').textContent += ' • Zapis gry jest uszkodzony i nie da się go odczytać.';
+  pokazSciezke();
   $('nowa').style.display = 'flex';
 }
+const WSTEP_CYWIL = 'Styczeń 1976. Masz 24 lata, jesteś po wojsku i zaczynasz pracę. Mieszkasz z rodzicami.',
+  WSTEP_WOJSKO = 'Styczeń 1976. Masz 24 lata, kończysz zasadniczą służbę i podpisujesz kontrakt: zostajesz w wojsku jako kapral zawodowy. Lepsze uposażenie, awanse i kwatera – ale rozkaz to rozkaz, a o związkach zawodowych zapomnij. Mieszkasz z rodzicami.';
+function pokazSciezke() {
+  const wj = document.querySelector('input[name=sciezka]:checked').value === 'wojsko';
+  $('n-miasto-l').textContent = wj ? 'Miasto (garnizon)' : 'Miasto i zakład pracy';
+  const w = $('n-wstep'); w.firstChild.textContent = wj ? WSTEP_WOJSKO : WSTEP_CYWIL;
+}
+document.querySelectorAll('input[name=sciezka]').forEach(r => r.addEventListener('change', pokazSciezke));
 $('nowa-f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const imie = $('n-imie').value.trim() || 'Jan Kowalski';
   const plec = document.querySelector('input[name=plec]:checked').value;
   const miasto = document.querySelector('input[name=miasto]:checked').value;
-  const opis = F.nowa_gra(imie, plec, miasto, $('n-palacz').checked);
+  const wojsko = document.querySelector('input[name=sciezka]:checked').value === 'wojsko';
+  const opis = F.nowa_gra(imie, plec, miasto, $('n-palacz').checked, wojsko);
   DZ = []; nieprzeczytane = 0;
   $('nowa').style.display = 'none';
   wejdzDoGry();
-  await okno('Witaj w PRL!', `${opis}\n\nNajważniejsze: pilnuj zapasów jedzenia (stań w kolejce!), czytaj w gazecie plotki, „co rzucili”, oszczędzaj na mieszkanie i samochód. Urzędy działają do 15:00 – weź wtedy dzień urlopu (brama zakładu).\n\nChodzisz lewą stroną ekranu (albo W A S D), rozglądasz się, przeciągając po prawej stronie. Podejdź do drzwi i naciśnij „WEJDŹ” (lub E). Spać idziesz w swoim bloku – klatka B. Wszystkie sprawy masz też pod przyciskiem „Sprawy”, a „Mapa” przewiezie Cię autobusem MZK.`, ['Do roboty!']);
+  await okno('Witaj w PRL!', `${opis}\n\nNajważniejsze: pilnuj zapasów jedzenia (stań w kolejce!), czytaj w gazecie plotki, „co rzucili”, oszczędzaj na mieszkanie i samochód. Urzędy działają do 15:00 – weź wtedy dzień urlopu (brama ${wojsko ? 'jednostki' : 'zakładu'}).\n\nChodzisz lewą stroną ekranu (albo W A S D), rozglądasz się, przeciągając po prawej stronie. Podejdź do drzwi i naciśnij „WEJDŹ” (lub E). Spać idziesz w swoim bloku – klatka B. Wszystkie sprawy masz też pod przyciskiem „Sprawy”, a „Mapa” przewiezie Cię autobusem MZK.`, ['Do roboty!']);
 });
 $('kontynuuj').addEventListener('click', () => {
   const z = ls(true); if (!z) return;
@@ -312,8 +322,8 @@ function budynekAkcji(a) {
   if (z === 'Urzędy') return R(/Paszport/, 'mo') || R(/pośrednictwa/, 'urzad') || R(/Giełda/, 'gielda') || R(/Lotk|Totalizator/, 'kiosk') ||
     R(/^PKO/, 'pko') || R(/Pewex/, 'pewex') || R(/Polmozbyt/, 'polmozbyt') || R(/Przychodnia|lekarz/, 'przychodnia') ||
     R(/Spółdzielnia|Wkład dewizowy|mieszkani/, 'spoldzielnia') || R(/Telekomunikacji|telefon/, 'poczta') || 'urzad';
-  if (z === 'Praca') return R(/urlop|Nie idź|bez pracy/, 'z_kadry') || R(/Nadgodziny|Fucha/, 'z_stanowisko') || R(/Wynieś/, 'z_magazyn') ||
-    R(/kierownikiem/, 'z_kierownik') || R(/Rada Zakładowa/, 'z_rada') || R(/PZPR/, 'z_pop') || R(/Solidarn/, 'z_swietlica') || 'z_kadry';
+  if (z === 'Praca') return R(/urlop|Nie idź|bez pracy/, 'z_kadry') || R(/Nadgodziny|Fucha|kolegą|kolegę|Dodatkowa służba/, 'z_stanowisko') || R(/Wynieś/, 'z_magazyn') ||
+    R(/kierownikiem|dowódcy/, 'z_kierownik') || R(/Rada Zakładowa|Kwatermistrz/, 'z_rada') || R(/PZPR/, 'z_pop') || R(/Solidarn/, 'z_swietlica') || 'z_kadry';
   if (z === 'Dom') return R(/działce/, 'dzialki') || R(/Flaszka z kolegami/, 'garaze') || R(/tysiąca/, 'lawka') || R(/wersalce/, 'm_wersalka') ||
     R(/telewizj/, 'm_tv') || R(/Radi|prasę|bibułę/, 'm_meblosc') || R(/rodziną/, 'm_kuchnia') || R(/bimber/, 'm_drzwi') ||
     R(/Rzuć|Zapal|Polopiryn/, 'm_lazienka') || 'm_wersalka';
@@ -618,13 +628,14 @@ function kartaZadania(z) {
   } else {
     const st = z.stan === 'nieudane' ? '✖ nie udało się' : z.stan === 'porzucone' ? 'porzucone' : z.stan === 'dostepne' ? 'znów do wzięcia' : '✔ wykonane';
     h += `<p class="zad-n">${st}${z.razy > 0 ? ` • wykonane ${liczba(z.razy)} ${z.razy === 1 ? 'raz' : 'razy'}` : ''}</p>`;
+    if (Array.isArray(z.wybor)) h += `<p class="zad-${z.wybor[1] === 'dobro' ? 'ok' : 'p'}">${z.wybor[1] === 'dobro' ? '☼ dobra strona' : '☾ zła strona'}: „${esc(z.wybor[0])}”</p>`;
   }
   return h + '</div>';
 }
 function zadania(start) {
   let zak = start || (zadAktywne().length ? 'Aktywne' : 'Do wzięcia');
   otworzArkusz({
-    typ: 'zadania', tytul: 'Zadania', pod: () => `misje fabularne i sprawy dla rodziny, sąsiadów i kolegów • ${ST.data}`,
+    typ: 'zadania', tytul: 'Zadania', pod: () => `misje fabularne i sprawy dla rodziny, sąsiadów i kolegów • ${ST.data}${Array.isArray(ST.sumienie) && (ST.sumienie[0] || ST.sumienie[1]) ? ` • sumienie: ${liczba(ST.sumienie[0])} dobrych, ${liczba(ST.sumienie[1])} złych wyborów` : ''}`,
     render: () => {
       const Z = Array.isArray(ST.zadania) ? ST.zadania : [];
       const G = {
@@ -770,6 +781,8 @@ MULTIPLAYER
 
 ZADANIA
 • Przycisk „Zadania” (gwiazdka): misje fabularne – od pierwszej dniówki, przez książeczkę mieszkaniową i własne M, po Sierpień ’80, stan wojenny i 1989 – oraz zlecenia rodziny, sąsiadów i kolegów.
+• Kronika 1976–1989: sto misji, z których każda kończy się wyborem – dobra albo zła strona. Zła zwykle się opłaca, dobra kosztuje, ale „sumienie” liczy wszystko, a na koniec gry czeka bilans.
+• Ponad trzysta drobnych zleceń pojawia się z czasem – po kilka naraz, pasujących do roku i pory roku.
 • Nad drzwiami i w pomieszczeniach wiszą znaczniki: czerwona gwiazdka – cel misji, zielony „?” – cel zadania, żółty „!” – ktoś ma do Ciebie sprawę. Te same znaki są na mapie.
 • Pasek pod gazetą pokazuje śledzone zadanie i postęp. „Idź” w panelu zadań zawiezie Cię na miejsce.
 • Zlecenia mają terminy i nagrody (pieniądze, przetwory, znajomości, reputacja, a nawet podwyżka). Niektóre wracają co jakiś czas – pomarańcze na Wigilię co roku.

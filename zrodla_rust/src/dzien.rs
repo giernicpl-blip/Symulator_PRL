@@ -67,7 +67,7 @@ impl Gra {
         if self.nieobecny {
             if rob && self.zatrudniony {
                 match self.nieobecny_typ.as_deref() {
-                    Some("wczasy") | Some("wycieczka") | Some("strajk") | Some("pielgrzymka") => self.dni_przepr += 1,
+                    Some("wczasy") | Some("wycieczka") | Some("strajk") | Some("pielgrzymka") | Some("sluzba") => self.dni_przepr += 1,
                     Some("szpital") => self.dni_l4 += 1,
                     _ => {}
                 }
@@ -355,7 +355,7 @@ impl Gra {
         let premia = baza * (self.reputacja - 50.0).max(0.0) / 200.0 * wsp;
         let mut linie: Vec<String> = vec![];
         let mut netto = pensja + premia;
-        if pensja > 0.0 { linie.push(format!("pensja {}", zl(pensja))); }
+        if pensja > 0.0 { linie.push(format!("{} {}", if self.zolnierz() { "uposażenie" } else { "pensja" }, zl(pensja))); }
         if premia > 1.0 { linie.push(format!("premia {}", zl(premia))); }
         if self.data().m == 2 && pensja > 0.0 { let t13 = baza * 0.9; netto += t13; linie.push(format!("„trzynastka” {}", zl(t13))); }
         if self.gornik && self.data().m == 1 && pensja > 0.0 { linie.push(s("deputat węglowy (na zimę)")); }

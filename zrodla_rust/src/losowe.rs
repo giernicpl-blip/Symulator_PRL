@@ -297,6 +297,7 @@ impl Gra {
             }
             "awans" => {
                 self.ustaw_cd("awans", 400);
+                if self.zolnierz() { self.awans_wojsko(); return Ok(()); }
                 self.pensja_baza *= 1.12;
                 self.stanowisko = if !self.stanowisko.contains("brygadzista") { format!("brygadzista – {}", self.stanowisko) } else { s("mistrz zmiany") };
                 self.nastroj += 10.0;

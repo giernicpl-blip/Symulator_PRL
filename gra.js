@@ -178,7 +178,7 @@ function wejdzDoGry() {
   odswiez();
   ustawWidokMiasta();
   Swiat.demo = false;
-  if (ST.w_podrozy) Swiat.teleport('pks', true); else if (nowaWojsko && ST.wojsko) Swiat.teleport('z_brama', true); else Swiat.teleport('m_wersalka');
+  if (ST.w_podrozy) Swiat.teleport('pks', true); else if (nowaWojsko && Swiat.miejsceStartu && Swiat.miejsceStartu(ST)) Swiat.teleport(Swiat.miejsceStartu(ST), true); else Swiat.teleport('m_wersalka');
   nowaWojsko = false;
   Swiat.stan(ST);
   $('hud').style.display = 'block';
@@ -331,6 +331,10 @@ $('zaslona').onclick = zamknijArkusz;
 /* ------------------------------------------------------------------ budynki i akcje */
 function budynekAkcji(a) {
   if (a.gdzie) return a.gdzie;
+  const id = budynekAkcji0(a);
+  return Swiat.miejsceRoli ? Swiat.miejsceRoli(id, ST) : id;      // te same sprawy w garnizonie / komendzie, gdy gracz jest w służbie
+}
+function budynekAkcji0(a) {
   const n = a.nazwa, z = a.zak;
   const R = (re, id) => re.test(n) ? id : null;
   if (z === 'Zakupy') return R(/spożywczy/, 'spozywczy') || R(/mięsny/, 'miesny') || R(/rybny/, 'rybny') || R(/monopolowy/, 'monopolowy') ||
@@ -368,6 +372,7 @@ function otworzBudynek(p, wyrozniona) {
       let h = '';
       if (wynikiOstatnie.length) h += `<div class="wynik">${wynikiOstatnie.map(w => `<p class="wpis ${esc(w[2])}">${esc(w[1])}</p>`).join('')}</div>`;
       if (OPISY[p.id]) h += `<p class="klimat"><i>${esc(OPISY[p.id]())}</i></p>`;
+      else if (Swiat.opisMiejsca && Swiat.opisMiejsca(p.id, ST)) h += `<p class="klimat"><i>${esc(Swiat.opisMiejsca(p.id, ST))}</i></p>`;
       if (p.id === 'm_wersalka' || (p.id === 'blok' && ST.w_podrozy)) {
         h += `<button class="akcja glowna" data-cmd="spij"><span class="n">Idź spać – następny dzień</span><span class="c">${esc(ST.w_podrozy ? 'hotel / kuzyn' : ST.mieszkanie === 'wlasne' ? 'własne M-3' : 'wersalka u rodziców')}</span></button>`;
         h += `<button class="akcja" data-cmd="spij7"><span class="n">Przewiń 7 dni</span><span class="c">tydzień z życia</span></button>`;
@@ -381,8 +386,8 @@ function otworzBudynek(p, wyrozniona) {
       for (const a of reszta) h += akcjaHTML(a, { wazna: wyrozniona && a.nazwa === wyrozniona });
       if (p.id === 'm_kuchnia') h += `<button class="akcja" data-cmd="lodowka"><span class="n">Zajrzyj do lodówki i spiżarni</span><span class="c">zapasy</span></button>`;
       if (p.id === 'm_drzwi') h += `<button class="akcja glowna" data-cmd="wyjdz_dom"><span class="n">Wyjdź na klatkę i na osiedle</span><span class="c">klucze, siatka, kartki</span></button>`;
-      if (p.id === 'z_brama') h += `<button class="akcja glowna" data-cmd="wyjdz_zaklad"><span class="n">${ST.wojsko ? 'Pokaż przepustkę i wyjdź z jednostki' : 'Odbij kartę i wyjdź z zakładu'}</span><span class="c">${ST.wojsko ? 'wartownia' : 'brama'}</span></button>`;
-      if (!akcje.length && !/^(blok|m_|z_brama|z_stanowisko)/.test(p.id)) h += '<p><i>Zamknięte na cztery spusty. „Nieczynne z przyczyn technicznych”.</i></p>';
+      if (/^[zgk]_brama$/.test(p.id)) h += `<button class="akcja glowna" data-cmd="wyjdz_zaklad"><span class="n">${p.id === 'g_brama' ? 'Pokaż przepustkę i wyjdź z jednostki' : p.id === 'k_brama' ? 'Wyjdź z komendy na miasto' : 'Odbij kartę i wyjdź z zakładu'}</span><span class="c">${p.id === 'g_brama' ? 'wartownia' : p.id === 'k_brama' ? 'dyżurka przy wejściu' : 'brama'}</span></button>`;
+      if (!akcje.length && !/^(blok|m_|[zgk]_brama|[zgk]_stanowisko|g_plac|g_koszary|k_izba)/.test(p.id)) h += '<p><i>Zamknięte na cztery spusty. „Nieczynne z przyczyn technicznych”.</i></p>';
       if (!akcje.length && p.id === 'z_stanowisko') h += '<p><i>Po szychcie nic tu po Tobie – chyba że nadgodziny albo fucha (gdy pracujesz).</i></p>';
       return h;
     },
@@ -410,7 +415,11 @@ $('ark-tresc').addEventListener('click', async (e) => {
   else if (c === 'spij7') { zamknijArkusz(); nastepny(7); }
   else if (c === 'lodowka') { zamknijArkusz(); rzeczy('Spiżarnia'); }
   else if (c === 'wyjdz_dom') { zamknijArkusz(); Swiat.teleport('blok', true); toast('Schodzisz po schodach – winda znowu nieczynna.', 'info'); }
-  else if (c === 'wyjdz_zaklad') { zamknijArkusz(); Swiat.teleport('zaklad', true); toast(ST.wojsko ? 'Wartownik sprawdza przepustkę i salutuje niedbale.' : 'Portier zagląda do torby: „Nic nie wynosimy?”.', 'info'); }
+  else if (c === 'wyjdz_zaklad') {
+    const skad = ark && ark.budynek ? ark.budynek.id : 'z_brama';
+    zamknijArkusz(); Swiat.teleport((Swiat.wyjscieZ && Swiat.wyjscieZ(skad)) || 'zaklad', true);
+    toast(skad === 'g_brama' ? 'Wartownik sprawdza przepustkę i salutuje niedbale.' : skad === 'k_brama' ? 'Dyżurny kiwa głową zza szyby: „Do jutra”.' : 'Portier zagląda do torby: „Nic nie wynosimy?”.', 'info');
+  }
   else if (ark && ark.cmd) ark.cmd(c, b);
 });
 
@@ -1543,6 +1552,12 @@ function wejdz() {
   wynikiOstatnie = [];
   const p = blisko;
   if (p.id === 'patrol') { milicja('rozmowa'); return; }
+  const regula = Swiat.wejscieHook ? Swiat.wejscieHook(p, ST) : null;      // swiat_garnizon.js: garnizon, komenda MO, zakład tylko z rozkazu
+  if (regula) {
+    if (regula.okno) okno(regula.okno[0], regula.okno[1], ['OK']);
+    else if (regula.teleport) { Swiat.teleport(regula.teleport, true); if (regula.toast) toast(regula.toast, 'info'); }
+    return;
+  }
   if (p.wejscie === 'mieszkanie' && !ST.w_podrozy) {
     Swiat.teleport('m_drzwi', true);
     toast(ST.mieszkanie === 'wlasne' ? 'Przekręcasz klucz w drzwiach własnego M-3.' : 'Wchodzisz do mieszkania rodziców. Z kuchni pachnie kapustą.', 'info');

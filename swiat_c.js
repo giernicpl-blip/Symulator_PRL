@@ -387,7 +387,7 @@ function wyposazMieszkanie(st) {
 /* ================================================================ ZAKŁAD PRACY */
 /* Plan: pasek biur z0–5 (kadry, kierownik, rada, POP, świetlica po 6 m), hala x0–30 z5–20, wyjście (portiernia) na południu. */
 function zbudujZaklad() {
-  const W = wnetrze('zaklad', 1100, 0, [0, 0, 30, 20], 8, 'zaklad');
+  const W = wnetrze('zaklad', 1100, 0, [0, 0, 30, 20], 8, 'zaklad'); W.hala = true;
   const R = {
     biuro: { dol: MAT.lamperiaZiel, gora: MAT.farbaBiala, lam: 1.5 },
     pop: { dol: MAT.lamperiaCzerw, gora: MAT.farbaBiala, lam: 1.5 },
@@ -459,66 +459,10 @@ function zbudujZaklad() {
   };
   return W;
 }
-const NAZWY_PUNKTOW = {
-  cywil: { z_kadry: ['Kadry i płace', 'urlop, nieobecność, świadectwo pracy'], z_kierownik: ['Pokój kierownika wydziału', 'podwyżka, premia, „rozmowa”'],
-    z_rada: ['Rada Zakładowa', 'wczasy, przydziały, zapomogi, talony'], z_pop: ['POP PZPR', 'podstawowa organizacja partyjna'],
-    z_swietlica: ['Świetlica i tablica ogłoszeń', 'związki zawodowe, ogłoszenia, herbata'], z_magazyn: ['Magazyn narzędziowy', 'magazynier, części – i to, co „samo wychodzi”'],
-    z_brama: ['Portiernia – wyjście', 'odbij kartę i wyjdź na miasto'] },
-  wojsko: { z_kadry: ['Kancelaria jednostki', 'urlop, przepustka, wnioski, rozkazy dzienne'], z_kierownik: ['Gabinet dowódcy jednostki', 'raport o awans, rozmowa z dowódcą'],
-    z_rada: ['Kwatermistrz', 'kwatera, wczasy w domu wypoczynkowym, talon'], z_pop: ['Zastępca dowódcy ds. politycznych (POP PZPR)', 'organizacja partyjna w jednostce'],
-    z_swietlica: ['Świetlica żołnierska', 'gazety, szachy, telewizor, herbata'], z_magazyn: ['Magazyn mundurowo-żywnościowy', 'magazynier – i to, co „spisane na straty”'],
-    z_brama: ['Wartownia – wyjście', 'przepustka i wyjście z jednostki'] },
-};
-function nazwyPunktow(wj) {
-  const N = NAZWY_PUNKTOW[wj ? 'wojsko' : 'cywil'];
-  for (const id in N) { const p = PUNKTY.find(q => q.id === id); if (p) { p.nazwa = N[id][0]; p.opis = N[id][1]; } }
-}
-function wyposazJednostke(W, st) {
-  const g = W.dynGrupa;
-  const zol = (x, z, rot, o) => postac(g, Object.assign({ x, z, rot, ubranie: '#4b5a37', spodnie: '#3d4a2c', czapka: '#3d4a2c' }, o || {}));
-  nazwyPunktow(true);
-  // napisy nad drzwiami
-  for (const [c, t] of [[3, 'KANCELARIA JEDNOSTKI'], [9, 'DOWÓDCA JEDNOSTKI'], [15, 'KWATERMISTRZ'], [21, 'POP PZPR'], [27, 'ŚWIETLICA ŻOŁNIERSKA']]) {
-    const s = szyld(t, 0.28, { tlo: '#3d4a2c', kolor: '#fff', szer: Math.min(3.6, t.length * 0.17 + 0.4) }); s.position.set(c, 2.45, 5.17); g.add(s);
-  }
-  // hala: park sprzętu – ciężarówki Star, żołnierze przy konserwacji
-  const kolor = '#4b5a37';
-  for (const [x, z, rot] of [[6, 10, 0], [12.5, 10, 0], [19, 10, 0], [6, 16, Math.PI], [12.5, 16, Math.PI]]) {
-    const t = new T.Group();
-    box(2.3, 1.7, 1.9, lam(kolor), 0, 1.65, 2.5, t); box(2.3, 0.45, 5.4, lam('#3a3a32'), 0, 0.8, -0.3, t); box(2.4, 1.5, 4.6, lam('#5a6a40'), 0, 2.1, -0.9, t);
-    for (const [wx, wz] of [[-1.1, 2.3], [1.1, 2.3], [-1.1, -1.5], [1.1, -1.5], [-1.1, -2.6], [1.1, -2.6]]) { const k = cyl(0.5, 0.5, 0.35, M.ciemny, wx, 0.5, wz, t); k.rotation.z = Math.PI / 2; }
-    t.position.set(x, 0, z); t.rotation.y = rot + Math.PI / 2; g.add(t);
-  }
-  zol(9.4, 13, 1, { rece: true }); zol(16, 13, 4, { rece: true }); zol(22, 13.5, 2, { kask: '#3d4a2c' });
-  zol(8.5, 12.65, 0, { czapka: null, kask: '#3d4a2c', rece: true });   // Ty/kolega przy stanowisku
-  const s = szyld('JEDNOSTKA WOJSKOWA – PARK SPRZĘTU', 0.5, { tlo: '#3d4a2c', kolor: '#fff', szer: 8 }); s.position.set(15, 5.2, 19.85); s.rotation.y = Math.PI; g.add(s);
-  let txt = st.haslo, tlo = '#a31f1f', kol = '#fff';
-  if (st.stan_wojenny) { txt = 'STAN WOJENNY – ALARM BOJOWY – ZAKAZ OPUSZCZANIA JEDNOSTKI'; tlo = '#4b5a37'; }
-  else if (st.rok >= 1989) { txt = 'WOJSKO POLSKIE – WIERNE OJCZYŹNIE'; tlo = '#3d4a2c'; }
-  else if (!/WOJ|ARMI|ŻOŁNIER|OBRON|POKOJ|PRZYJA/i.test(txt || '')) txt = 'ŻOŁNIERZU! STRAŻ POKOJU I SOCJALIZMU W TWOICH RĘKACH';
-  const h = szyld(txt, 0.7, { tlo, kolor: kol, szer: Math.min(27, txt.length * 0.36 + 2), fs: 48 }); h.position.set(15, 4.2, 5.17); g.add(h);
-  // ludzie w biurach
-  postac(g, { x: 3, z: 0.6, rot: 0, siedzi: true, ubranie: '#4b5a37', czapka: '#3d4a2c', okulary: true });          // pisarz kancelaryjny
-  postac(g, { x: 9, z: 0.6, rot: 0, siedzi: true, ubranie: '#4b5a37', czapka: '#2e3820', wlosy: '#6a6a6a' });       // dowódca (podpułkownik)
-  postac(g, { x: 15, z: 0.7, rot: 0, siedzi: true, ubranie: '#4b5a37', czapka: '#3d4a2c' });                       // kwatermistrz
-  postac(g, { x: 21, z: 0.6, rot: 0, siedzi: true, ubranie: '#3a3a42', wlosy: '#2a2a2a' });                         // zastępca ds. politycznych
-  zol(12.4, 19.2, 0, { siedzi: true });                                                                              // dyżurny przy wartowni
-  zol(27.6, 17.9, -Math.PI / 2, { fartuch: '#8a7a5a' });                                                             // magazynier
-  zol(2.2, 6.4, Math.PI / 2, { rece: true }); zol(29, 6.4, -Math.PI / 2);                                              // wartownicy
-  const fl = new T.Group(); box(0.9, 0.3, 0.02, M.bialy, 0.45, 0.15, 0, fl); box(0.9, 0.3, 0.02, lam('#c8202a'), 0.45, -0.15, 0, fl); fl.position.set(18.3, 2.2, 0.3); g.add(fl);
-  const pz = szyld('PZPR', 0.4, { tlo: '#a31f1f', kolor: '#fff', szer: 1.2 }); pz.position.set(21, 2.1, 0.08); g.add(pz);
-  const pl = szyld('WARTA – GRAFIK DYŻURÓW', 0.3, { tlo: '#e8e0c8', kolor: '#1a1a1a', szer: 2.2 }); pl.position.set(25.1, 1.5, 0.09); g.add(pl);
-  const rz = szyld('KWATERY • WCZASY • TALONY', 0.3, { tlo: '#e8e0c8', kolor: '#2a4a2a', szer: 3.0 }); rz.position.set(15, 2.2, 0.08); g.add(rz);
-  const ps = PUNKTY.find(p => p.id === 'z_stanowisko');
-  if (ps) { ps.x = W.ox + 8.5; ps.z = W.oz + 12.65; ps.nazwa = 'Twoje stanowisko – park sprzętu'; ps.opis = 'dodatkowa służba, fucha w warsztacie'; ps.rot = 0; ps.d = 1.6; }
-  W.dyn = null;
-}
 function wyposazZaklad(st, miasto) {
   const W = WN.zaklad; czyscDyn(W);
   const g = W.dynGrupa;
   W.linia = null; W.iskry = null;
-  if (st.wojsko) { wyposazJednostke(W, st); return; }
-  nazwyPunktow(false);
   for (const [c, t] of [[3, 'KADRY I PŁACE'], [9, 'KIEROWNIK WYDZIAŁU'], [15, 'RADA ZAKŁADOWA'], [21, 'POP PZPR'], [27, 'ŚWIETLICA']]) {
     const s = szyld(t, 0.28, { tlo: '#1d3f7a', kolor: '#fff', szer: Math.min(3.4, t.length * 0.17 + 0.4) }); s.position.set(c, 2.45, 5.17); g.add(s);
   }
@@ -598,13 +542,13 @@ function init_swiatla() {
 S.onObszar = function (W) {
   for (let k = 0; k < swiatla.length; k++) {
     const s = W && W.swiatla[k];
-    if (s) { swiatla[k].position.set(W.ox + s[0], s[1], W.oz + s[2]); swiatla[k].color.set(W.id === 'zaklad' ? '#e8f4ff' : '#ffd49a'); swiatla[k].distance = W.id === 'zaklad' ? 22 : 8; }
+    if (s) { swiatla[k].position.set(W.ox + s[0], s[1], W.oz + s[2]); swiatla[k].color.set(W.hala ? '#e8f4ff' : '#ffd49a'); swiatla[k].distance = W.hala ? 22 : 8; }
     else swiatla[k].position.set(0, -50, 0);
   }
 };
 S.swiatloWnetrza = function (L, niebo) {
   if (!S.wnetrze) { for (const l of swiatla) l.intensity = 0; return; }
-  const zak = S.wnetrze.id === 'zaklad';
+  const zak = !!S.wnetrze.hala;
   S.hemi.intensity = zak ? 0.45 + 0.2 * L : 0.42 + 0.38 * L;
   S.slonce.intensity = zak ? 0.12 + 0.2 * L : 0.15 + 0.35 * L;
   const zar = zak ? 0.5 : (1 - L) * 1.1 + 0.15;
@@ -648,6 +592,7 @@ S.init_wnetrza = function () {
   init_materialy();
   zbudujMieszkanie();
   zbudujZaklad();
+  if (S.budujMundurowe) S.budujMundurowe();      // swiat_garnizon.js / swiat_komenda.js: garnizon i komenda MO
   init_swiatla();
   // drzwi z zewnątrz prowadzą do środka
   const b = PUNKTY.find(p => p.id === 'blok'); if (b) b.wejscie = 'mieszkanie';
@@ -678,8 +623,11 @@ S.stanWnetrz = function (st) {
   const ma = new Set(st.trwale || []);
   const km = [st.trwale.join(','), st.mieszkanie, st.malzonek, st.dzieci, st.karp, st.choinka, st.telefon, st.bimber_ap, st.rok, st.mies, st.dzien_m >= 20, st.dzien_m <= 6, st.godzina >= 15.5, st.godzina >= 17 && st.godzina < 23.5, st.plec].join('|');
   if (km !== kluczM) { kluczM = km; wyposazMieszkanie(st); }
-  const kz = [st.wojsko, st.stopien, st.miasto, st.haslo, st.stan_wojenny, st.solidarnosc_legalna, st.rok, st.mies, st.dzien_m >= 14, st.rok >= 1983].join('|');
+  const kz = [st.miasto, st.haslo, st.stan_wojenny, st.solidarnosc_legalna, st.rok, st.mies, st.dzien_m >= 14, st.rok >= 1983].join('|');
   if (kz !== kluczZ) { kluczZ = kz; wyposazZaklad(st, st.miasto); }
+  if (S.stanMundurowe) S.stanMundurowe(st);
   void ma;
 };
+/* pomocniki wnętrz dla garnizonu i komendy MO (swiat_garnizon.js, swiat_komenda.js) */
+S.WN_POM = { WN, MAT, TX, wnetrze, sciana, podloga, sufit, mebel, punktW, czyscDyn, kolizja, DR, TK, postac, okno, uvBox };
 })();

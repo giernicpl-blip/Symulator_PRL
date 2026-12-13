@@ -8,7 +8,9 @@ fn main() {
     let ziarno: u64 = a[1].parse().unwrap();
     let miasto = a.get(2).cloned().unwrap_or_else(|| "Radom".into());
     let partia = a.get(3).map(|x| x == "1").unwrap_or(true);
-    most::nowa_gra("Bot MO", "M", &miasto, false, ziarno, false, 0).unwrap();
+    // BOT_WOJSKO=1 – start jako żołnierz zawodowy (garnizon 0); po służbie składa podanie do MO
+    let wojsko = std::env::var("BOT_WOJSKO").is_ok();
+    most::nowa_gra("Bot MO", "M", &miasto, false, ziarno, wojsko, 0).unwrap();
     let obsluz = |r: String| {
         let mut r: Value = serde_json::from_str(&r).unwrap();
         let mut n = 0;

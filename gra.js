@@ -208,11 +208,22 @@ async function wykonaj(typ, idx = -1, nazwa = '') {
     toast('(Błąd programu: ' + (e.message || e) + ')', 'zly');
   }
   odswiez();
+  if (typ === 'akcja' && /^Flaszka z kolegami/.test(nazwa) && DZ.slice(przed).some(w => /chlup w ten/.test(w[1]) || /izbie wytrzeźwień/.test(w[1]))) efektPijany();
   zajety = false;
   sprawdzKoniec();
   return DZ.slice(przed);
 }
 
+let pijanyMoc = 0, pijanyTimer = 0;
+// Po wypitej flaszce ekran się rozmazuje i chwieje; kolejne flaszki z rzędu wzmacniają efekt.
+function efektPijany() {
+  const el = $('pijany');
+  pijanyMoc = Math.min(1, pijanyMoc + 0.35);
+  el.style.setProperty('--rozm', (3 + 7 * pijanyMoc).toFixed(1) + 'px');
+  el.classList.add('on');
+  clearTimeout(pijanyTimer);
+  pijanyTimer = setTimeout(() => { el.classList.remove('on'); pijanyMoc = 0; }, 15000 + 30000 * pijanyMoc);
+}
 function odswiez() {
   ST = JSON.parse(F.stan());
   const nowe = ST.dziennik || [];
